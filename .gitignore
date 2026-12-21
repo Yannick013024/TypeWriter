@@ -1,0 +1,30 @@
+# macOS
+.DS_Store
+
+# Editors
+.idea/
+.vscode/
+*.swp
+
+# Rust
+core/target/
+target/
+
+# Flutter / Dart
+.dart_tool/
+.fvm/flutter_sdk
+build/
+app/build/
+*.iml
+.flutter-plugins
+.flutter-plugins-dependencies
+coverage/
+
+# Flatpak
+.flatpak-builder/
+packaging/flatpak/build-dir/
+repo/
+
+# Typst outputs in fixtures
+*.pdf
+!docs/**/*.pdf
