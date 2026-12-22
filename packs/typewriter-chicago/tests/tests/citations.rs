@@ -266,3 +266,20 @@ fn a_thesis_names_its_kind_and_university() {
         "Choi, Mihwa. 2008. “Contesting Imaginaires.” PhD diss., University of Chicago.",
     );
 }
+
+const ADELMAN: &str = "@inproceedings{adelman, author = {Adelman, Rachel}, date = {2009},
+  title = {Such Stuff as Dreams Are Made On}, eventdate = {2009-11-21},
+  eventtitle = {annual meeting for the Society of Biblical Literature},
+  venue = {New Orleans, Louisiana}}";
+
+#[test]
+fn a_conference_paper_names_the_conference() {
+    let pdf = cite(ADELMAN, "@adelman");
+
+    pdf.assert_contains("(Adelman 2009)");
+    pdf.assert_contains(
+        "Adelman, Rachel. 2009. “Such Stuff as Dreams Are Made On.” Paper presented at the \
+         annual meeting for the Society of Biblical Literature, New Orleans, Louisiana, \
+         November 21.",
+    );
+}
