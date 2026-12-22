@@ -100,16 +100,20 @@
   if narrower == 0pt { flush } else { pad(right: narrower, flush) }
 }
 
-/// A table, box or figure with a title. Use `kind: "box"` for text in a frame.
-#let illustration(body, kind: auto, title: none) = if kind == "box" {
+/// A table, box or figure with a title and a source line. Use `kind: "box"` for
+/// text in a frame, `source` for your own work based on others, and `copied-from`
+/// for an illustration that you took over.
+#let illustration(body, kind: auto, title: none, source: none, copied-from: none) = {
+  let credit = if copied-from != none [#translate(nl: "Uit", en: "In"): #copied-from] else if source != none [#translate(nl: "Bron", en: "Source"): #source]
+  let is-box = kind == "box"
+  let is-figure = not is-box and body.func() != table
+  if is-box { body = rect(width: 100%, inset: 8.7pt, align(left, body)) }
   figure(
-    rect(width: 100%, inset: 8.7pt, align(left, body)),
-    kind: "box",
-    supplement: translate(nl: "Kader", en: "Box"),
-    caption: title,
+    if is-figure or credit == none { body } else { body + credit },
+    kind: if is-box { "box" } else if is-figure { image } else { table },
+    supplement: if is-box { translate(nl: "Kader", en: "Box") } else { auto },
+    caption: if is-figure and credit != none { title + linebreak() + credit } else { title },
   )
-} else {
-  figure(body, caption: title)
 }
 
 /// The template. Use it with `#show: chicago.with(…)`.
