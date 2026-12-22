@@ -73,7 +73,7 @@ The guide's advice on writing style and argument is not part of this list.
 |---|---|---|
 | C-01 | Does a citation give surname, year and, after a comma, the pages, all in parentheses? | `citations::book_in_the_text` |
 | C-02 | Are several works in one citation separated by a semicolon and a space? | `citations::book_in_the_text`, `citations::authors_with_the_same_surname_get_initials` |
-| C-03 | Can the author be named in the sentence, with year and pages in parentheses? | `ibid::citations_with_the_name_in_the_sentence_stay_complete` |
+| C-03 | Can the author be named in the sentence, with year and pages in parentheses? | `ibid::a_repeated_citation_with_the_name_in_the_sentence_becomes_ibid` |
 | C-04 | Are two or three authors all named, with "and" or "en" before the last? | `citations::two_authors`, `citations::two_authors_in_dutch`, `citations::four_authors_are_shortened_in_the_text_only` |
 | C-05 | Are four or more authors shortened to the first author and "et al."? | `citations::four_authors_are_shortened_in_the_text_only`, `citations::et_al_is_the_same_in_dutch` |
 | C-06 | Is a repeated citation of the same work shortened to "ibid.", with the pages if given? | `ibid::a_repeated_citation_becomes_ibid`, `ibid::next_to_another_citation_the_full_form_is_used`, `ibid::citations_in_a_footnote_follow_the_text`, `ibid::an_invisible_citation_breaks_the_chain` |

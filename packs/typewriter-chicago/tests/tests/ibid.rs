@@ -55,15 +55,49 @@ fn citations_in_a_footnote_follow_the_text() {
 }
 
 #[test]
-fn citations_with_the_name_in_the_sentence_stay_complete() {
+fn a_repeated_citation_with_the_name_in_the_sentence_becomes_ibid() {
     let pdf = cite(
         "",
-        "#cite(<okely>, form: \"prose\", supplement: [3]). Twee @okely[4]. \
-         #cite(<okely>, form: \"prose\") en #cite(<moss>, form: \"author\") stelt \
-         #cite(<moss>, form: \"year\").",
+        "#cite(<okely>, form: \"prose\", supplement: [80-86]). Twee @okely[82]. \
+         #cite(<okely>, form: \"prose\", supplement: [84-85]) en #cite(<okely>, form: \"prose\"). \
+         #cite(<moss>, form: \"prose\"). #cite(<okely>, form: \"prose\").",
     );
 
-    pdf.assert_contains("Okely (1983, 3). Twee (ibid., 4). Okely (1983) en Moss stelt 2011.");
+    pdf.assert_contains(
+        "Okely (1983, 80–86). Twee (ibid., 82). Okely (ibid., 84–85) en Okely (ibid.).",
+    );
+    pdf.assert_contains("Moss (2011). Okely (1983).");
+}
+
+/// The name can also stand earlier in the sentence. As everywhere in Typst, the
+/// writer types the parentheses around a year.
+#[test]
+fn a_year_keeps_its_pages_and_becomes_ibid_when_repeated() {
+    let year = |pages: &str| format!("(#cite(<okely>, form: \"year\", supplement: [{pages}]))");
+    let body = format!(
+        "Okely zegt {}. Dan {}. Dan @okely[3]. In #cite(<okely>, form: \"year\") niet. \
+         #illustration(table[a], title: [T], source: cite(<okely>, form: \"year\", supplement: [7-8]))",
+        year("80-86"),
+        year("82"),
+    );
+
+    let pdf = cite("", &body);
+
+    pdf.assert_contains("Okely zegt (1983, 80–86). Dan (ibid., 82). Dan (ibid., 3). In 1983 niet.");
+    pdf.assert_contains("Bron: 1983, 7–8");
+}
+
+#[test]
+fn a_name_alone_is_not_a_citation_that_ibid_can_point_to() {
+    let pdf = cite(
+        "",
+        "#cite(<okely>, form: \"author\") zegt @okely[1]. #cite(<okely>, form: \"author\") zegt \
+         ook @okely[2]. #cite(<moss>, form: \"author\") niet @okely[3].",
+    );
+
+    pdf.assert_contains(
+        "Okely zegt (Okely 1983, 1). Okely zegt ook (ibid., 2). Moss niet (Okely 1983, 3).",
+    );
 }
 
 #[test]
