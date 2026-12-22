@@ -34,3 +34,16 @@ fn the_title_is_bold() {
         pdf.markup
     );
 }
+
+#[test]
+fn the_subtitle_is_smaller_than_the_title_but_larger_than_the_text() {
+    let pdf = render("subtitle: [Een ondertitel]", "Tekst.");
+
+    let title = size(pdf.line("Reizen en regels"));
+    let subtitle = size(pdf.line("Een ondertitel"));
+    let text = size(pdf.line("Tekst."));
+    assert!(
+        title > subtitle + 2.0 && subtitle > text + 2.0,
+        "title {title}, subtitle {subtitle}, text {text}"
+    );
+}
