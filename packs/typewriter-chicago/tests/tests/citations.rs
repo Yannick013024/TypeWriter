@@ -1,6 +1,6 @@
 //! Citations in the text and entries in the bibliography (P1.3).
 
-use typewriter_chicago_tests::{Pdf, Project};
+use typewriter_chicago_tests::{Pdf, Project, assert_close};
 
 /// Compiles `body` in English, followed by a bibliography with `entries`.
 fn cite(entries: &str, body: &str) -> Pdf {
@@ -442,4 +442,22 @@ fn a_repeated_group_or_translator_becomes_one_dash() {
 
     pdf.assert_contains("Aa, K., A. Bb, en K. Cc. 2001. A. ———. 2002. B.");
     pdf.assert_contains("Zz, K., vert. 2001. E. ———, vert. 2002. F.");
+}
+
+#[test]
+fn entries_have_a_hanging_indent_and_the_line_distance_of_the_text() {
+    let pdf = cite(KELLY, "@kelly");
+
+    let lines = pdf.body(2);
+    let first = lines
+        .iter()
+        .position(|line| line.text.starts_with("Kelly, John"))
+        .unwrap();
+    assert_close(lines[first].left, 72.0);
+    for later in &lines[first + 1..] {
+        assert!(later.left > 72.0 + 12.0, "no hanging indent: {later:?}");
+    }
+    // Italics have a slightly different height
+    let distance = lines[first + 1].bottom - lines[first].bottom;
+    assert!((distance - 20.7).abs() < 0.5, "{distance} pt between lines");
 }
