@@ -128,3 +128,14 @@ fn ibid_works_inside_boxes_and_blocks() {
         pdf.assert_contains(&format!("(ibid., {page})"));
     }
 }
+
+#[test]
+fn an_invisible_citation_leaves_no_trace_next_to_another() {
+    let pdf = cite(
+        "",
+        "(Smit in Moss 2011, 27)#cite(<moss>, form: none) @okely[9]. Twee @okely.",
+    );
+
+    pdf.assert_contains("(Smit in Moss 2011, 27) (Okely 1983, 9). Twee");
+    pdf.assert_contains("Moss, Kim. 2011. Water.");
+}
