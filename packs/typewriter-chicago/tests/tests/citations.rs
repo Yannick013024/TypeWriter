@@ -388,3 +388,24 @@ fn the_bibliography_ignores_a_surname_prefix_when_sorting() {
         ]
     );
 }
+
+const JENKINS: &str = "@book{both, author = {Jenkins, Richard and Abel, Kim}, date = {1990},
+  title = {Together}}
+@book{social, author = {Jenkins, Richard}, date = {2004}, title = {Social Identity}}
+@book{ethnicity, author = {Jenkins, Richard}, date = {1997}, title = {Rethinking Ethnicity}}
+@book{again, author = {Jenkins, Richard and Abel, Kim}, date = {1995}, title = {Again}}";
+
+#[test]
+fn a_repeated_author_becomes_a_long_dash() {
+    let pdf = cite(JENKINS, "@both @social @ethnicity @again");
+
+    assert_eq!(
+        entries(&pdf),
+        [
+            "Jenkins, Richard. 1997. Rethinking Ethnicity.",
+            "———. 2004. Social Identity.",
+            "Jenkins, Richard, and Kim Abel. 1990. Together.",
+            "———. 1995. Again.",
+        ]
+    );
+}
