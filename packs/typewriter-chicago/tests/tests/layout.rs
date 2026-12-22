@@ -1,6 +1,6 @@
 //! Page layout of both variants (P1.3).
 
-use typewriter_chicago_tests::{Line, render};
+use typewriter_chicago_tests::{Line, assert_close, render};
 
 #[test]
 fn the_title_is_alone_on_the_first_page() {
@@ -76,4 +76,18 @@ fn the_text_uses_the_bundled_font_at_12_pt() {
     let line = pdf.markup.lines().find(|line| line.contains("Tekst van"));
     let line = line.unwrap();
     assert!(line.contains(r#"font="12 TeXGyreTermes""#), "{line}");
+}
+
+/// Two paragraphs of several lines each, followed by a short one.
+const PARAGRAPHS: &str = "#lorem(60)\n\n#lorem(60)\n\nSlot.";
+
+#[test]
+fn lines_are_20_7_pt_apart_also_between_paragraphs() {
+    let pdf = render("", PARAGRAPHS);
+
+    let lines = pdf.page(2);
+    assert!(lines.len() > 8);
+    for pair in lines.windows(2) {
+        assert_close(pair[1].bottom - pair[0].bottom, 20.7);
+    }
 }
