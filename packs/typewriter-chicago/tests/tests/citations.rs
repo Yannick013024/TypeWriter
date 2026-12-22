@@ -725,3 +725,27 @@ fn an_edited_collection_is_a_book() {
         pdf.markup
     );
 }
+
+#[test]
+fn an_article_without_a_volume_keeps_its_issue_and_pages() {
+    let article = |key: &str, rest: &str| {
+        format!(
+            "@article{{{key}, author = {{Name{key}, Els}}, title = {{T}}, journaltitle = {{Etnofoor}}, {rest}}}\n"
+        )
+    };
+    let file = article("a", "number = {2}, pages = {11--29}, date = {2019}")
+        + &article("b", "pages = {11--29}, date = {2019}")
+        + &article("c", "date = {2019}")
+        + &article("d", "number = {2}, pages = {11--29}, date = {2019-05}")
+        + &article("e", "date = {2019-05}");
+
+    let english = cite(&file, "@a, @b, @c, @d, @e");
+    english.assert_contains("“T.” Etnofoor, no. 2: 11–29. Nameb");
+    english.assert_contains("“T.” Etnofoor, 11–29. Namec");
+    english.assert_contains("“T.” Etnofoor. Named");
+    english.assert_contains("“T.” Etnofoor, no. 2 (May): 11–29. Namee");
+    english.assert_contains("“T.” Etnofoor, May.");
+    let dutch = cite_with("", &file, "@a, @b, @c, @d, @e");
+    dutch.assert_contains("“T.” Etnofoor, nr. 2: 11–29. Nameb");
+    dutch.assert_contains("“T.” Etnofoor, nr. 2 (mei): 11–29.");
+}
