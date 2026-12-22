@@ -187,3 +187,19 @@ fn headings_are_bold_and_headings_of_subsections_italic() {
     assert!(pdf.markup.contains("<b>Sectie</b>"), "{}", pdf.markup);
     assert!(pdf.markup.contains("<i>Onderdeel</i>"), "{}", pdf.markup);
 }
+
+#[test]
+fn a_new_section_of_an_essay_continues_on_the_same_page() {
+    let pdf = render("", "= Eerste\n\nEen.\n\n= Tweede\n\nTwee.");
+
+    assert_eq!(pdf.line("Eerste").page, 2);
+    assert_eq!(pdf.line("Tweede").page, 2);
+}
+
+#[test]
+fn an_essay_has_no_contents_and_no_heading_numbers() {
+    let pdf = render("", "= Eerste\n\nEen.");
+
+    assert_eq!(pdf.pages.len(), 2);
+    assert_eq!(pdf.body(2)[0].text, "Eerste");
+}
