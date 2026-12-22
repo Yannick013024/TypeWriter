@@ -500,3 +500,16 @@ unused: { type: book, title: Albums, author: 'Okely, Judith', date: 1983 }",
 
     pdf.assert_contains("(Okely 1983b, 5) and (Okely 1983a).");
 }
+
+#[test]
+fn a_yaml_file_gets_initials_too() {
+    let pdf = cite_yaml(
+        "anne: { type: book, title: A, author: 'de Koning, Anne', date: 2013 }
+martijn: { type: book, title: B, date: 2012,
+  author: [{ name: Koning, prefix: de, given-name: Martijn }, 'Moss, Kim'] }
+moss: { type: book, title: C, editor: 'Moss, Dana', date: 2011 }",
+        "@anne @martijn @moss",
+    );
+
+    pdf.assert_contains("(A. de Koning 2013; M. de Koning and K. Moss 2012; D. Moss 2011)");
+}
