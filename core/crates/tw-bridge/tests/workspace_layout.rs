@@ -40,3 +40,13 @@ fn the_bridge_has_a_module_for_every_area() {
 
     assert_eq!(missing(modules), Vec::<String>::new());
 }
+
+#[test]
+fn every_module_of_the_bridge_is_compiled() {
+    let list = include_str!("../src/api/mod.rs");
+
+    for area in AREAS {
+        let line = format!("pub mod {area};");
+        assert!(list.lines().any(|found| found == line), "no {line}");
+    }
+}
