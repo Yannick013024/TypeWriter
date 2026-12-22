@@ -1,0 +1,123 @@
+# TypeWriter Chicago
+
+A Typst template for essays and theses in the author-date style of The Chicago
+Manual of Style, 17th edition. It comes with TypeWriter and also works in every
+other tool that uses Typst. It was tested with Typst 0.15.1.
+
+- **Short essay** (`short-essay`): title page and text, no table of contents.
+- **Thesis** (`thesis`): also a table of contents, numbered chapters and
+  sections, and every chapter on a new page.
+
+The default language is Dutch. Use `lang: "en"` for English.
+
+## Use it in other Typst tools
+
+1. Copy this folder to the folder for local Typst packages, as
+   `typewriter-chicago/1.0.0`:
+
+   | System | Folder |
+   |---|---|
+   | macOS | `~/Library/Application Support/typst/packages/local/` |
+   | Linux | `~/.local/share/typst/packages/local/` |
+   | Windows | `%APPDATA%\typst\packages\local\` |
+
+2. Start a new document: `typst init @local/typewriter-chicago:1.0.0 my-essay`
+3. Compile it: `typst compile my-essay/short-essay.typ`. For a thesis, use
+   `thesis.typ`.
+
+In an online editor without local packages, upload this folder next to your
+document and import `typewriter-chicago/lib.typ` instead.
+
+The text is set in Times New Roman. If you don't have it, install TeX Gyre Termes
+or Liberation Serif; both are free. Typst warns about a missing Times New Roman,
+which you can ignore then.
+
+## Settings
+
+```typ
+#import "@local/typewriter-chicago:1.0.0": chicago, illustration
+
+#show: chicago.with(
+  title: [Travel and Rules],
+  author: [Sam Example],
+  lang: "en",
+)
+```
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `title`, `author` | required | On the title page |
+| `subtitle`, `student-number` | none | On the title page, if given |
+| `variant` | `"short-essay"` | Or `"thesis"` |
+| `lang` | `"nl"` | Or `"en"` |
+| `justify` | `false` | `true` for straight right edges |
+
+## Citations
+
+End your document with the bibliography, in exactly this form. The template reads
+the file itself for "ibid.", for the letters in 1983a and 1983b, and for the
+initials of authors with the same surname. A `.yml` file works too.
+
+```typ
+#bibliography(read("references.bib", encoding: none))
+```
+
+| You type | You get |
+|---|---|
+| `@okely[80-86]` | (Okely 1983, 80–86) |
+| the same work again: `@okely[82]` | (ibid., 82) |
+| `@okely @moss` | (Okely 1983; Moss 2011) |
+| `#cite(<okely>, form: "prose", supplement: [3])` | Okely (1983, 3) |
+| `(Smith in Moss 2011, 27)#cite(<moss>, form: none)` | (Smith in Moss 2011, 27), with Moss in the bibliography |
+
+Some sources need a certain form in the `.bib` file:
+
+| Source | Form |
+|---|---|
+| Newspaper article | `@article` with the full `date` and without `volume` |
+| Article without an author | Leave out `author`; the newspaper takes its place |
+| Review | `@article` with `note = {Review of \emph{Title}, by Name}` |
+| Thesis | `@thesis` with `type = {PhD diss.}` and `institution` |
+| Conference paper | `@inproceedings` with `eventtitle = {the annual meeting}`, `venue` and `eventdate` |
+| Conference of several days | `@unpublished` with the whole line in `note` |
+| Website or video | `@online` with `url`, and details in `note` |
+| Classic | `@book` with `note = {(1922)}` for the original year |
+| Date of access | `urldate`, which needs a `url` too, also next to a `doi` |
+| Organisation as author | Double braces: `author = {{World Bank}}` |
+
+## Quotations and illustrations
+
+```typ
+#quote[A short quotation] gets single quotation marks.
+
+#quote(block: true)[A long quotation gets a block of its own.]
+
+#illustration(table(columns: 2)[a][b], title: [Meals], source: [@okely[9]]) <meals>
+#illustration(image("map.png"), title: [The region], copied-from: [@moss[Map 2, 14]])
+#illustration(kind: "box", title: [Method])[Text in a frame.]
+
+See @meals.
+```
+
+`source` is for your own work based on others and prints "Source:"; `copied-from`
+prints "In:". Tables, boxes and figures have their own numbers. If a table is
+inside something else, such as `align`, add `kind: table`.
+
+## Word count
+
+The title page shows the number of words in the text, headings and footnotes.
+Titles and source lines of illustrations, tables, boxes, citations and the
+bibliography don't count. An editor can pass its own count with
+`--input wordcount=1234`.
+
+## Limits
+
+- "Ibid." and the word count look at the text as you typed it. They can't see
+  inside `context` or tables, where citations stay complete.
+- The known deviations from the style guide are in the conformance checklist of
+  the TypeWriter project.
+
+## Licence
+
+Apache 2.0, see the TypeWriter project. The citation style in
+`chicago-author-date.csl` was written for this template.
