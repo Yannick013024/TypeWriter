@@ -91,3 +91,28 @@ fn lines_are_20_7_pt_apart_also_between_paragraphs() {
         assert_close(pair[1].bottom - pair[0].bottom, 20.7);
     }
 }
+
+const CM: f64 = 72.0 / 2.54;
+
+#[test]
+fn pages_are_a4_with_margins_of_2_54_cm() {
+    let pdf = render("", "#align(right)[Rechts]\n\n#lorem(900)");
+
+    for (width, height) in &pdf.pages {
+        assert_close(*width, 21.0 * CM);
+        assert_close(*height, 29.7 * CM);
+    }
+    let lines = pdf.page(2);
+    assert_close(lines[1].left, 72.0);
+    assert_close(lines[0].right, 21.0 * CM - 72.0);
+    // The first line of 12 pt starts at the margin; one more would not fit
+    let first = lines[0];
+    let last = lines.iter().rfind(|line| line.text.len() > 3).unwrap();
+    let middle = |line: &Line| f64::midpoint(line.top, line.bottom);
+    assert!((middle(first) - 78.0).abs() < 2.0, "{first:?}");
+    let end = 29.7 * CM - 72.0;
+    assert!(
+        last.bottom < end + 1.0 && last.bottom > end - 21.0,
+        "{last:?}"
+    );
+}
