@@ -179,6 +179,7 @@
         <text macro="own-title"/>
         <text macro="title-in-container"/>
         <group delimiter=". " suffix=".">
+          <text variable="note"/>
           <text macro="container"/>
           <text macro="edition"/>
           <text macro="publisher"/>
