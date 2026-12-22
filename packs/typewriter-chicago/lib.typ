@@ -1,6 +1,7 @@
 // TypeWriter Chicago: essays and theses in the Chicago author-date style.
 
 #import "ibid.typ": page-range, with-dash, with-ibid
+#import "punctuation.typ": curly, with-emphasis, with-stop
 #import "word-count.typ": count-words, plain
 #import "sources.typ": cited-keys, listed-works, repeated, shared-surnames, year-letters
 
@@ -59,15 +60,23 @@
 /// Prints the names, or a 3-em dash for the keys in `repeated`.
 #let names-in-bibliography(repeated, marked) = {
   let (_, key, names, ..label) = marked.text.split(regex("[\u{E008}-\u{E00A}]"))
-  let start = if key in repeated { "———" } else { names }
+  let start = if key in repeated { "———" } else { curly(names) }
   let start = start + label.join()
   // The full stop after an initial is there already
   start.replace(regex("\.\.$"), ".")
 }
 
-/// A title in italics as our style marks it.
-#let marked-title = regex("\u{E00C}[^\u{E00D}]*\u{E00D}")
-#let title-in-italics(marked) = emph(marked.text.slice(3, -3))
+/// Words from the bibliography file as our style marks them, maybe with the full
+/// stop after them: a title in italics, a title in quotation marks, and the rest.
+#let marked-italic = regex("\u{E00C}[^\u{E00D}]*\u{E00D}\.?")
+#let marked-quoted = regex("\u{E010}[^\u{E011}]*\u{E011}\.?")
+#let marked-words = regex("\u{E012}[^\u{E013}]*\u{E013}\.?")
+
+/// Prints marked words with the right punctuation.
+#let words-in-entry(marked, nested: false) = {
+  let (_, words, stop) = marked.text.split(regex("[\u{E00C}\u{E00D}\u{E010}-\u{E013}]"))
+  with-emphasis(with-stop(curly(words, nested: nested), stop))
+}
 
 /// The key of a work, which our style prints after the year.
 #let marked-key = regex("\u{E006}[^\u{E007}]*\u{E007}")
@@ -97,11 +106,11 @@
   let initials = given.slice(0, given.len() - prefix.len()).trim()
   let surname = (prefix, parts.at(-2)).filter(part => part != "").join(" ")
   if surname in shared {
-    initials + " " + surname
+    initials + " " + curly(surname)
   } else if prefix != "" {
-    upper(surname.first()) + surname.slice(1)
+    curly(upper(surname.first()) + surname.slice(1))
   } else {
-    surname
+    curly(surname)
   }
 }
 
@@ -167,22 +176,15 @@
   }
   show figure.where(kind: table).or(figure.where(kind: "box")): set figure.caption(position: top)
   set bibliography(style: bytes(chicago-style))
+  show marked-italic: marked => emph(words-in-entry(marked))
+  show marked-quoted: words-in-entry.with(nested: true)
+  show marked-words: words-in-entry
+  show marked-names: names-in-bibliography.with(repeated(works))
   let letters = year-letters(works)
   show marked-key: key => letters.at(key.text.slice(3, -3), default: "")
   // This form of a citation has no key
   show cite.where(form: "year"): it => it + letters.at(str(it.key), default: "")
   show marked-pages: pages-in-citation
   show marked-name: name-in-citation.with(shared-surnames(works))
-  // Apostrophes in a bibliography file are straight
-  show bibliography: it => { show "'": "’"; it }
-  // Typst leaves this command in a note as it is
-  show bibliography: it => {
-    show regex("\\\\emph\{[^}]*\}"): title => emph(title.text.slice(6, -1))
-    it
-  }
-  show marked-title: title-in-italics
-  show marked-names: names-in-bibliography.with(repeated(works))
-  // Our style always puts a full stop after a title
-  show bibliography: it => { show regex("[?!.]\."): end => end.text.first(); it }
   if variant == "thesis" { thesis(body) } else { body }
 }

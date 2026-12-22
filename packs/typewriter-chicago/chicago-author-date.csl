@@ -9,6 +9,9 @@
     <updated>2026-12-22T00:00:00+00:00</updated>
   </info>
 
+  <!-- Invisible characters mark parts for the template, which puts in the right
+       punctuation: E00C and E00D around titles in italics, E010 and E011 around
+       titles in quotation marks, E012 and E013 around other words -->
   <!-- The numeric form of a date is used for a day without the year -->
   <locale xml:lang="en">
     <date form="numeric">
@@ -43,8 +46,8 @@
         <names variable="editor"/>
         <names variable="translator"/>
         <text variable="container-title" prefix="&#xE00C;" suffix="&#xE00D;"/>
-        <text variable="publisher"/>
-        <text variable="title"/>
+        <text variable="publisher" prefix="&#xE012;" suffix="&#xE013;"/>
+        <text variable="title" prefix="&#xE012;" suffix="&#xE013;"/>
       </substitute>
     </names>
     <text value="&#xE00A;"/>
@@ -60,9 +63,9 @@
       <substitute>
         <names variable="editor"/>
         <names variable="translator"/>
-        <text variable="container-title" font-style="italic"/>
-        <text variable="publisher"/>
-        <text variable="title"/>
+        <text variable="container-title" prefix="&#xE00C;" suffix="&#xE00D;"/>
+        <text variable="publisher" prefix="&#xE012;" suffix="&#xE013;"/>
+        <text variable="title" prefix="&#xE012;" suffix="&#xE013;"/>
       </substitute>
     </names>
   </macro>
@@ -77,9 +80,7 @@
   <macro name="own-title">
     <choose>
       <if type="book">
-        <group font-style="italic">
-          <text variable="title" suffix="."/>
-        </group>
+        <text variable="title" prefix="&#xE00C;" suffix="&#xE00D;."/>
       </if>
     </choose>
   </macro>
@@ -88,7 +89,7 @@
   <macro name="title-in-container">
     <choose>
       <if type="book" match="none">
-        <text variable="title" prefix="“" suffix=".”"/>
+        <text variable="title" prefix="“&#xE010;" suffix="&#xE011;.”"/>
       </if>
     </choose>
   </macro>
@@ -99,7 +100,7 @@
         <group delimiter=", ">
           <group delimiter=" ">
             <text term="in" text-case="capitalize-first"/>
-            <text variable="container-title" font-style="italic"/>
+            <text variable="container-title" prefix="&#xE00C;" suffix="&#xE00D;"/>
           </group>
           <names variable="editor translator" delimiter=", ">
             <label form="verb" suffix=" "/>
@@ -110,7 +111,7 @@
       </if>
       <else-if type="article-journal" variable="volume" match="all">
         <group delimiter=" ">
-          <text variable="container-title" font-style="italic"/>
+          <text variable="container-title" prefix="&#xE00C;" suffix="&#xE00D;"/>
           <choose>
             <if variable="issue">
               <group delimiter=": ">
@@ -132,7 +133,7 @@
       </else-if>
       <else-if type="article-journal article-newspaper article-magazine" match="any">
         <group delimiter=", ">
-          <text variable="container-title" font-style="italic"/>
+          <text variable="container-title" prefix="&#xE00C;" suffix="&#xE00D;"/>
           <date variable="issued" form="numeric"/>
         </group>
       </else-if>
@@ -140,16 +141,16 @@
         <group delimiter=", ">
           <group delimiter=" ">
             <text term="presented at"/>
-            <text variable="event-title"/>
+            <text variable="event-title" prefix="&#xE012;" suffix="&#xE013;"/>
           </group>
-          <text variable="event-place"/>
+          <text variable="event-place" prefix="&#xE012;" suffix="&#xE013;"/>
           <date variable="event-date" form="numeric"/>
         </group>
       </else-if>
       <else-if type="thesis">
         <group delimiter=", ">
-          <text variable="genre"/>
-          <text variable="authority"/>
+          <text variable="genre" prefix="&#xE012;" suffix="&#xE013;"/>
+          <text variable="authority" prefix="&#xE012;" suffix="&#xE013;"/>
         </group>
       </else-if>
       <else>
@@ -184,8 +185,8 @@
   </macro>
   <macro name="publisher">
     <group delimiter=": ">
-      <text variable="publisher-place"/>
-      <text variable="publisher"/>
+      <text variable="publisher-place" prefix="&#xE012;" suffix="&#xE013;"/>
+      <text variable="publisher" prefix="&#xE012;" suffix="&#xE013;"/>
     </group>
   </macro>
 
@@ -213,7 +214,7 @@
         <group delimiter=". " suffix=".">
           <choose>
             <if type="book" match="none">
-              <text variable="note"/>
+              <text variable="note" prefix="&#xE012;" suffix="&#xE013;"/>
             </if>
           </choose>
           <text macro="container"/>
@@ -221,7 +222,7 @@
           <text macro="publisher"/>
           <choose>
             <if type="book">
-              <text variable="note"/>
+              <text variable="note" prefix="&#xE012;" suffix="&#xE013;"/>
             </if>
           </choose>
           <text macro="online"/>
