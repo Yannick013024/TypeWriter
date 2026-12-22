@@ -34,3 +34,29 @@ fn a_count_from_the_editor_replaces_that_of_the_template() {
 
     assert_eq!(count(&Pdf::read(&project.path().join("main.pdf"))), 1234);
 }
+
+/// Each part has a length of its own, so the total shows which parts count.
+#[test]
+fn headings_and_footnotes_count_but_illustrations_and_citations_do_not() {
+    let body = "= Kop een
+        Tekst van vier #strong[woor]den.#footnote[Noot @moss[p. 5 en verder] #lorem(14)]
+        Ook @moss[p. 5 en verder] en #quote[\"los\" – woord] en Jan's boek.
+
+        #illustration(table[Cel met #lorem(100)], title: [Titel #lorem(200)], source: [Telling @moss])
+        #illustration(rect[Kaart #lorem(400)], title: [Titel])
+
+        - Punt een
+        - Punt twee
+
+        $ a + b $
+        #bibliography(read(\"references.bib\", encoding: none))";
+    let pdf = Project::new()
+        .file(
+            "references.bib",
+            "@book{moss, author = {Moss, Kim}, date = {2011}, title = {Water en vuur}}",
+        )
+        .render("variant: \"thesis\"", body);
+
+    // Heading 2, text 4, footnote 15, sentence 7, list 4
+    assert_eq!(count(&pdf), 2 + 4 + 15 + 7 + 4);
+}
