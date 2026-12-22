@@ -1180,3 +1180,33 @@ fn a_second_surname_can_start_with_an_accent_in_tex() {
     pdf.assert_contains("(García Álvarez 2001), (Van Özil and Ørsted 2001)");
     pdf.assert_contains("García Álvarez, Juan. 2001. Aa. Özil, Kim Van, and H. Ørsted.");
 }
+
+#[test]
+fn a_formula_in_a_name_or_title_shows_no_key_and_keeps_the_style() {
+    let file = "@misc{keya, title = {The $a^2$ Rule}, date = {2001}}
+      @misc{keyb, title = {$x$ or Not?}, date = {2002}}
+      @book{keyc, author = {Moss, Kim}, title = {The $b$ Book?}, date = {2003}, publisher = {P}}
+      @online{keyd, author = {Moss, Kim}, title = {Why $c$ 'Works'?}, date = {2004},
+        url = {https://example.org}}
+      @article{keye, author = {Moss, Kim}, title = {T}, journaltitle = {Journal of $d$ Rays},
+        volume = {3}, pages = {4--5}, date = {2005}}
+      @article{keyf, title = {T}, journaltitle = {The $e$ Post}, date = {2006-05-01}}";
+
+    let pdf = cite(file, "@keya, @keyb, @keyc, @keyd, @keye, @keyf.");
+
+    assert!(!pdf.contains("key"), "{}", pdf.text());
+    pdf.assert_contains("The 𝑎2 Rule. 2001.");
+    pdf.assert_contains("𝑥 or Not? 2002.");
+    pdf.assert_contains("The 𝑏 Book? P.");
+    pdf.assert_contains("“Why 𝑐 ‘Works’?” https:");
+    pdf.assert_contains("The 𝑒 Post. 2006. “T.” May 1.");
+    for italic in [
+        "<i>The </i>",
+        "Book?</i>",
+        "<i>Journal of </i>",
+        "Rays</i>",
+        "Post</i>",
+    ] {
+        assert!(pdf.markup.contains(italic), "{italic}: {}", pdf.markup);
+    }
+}
