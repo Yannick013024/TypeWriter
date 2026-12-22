@@ -169,3 +169,13 @@ fn a_heading_has_the_size_of_the_text() {
 
     assert_close(size(pdf.line("Een kop")), size(pdf.line("Tekst.")));
 }
+
+#[test]
+fn a_blank_line_precedes_a_heading_and_none_follows() {
+    let pdf = render("", "Voor.\n\n= Kop\n\nNa.");
+
+    let [before, heading, after] = ["Voor.", "Kop", "Na."].map(|text| pdf.line(text).bottom);
+    assert_close(after - before, 3.0 * 20.7);
+    // The box of a bold letter is slightly different, so allow half a point
+    assert!((heading - before - 2.0 * 20.7).abs() < 0.5);
+}
