@@ -1076,3 +1076,37 @@ fn what_an_entry_takes_from_another_decides_its_place_and_letter() {
         "(Pot 2001a), (Pot 2001b), (Pot 2001c), (Pot 2001d), (Pot 2001e), (Pot 2001f)",
     );
 }
+
+#[test]
+fn a_yaml_file_is_read_like_typst_reads_it() {
+    let pdf = cite_yaml(
+        "chapter: { type: chapter, title: Aa, date: 2011,
+  parent: { type: book, title: Bundel, editor: ['Pot, Jan'], publisher: P } }
+own: { type: book, title: Bb, author: ['Pot, Jan'], date: 2011, publisher: P }
+undated: { type: chapter, title: Cc, parent: [{ type: anthology, title: Bundel,
+  editor: { name: Pot, given-name: Jan }, date: 2011-05 }] }
+translated: { type: chapter, title: Dd, date: 2011, parent: { type: book, title: Bundel,
+  affiliated: [{ role: translator, names: ['Pot, Jan'] }] } }
+plain: { type: book, title: Aa, author: Anne de Wit, date: 2011 }
+dictionary: { type: book, title: Bb, date: 2011, author: { name: Wit, prefix: Anne de } }
+kok: { type: book, title: Aa, author: 'Kok, An', date: 2011 }
+paper: { type: article, title: Aa, date: 2011, parent: [
+  { type: conference, title: Zz }, { type: proceedings, title: Los } ] }
+loose: { type: misc, title: Los, date: 2011, parent: { type: misc, title: Zz } }
+issue: { type: article, title: Bb, date: 2011, parent: { title: Los, publisher: P } }",
+        "@chapter, @own, @undated, @translated, @plain, @dictionary, @kok, @paper, @loose, @issue.",
+    );
+
+    // Typst doesn't use the translator of the book for a chapter
+    pdf.assert_contains("(Pot 2011a), (Pot 2011b), (Pot 2011c), (Bundel 2011),");
+    pdf.assert_contains("(Anne de Wit 2011a), (Anne de Wit 2011b), (Kok 2011),");
+    pdf.assert_contains("(Los 2011a), (Los 2011c), (Los 2011b).");
+    let entries = entries(&pdf);
+    let starts = [
+        "Bundel", "Kok", "Los", "—", "—", "Pot", "—", "—", "Wit", "—",
+    ];
+    assert_eq!(entries.len(), starts.len(), "{entries:#?}");
+    for (entry, start) in entries.iter().zip(starts) {
+        assert!(entry.starts_with(start), "{start} in {entries:#?}");
+    }
+}
