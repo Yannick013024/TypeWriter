@@ -18,7 +18,7 @@
 
 /// `text` followed by `stop`, a full stop or nothing. A text that already ends a
 /// sentence gets no second one: "Why Walk?", "Wait...", "Penguin Inc.".
-#let with-stop(text, stop) = if text.contains(regex("[.?!…][’”]?$")) { text } else { text + stop }
+#let with-stop(text, stop) = if text.contains(regex("[.?!…][’”}]*$")) { text } else { text + stop }
 
 /// `text` with the parts in \emph{…} in italics. Typst leaves that command in
 /// some fields as it is.

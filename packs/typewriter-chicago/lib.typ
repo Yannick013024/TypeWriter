@@ -192,6 +192,8 @@
   }
   show figure.where(kind: table).or(figure.where(kind: "box")): set figure.caption(position: top)
   set bibliography(style: bytes(chicago-style))
+  // For marks that the rules below miss, because a formula splits the text
+  show regex("[\u{E000}-\u{E015}]"): none
   show marked-italic: marked => emph(words-in-entry(marked))
   show marked-quoted: words-in-entry.with(nested: true)
   show marked-words: words-in-entry
