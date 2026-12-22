@@ -38,4 +38,8 @@ new_repo
 echo "made for ACMEVILLE" >"$repo/notes.md"
 expect "ignores case" 1 "notes.md"
 
+new_repo
+echo "Nothing" >"$repo/acmeville-logo.txt"
+expect "finds a name in a file name" 1 "acmeville-logo.txt"
+
 exit $((failures > 0))
