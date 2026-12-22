@@ -513,3 +513,8 @@ moss: { type: book, title: C, editor: 'Moss, Dana', date: 2011 }",
 
     pdf.assert_contains("(A. de Koning 2013; M. de Koning and K. Moss 2012; D. Moss 2011)");
 }
+
+#[test]
+fn page_ranges_have_a_dash_in_dutch_too() {
+    cite_with("", KELLY, "@kelly").assert_contains("Walton, 67–83.");
+}
