@@ -41,3 +41,24 @@ fn the_manifest_describes_the_package_and_its_variants() {
 
     assert!(result.is_ok(), "{}", result.unwrap_err());
 }
+
+/// The error of a document that calls the template with `arguments`.
+fn error_with(arguments: &str) -> String {
+    let document = format!(
+        "#import \"@local/typewriter-chicago:1.0.0\": chicago\n\
+         #show: chicago.with({arguments})\nText"
+    );
+    Project::new()
+        .try_compile(&document)
+        .expect_err("the document should not compile")
+}
+
+#[test]
+fn an_unknown_variant_is_an_error() {
+    let error = error_with(r#"variant: "poem", title: "T", author: "A""#);
+
+    assert!(
+        error.contains(r#"unknown variant "poem": use "short-essay" or "thesis""#),
+        "{error}"
+    );
+}
