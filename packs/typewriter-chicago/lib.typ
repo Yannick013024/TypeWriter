@@ -1,6 +1,7 @@
 // TypeWriter Chicago: essays and theses in the Chicago author-date style.
 
 #import "ibid.typ": with-ibid
+#import "word-count.typ": count-words
 #import "sources.typ": cited-works, shared-surnames
 
 #let margin = 2.54cm
@@ -9,12 +10,13 @@
 /// The word for the language of the text around it.
 #let translate(nl: "", en: "") = context if text.lang == "nl" { nl } else { en }
 
-#let title-page(title, subtitle, author, student-number, invisible) = page(numbering: none, align(center + horizon, {
+#let title-page(title, subtitle, author, student-number, words, invisible) = page(numbering: none, align(center + horizon, {
   invisible
   text(20pt, strong(title))
   if subtitle != none { parbreak() + text(16pt, subtitle) }
   parbreak() + author
   if student-number != none [#parbreak() #translate(nl: "Studentnummer", en: "Student number"): #student-number]
+  [#parbreak() #translate(nl: "Aantal woorden", en: "Word count"): #words]
 }))
 
 /// What a thesis has on top of an essay.
@@ -147,8 +149,9 @@
   show heading.where(level: if variant == "thesis" { 3 } else { 2 }): set text(weight: "regular", style: "italic")
   show heading: set block(above: 8.7pt + 20.7pt, below: 8.7pt)
   let works = cited-works(body)
+  let words = count-words(body)
   let body = with-ibid(body, works)
-  title-page(title, subtitle, author, student-number, cite-by-title(works))
+  title-page(title, subtitle, author, student-number, words, cite-by-title(works))
   show quote.where(block: false): inline-quote
   show quote.where(block: true): quotation => block(
     above: 8.7pt + 20.7pt,

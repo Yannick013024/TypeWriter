@@ -125,7 +125,10 @@ fn pages_are_numbered_from_2_after_the_title_page() {
         let lines = pdf.page(page);
         lines.iter().map(|line| line.text.clone()).collect()
     };
-    assert_eq!(texts(1), ["Reizen en regels", "Sam Voorbeeld"]);
+    assert_eq!(
+        texts(1),
+        ["Reizen en regels", "Sam Voorbeeld", "Aantal woorden: 2"]
+    );
     assert_eq!(texts(2), ["Een.", "2"]);
     assert_eq!(texts(3), ["Twee.", "3"]);
 }
