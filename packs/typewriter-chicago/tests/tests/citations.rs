@@ -335,3 +335,10 @@ fn a_surname_prefix_is_part_of_the_name() {
 
     pdf.assert_contains("(De Koning 2013, 3)");
 }
+
+#[test]
+fn authors_with_the_same_surname_get_initials() {
+    let pdf = cite(KONING, "@anne @martijn @moss");
+
+    pdf.assert_contains("(A. de Koning 2013; M. de Koning 2012; Moss 2011)");
+}
