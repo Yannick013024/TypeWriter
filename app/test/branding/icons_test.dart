@@ -18,6 +18,39 @@ const _appId = 'io.github.Yannick013024.TypeWriter';
   return (header.getUint32(16), header.getUint32(20));
 }
 
+/// The images in a macOS icon file: a type code and the bytes of each.
+Map<String, Uint8List> _icnsImages(File file) {
+  if (!file.existsSync()) return {};
+  final bytes = file.readAsBytesSync();
+  final data = ByteData.sublistView(bytes);
+  final images = <String, Uint8List>{};
+  // After the 8 bytes of the file header, each image starts with a type code
+  // of 4 letters and its length, which includes these 8 bytes
+  for (var start = 8; start < bytes.length;) {
+    final length = data.getUint32(start + 4);
+    final type = String.fromCharCodes(bytes, start, start + 4);
+    images[type] = Uint8List.sublistView(bytes, start + 8, start + length);
+    start += length;
+  }
+  return images;
+}
+
+/// Width in pixels for each type code that macOS uses for modern icons.
+const _icnsWidths = {
+  'icp4': 16,
+  'ic04': 16,
+  'icp5': 32,
+  'ic05': 32,
+  'ic11': 32,
+  'ic12': 64,
+  'ic07': 128,
+  'ic13': 256,
+  'ic08': 256,
+  'ic14': 512,
+  'ic09': 512,
+  'ic10': 1024,
+};
+
 void main() {
   test('Linux has a PNG icon of every size', () {
     for (final size in [16, 24, 32, 48, 64, 128, 256, 512]) {
@@ -34,5 +67,12 @@ void main() {
       icon.existsSync() ? icon.readAsStringSync() : null,
       File('../branding/logo.svg').readAsStringSync(),
     );
+  });
+
+  test('the macOS icon holds every size from 16 to 1024 pixels', () {
+    final images = _icnsImages(File('../branding/TypeWriter.icns'));
+
+    final widths = images.keys.map((type) => _icnsWidths[type]).nonNulls;
+    expect(widths.toSet(), {16, 32, 64, 128, 256, 512, 1024});
   });
 }
