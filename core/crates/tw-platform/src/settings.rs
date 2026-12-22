@@ -349,13 +349,15 @@ fn write_shortcuts(
     }
 }
 
-/// Sets a value and keeps the spaces and the comment around the old one.
+/// Sets a value and keeps the spaces and the comments around the old one.
 fn set(table: &mut dyn TableLike, key: &str, new: impl Into<Value>) {
     let mut new = new.into();
-    if let Some(old) = table.get(key).and_then(Item::as_value) {
+    if let Some(old) = table.get_mut(key).and_then(Item::as_value_mut) {
         *new.decor_mut() = old.decor().clone();
+        *old = new;
+    } else {
+        table.insert(key, Item::Value(new));
     }
-    table.insert(key, Item::Value(new));
 }
 
 fn parse(document: &DocumentMut) -> Settings {
