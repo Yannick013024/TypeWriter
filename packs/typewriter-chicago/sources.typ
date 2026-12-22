@@ -9,14 +9,8 @@
 /// The people that a citation can name; the first of these that a work has.
 #let roles = ("author", "editor", "translator")
 
-/// What a citation names if a work has none of these people. The names of the
-/// fields differ between the two formats.
-#let stand-ins = (
-  ("journaltitle", "journal", "booktitle", "container"),
-  ("organization", "institution", "school"),
-  ("publisher",),
-  ("title",),
-).flatten()
+/// What a citation names if a work has none of these people.
+#let stand-ins = ("container", "organization", "publisher", "title")
 
 /// The parts of `it` that can have citations, as pairs of a name and content, in
 /// the order in which they are printed: the source of a quotation comes last.
@@ -76,6 +70,24 @@
   )
 }
 
+/// The fields of an entry in a .bib file with only the names in `stand-ins` that
+/// belong to its kind, because Typst ignores the others.
+#let with-stand-ins(fields) = {
+  let (name, sources) = if fields.kind in ("article", "suppperiodical") {
+    ("container", ("issuetitle", "journaltitle", "journal"))
+  } else if fields.kind in ("inbook", "incollection", "inproceedings", "conference") {
+    ("container", ("booktitle",))
+  } else {
+    ("organization", ("organization", "institution", "school"))
+  }
+  let found = sources.find(source => source in fields)
+  let value = if found != none { fields.at(found) }
+  if "organization" in fields { let _ = fields.remove("organization") }
+  if value != none { fields.insert(name, value) }
+  if "publisher" in fields { fields.publisher = split-at-top(fields.publisher, "\\s+and\\s+").join(", ") }
+  fields
+}
+
 /// The works in a .bib file, by key. Only those in `keys` if it is given.
 #let read-bib(text, keys) = {
   let file = read-entries(text)
@@ -86,7 +98,7 @@
     for role in roles.filter(role => role in fields) {
       fields.insert(role, split-at-top(fields.at(role), "\\s+and\\s+").map(person))
     }
-    works.insert(key, work(fields))
+    works.insert(key, work(with-stand-ins(fields)))
   }
   works
 }
@@ -239,7 +251,7 @@
 #let repeated(works) = {
   let names = works.pairs().map(((key, work)) => (
     key: key,
-    names: if work.people == () { work.stand-in } else { work.people.map(one => (one.surname, one.given)) },
+    names: if work.people == () and work.stand-in == work.title { key } else if work.people == () { work.stand-in } else { work.people.map(one => (one.surname, one.given)) },
   ))
   names.zip((none,) + names).filter(((here, before)) => before != none and here.names == before.names).map(((here, _)) => here.key)
 }

@@ -1103,7 +1103,7 @@ issue: { type: article, title: Bb, date: 2011, parent: { title: Los, publisher: 
     pdf.assert_contains("(Los 2011a), (Los 2011c), (Los 2011b).");
     let entries = entries(&pdf);
     let starts = [
-        "Bundel", "Kok", "Los", "—", "—", "Pot", "—", "—", "Wit", "—",
+        "Bundel", "Kok", "Los", "—", "Los", "Pot", "—", "—", "Wit", "—",
     ];
     assert_eq!(entries.len(), starts.len(), "{entries:#?}");
     for (entry, start) in entries.iter().zip(starts) {
