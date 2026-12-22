@@ -76,3 +76,10 @@ fn a_missing_author_is_an_error() {
 
     assert!(error.contains("the author is missing"), "{error}");
 }
+
+#[test]
+fn a_misspelled_argument_is_an_error() {
+    let error = error_with(r#"title: "T", author: "A", subtitel: "S""#);
+
+    assert!(error.contains("unexpected argument: subtitel"), "{error}");
+}
