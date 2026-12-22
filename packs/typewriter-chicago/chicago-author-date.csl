@@ -11,12 +11,12 @@
 
   <macro name="author">
     <names variable="author">
-      <name name-as-sort-order="first"/>
+      <name and="text" name-as-sort-order="first" delimiter-precedes-last="always"/>
     </names>
   </macro>
   <macro name="author-short">
     <names variable="author">
-      <name form="short"/>
+      <name form="short" and="text"/>
     </names>
   </macro>
   <macro name="year">
