@@ -65,7 +65,8 @@
 
 /// A work with `people`, `others` for "and others" after them, `stand-in` for a
 /// work without people, `year` and `title`, from the fields of an entry. The
-/// title is the stand-in if the fields have no other.
+/// title is the stand-in if the fields have no other. `typst-names-it` says that
+/// Typst can print the name in a sentence, for which it needs an author or editor.
 #let work(fields) = {
   let fields = fields.pairs().filter(((_, value)) => value != () and (type(value) != str or value.trim() != "")).to-dict()
   let role = roles.find(role => role in fields)
@@ -83,6 +84,7 @@
     others: others,
     stand-in: without-tex(fields.at("stand-in", default: title)),
     by-title: "stand-in" not in fields,
+    typst-names-it: role in ("author", "editor"),
     year: year,
     title: title,
   )

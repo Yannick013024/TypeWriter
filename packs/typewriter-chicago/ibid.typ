@@ -70,7 +70,8 @@
 /// `start` with the pages after it, if there are any.
 #let with-pages(start, pages) = {
   start
-  if pages != none [, #{ show page-range: with-dash; pages }]
+  if start != none and pages != none [, ]
+  if pages != none { show page-range: with-dash; pages }
 }
 
 /// What a repeated citation becomes: "(ibid., 82)", "Okely (ibid., 82)" or, for

@@ -64,6 +64,24 @@
 
 #let chicago-style = read("chicago-author-date.csl")
 
+/// The style for only the name in a citation, whatever it is.
+#let name-style = bytes(chicago-style.replace(
+  regex("(?s)<citation>.*</citation>"),
+  "<citation><layout><text macro=\"author-short\"/></layout></citation>",
+))
+
+/// A citation with only the name, or with the name in the sentence: "The
+/// Guardian (2016, 1)", for `works` of which Typst doesn't print the name.
+#let name-in-sentence(works, it) = {
+  let work = works.at(str(it.key), default: none)
+  if work == none or work.typst-names-it { return it }
+  cite(it.key, style: name-style)
+  if it.form == "author" { return }
+  let year = if work.year != none { cite(it.key, form: "year") }
+  let pages = pages-of(it)
+  if year != none [ (#with-pages(year, pages))] else if pages != none [ (#with-pages(none, pages))]
+}
+
 /// Citations in a source line have no parentheses: "Bron: Okely 1983".
 #let without-parentheses(credit) = {
   let citation = "<layout prefix=\"(\" suffix=\")\""
@@ -120,6 +138,7 @@
   show cite.where(form: "year"): it => {
     if pages-of(it) == none { it } else { with-pages(cite(it.key, form: "year"), it.supplement) }
   }
+  show cite.where(form: "author").or(cite.where(form: "prose")): name-in-sentence.with(works)
   show quote.where(block: false): inline-quote
   show quote.where(block: true): quotation => block(
     above: 8.7pt + 20.7pt,
