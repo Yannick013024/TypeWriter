@@ -42,4 +42,12 @@ new_repo
 echo "Nothing" >"$repo/acmeville-logo.txt"
 expect "finds a name in a file name" 1 "acmeville-logo.txt"
 
+new_repo
+rm "$repo/spec/forbidden-names.txt"
+expect "fails when the list of names is missing" 2 "forbidden-names.txt"
+
+new_repo
+: >"$repo/spec/forbidden-names.txt"
+expect "fails when the list of names is empty" 2 "forbidden-names.txt"
+
 exit $((failures > 0))
