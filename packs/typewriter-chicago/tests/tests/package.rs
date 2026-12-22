@@ -141,3 +141,26 @@ fn a_bibliography_by_file_name_is_an_error() {
     let advice = r#"use bibliography(read("references.bib", encoding: none))"#;
     assert!(error.contains(advice), "{error}");
 }
+
+/// The error for a document that cites `@a` from a file with `entries`.
+fn error_for(entries: &str) -> String {
+    Project::new()
+        .file("references.bib", entries)
+        .try_compile(
+            "#import \"@local/typewriter-chicago:1.0.0\": *\n\
+             #show: chicago.with(title: [Reizen], author: [Sam])\n\
+             @a\n#bibliography(read(\"references.bib\", encoding: none))",
+        )
+        .unwrap_err()
+}
+
+#[test]
+fn an_entry_that_the_template_cannot_read_is_an_error() {
+    // Typst accepts a quotation mark as the first brace of an entry
+    let error = error_for("@book\"a, author = {Moss, Kim}, title = {Water}}");
+
+    assert!(
+        error.contains("can't read this entry in the bibliography file: @book\"a, author"),
+        "{error}"
+    );
+}
