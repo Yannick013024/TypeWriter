@@ -2,6 +2,7 @@
 // template needs this before Typst lays out the citations, because asking for
 // it afterwards takes more passes than Typst allows.
 
+#import "bib.typ": read-entries, read-fields
 #import "tex.typ": fold, split-at-top, value-at-start, without-tex
 
 /// The people that a citation can name; the first of these that a work has.
@@ -45,19 +46,6 @@
     .dedup()
 )
 
-/// The fields of one entry in a .bib file, without its type and key.
-#let bib-fields(entry) = {
-  let fields = (:)
-  let name = entry.match(regex("^[\s,]*([\w-]+)\s*=\s*"))
-  while name != none {
-    let (value, length) = value-at-start(entry.slice(name.end))
-    fields.insert(lower(name.captures.first()), value)
-    entry = entry.slice(name.end + length)
-    name = entry.match(regex("^[\s,]*([\w-]+)\s*=\s*"))
-  }
-  fields
-}
-
 /// A person from "de Koning, Anne" or "Anne de Koning". `surname` has the prefix,
 /// `name` hasn't.
 #let person(name) = {
@@ -100,18 +88,15 @@
 
 /// The works in a .bib file, by key. Only those in `keys` if it is given.
 #let read-bib(text, keys) = {
-  let entries = (:)
-  for entry in text.split(regex("(?m)^\s*@")).slice(1) {
-    let start = entry.match(regex("^\w+\s*\{\s*([^,\s]+)\s*,"))
-    if start != none { entries.insert(start.captures.first(), entry.slice(start.end)) }
-  }
+  let (entries, strings) = read-entries(text)
+  let bib-fields(key) = read-fields(entries.at(key).text, strings, key)
   let works = (:)
-  for (key, entry) in entries {
+  for key in entries.keys() {
     if keys != none and key not in keys { continue }
-    let fields = bib-fields(entry)
+    let fields = bib-fields(key)
     // What an entry lacks comes from the one that it refers to
-    let parent = entries.at(fields.at("crossref", default: ""), default: none)
-    if parent != none { fields = bib-fields(parent) + fields }
+    let parent = fields.at("crossref", default: "")
+    if parent in entries { fields = bib-fields(parent) + fields }
     for role in roles.filter(role => role in fields) {
       fields.insert(role, split-at-top(fields.at(role), "and"))
     }
@@ -182,8 +167,8 @@
         type(source) == bytes,
         message: "the template must read the bibliography itself: use bibliography(read(\"" + name + "\", encoding: none))",
       )
-      // In YAML no entry starts with "@"
-      works += if str(source).contains(regex("(?m)^\s*@")) { read-bib(str(source), keys) } else { read-yaml(source, keys) }
+      // YAML has no "@book{"
+      works += if str(source).contains(regex("@[^\s{]+\s*\{")) { read-bib(str(source), keys) } else { read-yaml(source, keys) }
     }
   }
   let cited = cited-keys(body)
