@@ -12,7 +12,7 @@ target/
 
 # Flutter / Dart
 .dart_tool/
-.fvm/flutter_sdk
+.fvm/
 build/
 app/build/
 *.iml
