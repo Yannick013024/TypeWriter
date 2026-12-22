@@ -331,3 +331,85 @@ fn a_thesis_has_no_empty_pages_between_contents_and_chapters() {
         .collect();
     assert_eq!(starts, ["Inhoudsopgave", "1 Een", "2 Twee"]);
 }
+
+/// Only the first paragraph of a section starts at the margin.
+#[test]
+fn a_paragraph_after_a_quotation_or_illustration_is_indented() {
+    let blocks = [
+        "#quote(block: true)[Citaat]",
+        "#illustration(table[a], title: [T], source: [Zelf]) <a>",
+        "#figure(rect[a], caption: [T])",
+        "#illustration(kind: \"box\", title: [T])[Tekst]",
+        "- Punt",
+        "+ Punt",
+        "$ a + b $",
+        "#table[a]",
+    ];
+    let starts = [
+        "Nieuw",
+        "_Nieuw_",
+        "#text(fill: blue)[Nieuw]",
+        "#quote[Nieuw]",
+    ];
+    for (number, block) in blocks.iter().enumerate() {
+        let start = starts[number % starts.len()];
+        let body = format!(
+            "Een.\n\n{block}\n\n{start} begin.\n\nVolgende.\n\n{block}\n\n= Kop\n\nEerste.\n\n\
+             #set text(fill: red)\n{block}\n\n// Opmerking\n{start} einde."
+        );
+        let pdf = render("", &body);
+
+        for (text, indent) in [
+            ("begin.", 1.27),
+            ("Volgende.", 1.27),
+            ("Eerste.", 0.0),
+            ("einde.", 1.27),
+        ] {
+            let line = pdf
+                .lines
+                .iter()
+                .find(|line| line.text.ends_with(text))
+                .unwrap();
+            assert_close(line.left, 72.0 + indent * CM);
+        }
+    }
+}
+
+#[test]
+fn text_directly_after_a_quotation_continues_the_paragraph() {
+    let pdf = render(
+        "",
+        "Een.\n\n#quote(block: true)[Citaat]\nVerder.\n\nNieuw.\n\n\
+         #illustration(rect[a], title: [T]) <a>\nOok verder.",
+    );
+
+    assert_close(pdf.line("Verder.").left, 72.0);
+    assert_close(pdf.line("Nieuw.").left, 72.0 + 1.27 * CM);
+    assert_close(pdf.line("Ook verder.").left, 72.0);
+}
+
+#[test]
+fn after_a_quotation_another_indent_of_the_writer_is_kept() {
+    let pdf = render(
+        "",
+        "#set par(first-line-indent: 2cm)\n#quote(block: true)[Citaat]\n\nNieuw.\n\nVolgende.",
+    );
+
+    assert_close(pdf.line("Nieuw.").left, 72.0 + 2.0 * CM);
+    assert_close(pdf.line("Volgende.").left, 72.0 + 2.0 * CM);
+}
+
+#[test]
+fn blocks_after_each_other_have_no_empty_paragraph_between_them() {
+    let distance = |between: &str| {
+        let quotation = "#quote(block: true)[Citaat]";
+        let pdf = render(
+            "",
+            &format!("{quotation}{between}#quote(block: true)[Slot]"),
+        );
+        pdf.line("Slot").top - pdf.line("Citaat").top
+    };
+
+    assert_close(distance("\n\n"), distance("\n"));
+    assert_close(distance("\n\n#metadata(1)\n\n"), distance("\n"));
+}
