@@ -100,11 +100,22 @@
   if narrower == 0pt { flush } else { pad(right: narrower, flush) }
 }
 
+#let chicago-style = read("chicago-author-date.csl")
+
+/// Citations in a source line have no parentheses: "Bron: Okely 1983".
+#let without-parentheses(credit) = {
+  let citation = "<layout prefix=\"(\" suffix=\")\""
+  assert(citation in chicago-style)
+  set cite(style: bytes(chicago-style.replace(citation, "<layout")))
+  credit
+}
+
 /// A table, box or figure with a title and a source line. Use `kind: "box"` for
 /// text in a frame, `source` for your own work based on others, and `copied-from`
 /// for an illustration that you took over.
 #let illustration(body, kind: auto, title: none, source: none, copied-from: none) = {
   let credit = if copied-from != none [#translate(nl: "Uit", en: "In"): #copied-from] else if source != none [#translate(nl: "Bron", en: "Source"): #source]
+  if credit != none { credit = without-parentheses(credit) }
   let is-box = kind == "box"
   let is-figure = not is-box and body.func() != table
   if is-box { body = rect(width: 100%, inset: 8.7pt, align(left, body)) }
@@ -145,7 +156,7 @@
     pad(x: 1.27cm, quotation.body),
   )
   show figure.where(kind: table).or(figure.where(kind: "box")): set figure.caption(position: top)
-  set bibliography(style: read("chicago-author-date.csl", encoding: none))
+  set bibliography(style: bytes(chicago-style))
   show marked-pages: pages-in-citation
   show marked-name: name-in-citation.with(shared-surnames(works))
   // Apostrophes in a bibliography file are straight
