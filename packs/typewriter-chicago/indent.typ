@@ -19,7 +19,7 @@
 #let is-inline(it) = it.func() in inline or (it.func() in both and not it.at("block", default: false))
 
 /// Whether nothing of `it` is visible, so that it doesn't start a paragraph.
-#let is-invisible(it) = it.func() in (space, metadata) or (it.func() == cite and it.at("form", default: "normal") == none)
+#let is-invisible(it) = it.func() in (space, v, metadata) or (it.func() == cite and it.at("form", default: "normal") == none)
 
 /// `it` with its indents, and the place where it ends: "block" directly after a
 /// block, "new" if a blank line follows that, and none anywhere else.
