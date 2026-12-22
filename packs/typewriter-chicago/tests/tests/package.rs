@@ -62,3 +62,10 @@ fn an_unknown_variant_is_an_error() {
         "{error}"
     );
 }
+
+#[test]
+fn a_missing_title_is_an_error() {
+    let error = error_with(r#"author: "A""#);
+
+    assert!(error.contains("the title is missing"), "{error}");
+}
