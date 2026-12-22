@@ -173,3 +173,37 @@ fn an_invisible_citation_leaves_no_trace_next_to_another() {
     pdf.assert_contains("(Smit in Moss 2011, 27) (Okely 1983, 9). Twee");
     pdf.assert_contains("Moss, Kim. 2011. Water.");
 }
+
+#[test]
+fn the_source_of_a_quotation_comes_after_the_citations_inside_it() {
+    let pdf = cite(
+        "",
+        "#quote(attribution: <okely>)[Een @moss[1] a]. Twee @okely[2]. \
+         #quote(attribution: <okely>)[Drie]. #quote(attribution: <moss>)[Vier @okely[4] b]. Vijf @moss.",
+    );
+
+    pdf.assert_contains("‘Een (Moss 2011, 1) a’ (Okely 1983). Twee (ibid., 2). ‘Drie’ (ibid.).");
+    pdf.assert_contains("‘Vier (ibid., 4) b’ (Moss 2011). Vijf (ibid.).");
+}
+
+#[test]
+fn after_a_layout_function_a_citation_is_complete() {
+    let pdf = cite(
+        "",
+        "Een @okely[5]. #layout(_ => [Twee @moss[6].]) Drie @okely[7].",
+    );
+
+    pdf.assert_contains("Drie (Okely 1983, 7).");
+}
+
+/// The text before the invisible citation names another source, so "ibid." would
+/// be about that one.
+#[test]
+fn an_invisible_citation_of_the_same_work_breaks_the_chain_too() {
+    let pdf = cite(
+        "",
+        "(Smit in Moss 2011, 27)#cite(<moss>, form: none) Twee @moss[9]. Drie @moss.",
+    );
+
+    pdf.assert_contains("(Smit in Moss 2011, 27) Twee (Moss 2011, 9). Drie (ibid.).");
+}
