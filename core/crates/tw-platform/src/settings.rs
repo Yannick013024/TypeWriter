@@ -273,6 +273,9 @@ fn write(dir: &Path, contents: &str) -> Result<(), SettingsError> {
     let result = fs::create_dir_all(dir)
         .and_then(|()| File::create(&temporary))
         .and_then(|mut file| {
+            if let Ok(old) = fs::metadata(&path) {
+                file.set_permissions(old.permissions())?;
+            }
             file.write_all(contents.as_bytes())?;
             file.sync_all()
         })
