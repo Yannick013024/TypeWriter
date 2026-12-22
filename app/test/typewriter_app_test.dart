@@ -25,4 +25,13 @@ void main() {
     expect(find.textContaining('TypeWriter could not start'), findsOneWidget);
     expect(find.textContaining('library not found'), findsOneWidget);
   });
+
+  testWidgets('shows a problem with the settings', (tester) async {
+    const start = AppStart(version: '1.2.3', settingsProblem: 'disk is full');
+    await tester.pumpWidget(TypeWriterApp(start: () async => start));
+    await tester.pump();
+
+    expect(find.text('Version 1.2.3'), findsOneWidget);
+    expect(find.textContaining('disk is full'), findsOneWidget);
+  });
 }
