@@ -203,3 +203,15 @@ fn an_essay_has_no_contents_and_no_heading_numbers() {
     assert_eq!(pdf.pages.len(), 2);
     assert_eq!(pdf.body(2)[0].text, "Eerste");
 }
+
+const CHAPTERS: &str =
+    "= Inleiding\n\nEen.\n\n== Aanleiding\n\nTwee.\n\n=== Detail\n\nDrie.\n\n= Methode\n\nVier.";
+
+#[test]
+fn chapters_and_sections_of_a_thesis_are_numbered() {
+    let pdf = render("variant: \"thesis\"", CHAPTERS);
+
+    let heading = |text| pdf.lines.iter().rfind(|line| line.text.ends_with(text));
+    let texts = ["Methode", "Aanleiding", "Detail"].map(|text| heading(text).unwrap().text.clone());
+    assert_eq!(texts, ["2 Methode", "1.1 Aanleiding", "Detail"]);
+}
