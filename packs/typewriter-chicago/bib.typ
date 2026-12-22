@@ -59,7 +59,9 @@
   // Gives what `pattern` finds at the start of the rest
   let find(rest, pattern) = {
     let found = rest.match(regex("^(?:" + pattern + ")"))
-    assert(found != none, message: "can't read the entry " + entry + " in the bibliography file, from here: " + start-of(rest))
+    if found == none {
+      assert(false, message: "can't read the entry " + entry + " in the bibliography file, from here: " + start-of(rest))
+    }
     found
   }
   let gap = "(?:\s|%[^\n]*)*"
