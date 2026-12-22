@@ -8,6 +8,9 @@
 #let space = [ ].func()
 #let styled = text(red)[a].func()
 
+/// Elements that get their contents only during the layout.
+#let unreadable = ((context none).func(), layout(_ => none).func())
+
 /// The key of a citation, or none for anything else.
 #let citation-key(it, works) = {
   let key = if it.func() == ref { str(it.target) } else if it.func() == cite { str(it.key) }
@@ -17,15 +20,21 @@
 /// The citations in `body`, as dictionaries with `key`, `alone`: whether there is
 /// no other citation next to it, and `form`: "normal" for "(Okely 1983)" and none
 /// for an invisible citation, which stands for a source that is typed by hand.
+/// `after-hidden` says that there can be other citations in between.
 #let citations(body, works) = {
   let list = ()
   let adjacent = false
+  let hidden = false
   for it in elements(body, whole: (ref, cite)) {
     if it.func() in (sequence, space) { continue }
+    // There can be a citation inside that is not visible here
+    if it.func() in unreadable { hidden = true }
     let key = citation-key(it, works)
     if key != none {
       if adjacent { list.last().alone = false }
-      list.push((key: key, alone: not adjacent, form: it.at("form", default: "normal")))
+      let form = it.at("form", default: "normal")
+      list.push((key: key, alone: not adjacent, form: form, after-hidden: hidden))
+      hidden = false
     }
     adjacent = key != none
   }
@@ -38,7 +47,7 @@
   let list = citations(body, works)
   list.zip((none,) + list).map(((here, before)) => {
     let repeats = before != none and before.form != none and here.key == before.key
-    repeats and here.alone and before.alone and here.form == "normal"
+    repeats and here.alone and before.alone and here.form == "normal" and not here.after-hidden
   })
 }
 
