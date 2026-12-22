@@ -44,7 +44,7 @@ jobs:
           persist-credentials: false
       - run: >
           sudo apt-get update && sudo apt-get install --yes --no-install-recommends
-          clang cmake ninja-build pkg-config libgtk-3-dev xvfb xauth weston imagemagick
+          clang cmake ninja-build pkg-config libgtk-3-dev xvfb xauth x11-utils weston imagemagick
       - uses: ./.github/actions/setup
       - run: scripts/check-linux-start.sh ${{ matrix.display }} "$RUNNER_TEMP/${{ matrix.display }}.png"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

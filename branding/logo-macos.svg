@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <title>TypeWriter</title>
+  <!-- The key of logo.svg in the standard shape of a Mac icon -->
+  <clipPath id="shape"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
+  <g clip-path="url(#shape)">
+    <path fill="#003d3e" d="M100 100H924V924H100Z"/>
+    <rect fill="#006465" x="100" y="40" width="824" height="824" rx="185"/>
+  </g>
+  <rect fill="#0b7a7a" x="172" y="162" width="680" height="630" rx="150"/>
+  <path fill="#fff" transform="translate(77 69) scale(1.7)" d="M147 112H365Q375 112 375 122V200Q375 210 365 210H341Q331 210 331 200V170H291V316H311Q321 316 321 326V346Q321 356 311 356H201Q191 356 191 346V326Q191 316 201 316H221V170H181V200Q181 210 171 210H147Q137 210 137 200V122Q137 112 147 112Z"/>
+</svg>

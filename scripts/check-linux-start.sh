@@ -2,7 +2,7 @@
 # Starts the app on a virtual Linux screen and takes a screenshot (P1.1).
 # Usage: check-linux-start.sh x11|wayland SCREENSHOT
 #
-# Needs xvfb, imagemagick and, for Wayland, weston. Weston itself runs inside
+# Needs xvfb, x11-utils, imagemagick and, for Wayland, weston. Weston itself runs inside
 # the virtual X11 screen, so that the screenshot works the same way.
 set -euo pipefail
 
@@ -51,3 +51,13 @@ wait_for 30 "$XDG_DATA_HOME/io.github.Yannick013024.TypeWriter/settings.toml"
 sleep 5 # Give the window time to draw
 import -window root "$screenshot"
 kill -0 "$app" # The app is still running
+
+# On Wayland the icon comes from the installed desktop file instead (P3.8)
+if [[ $display_server == x11 ]]; then
+  # xprop reads 500,000 bytes by default; an icon of this size has 524,304
+  icon="$(xprop -len 600000 -name TypeWriter -notype _NET_WM_ICON)"
+  if [[ $icon != *"Icon (256 x 256)"* ]]; then
+    echo "The window has no icon: ${icon:0:200}" >&2
+    exit 1
+  fi
+fi
