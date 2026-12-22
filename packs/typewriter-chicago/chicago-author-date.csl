@@ -214,6 +214,11 @@
   <macro name="publisher">
     <group delimiter=": ">
       <text variable="publisher-place" prefix="&#xE012;" suffix="&#xE013;"/>
+      <choose>
+        <if type="report">
+          <text variable="authority" prefix="&#xE012;" suffix="&#xE013;"/>
+        </if>
+      </choose>
       <text variable="publisher" prefix="&#xE012;" suffix="&#xE013;"/>
     </group>
   </macro>
