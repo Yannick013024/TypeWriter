@@ -55,8 +55,9 @@ which you can ignore then.
 ## Citations
 
 End your document with the bibliography, in exactly this form. The template reads
-the file itself for "ibid.", for the letters in 1983a and 1983b, and for the
-initials of authors with the same surname. A `.yml` file works too.
+the file itself for "ibid.", for the letters in 1983a and 1983b, for the initials
+of authors with the same surname and for the order of the bibliography. With only
+a file name it gives an error. A `.yml` file works too.
 
 ```typ
 #bibliography(read("references.bib", encoding: none))
@@ -77,6 +78,10 @@ Some sources need a certain form in the `.bib` file:
 | Newspaper article | `@article` with the full `date` and without `volume` |
 | Article without an author | Leave out `author`; the newspaper takes its place |
 | Review | `@article` with `note = {Review of \emph{Title}, by Name}` |
+| Edited book | `@collection` or `@book` with `editor` |
+| Report | `@report` with `institution` |
+| Paper in a book of papers | `@inproceedings` with `booktitle` and `pages` |
+| Website of an organisation | `@online` with `organization` and without `author` |
 | Thesis | `@thesis` with `type = {PhD diss.}` and `institution` |
 | Conference paper | `@inproceedings` with `eventtitle = {the annual meeting}`, `venue` and `eventdate` |
 | Conference of several days | `@unpublished` with the whole line in `note` |
@@ -91,6 +96,8 @@ Some sources need a certain form in the `.bib` file:
 #quote[A short quotation] gets single quotation marks.
 
 #quote(block: true)[A long quotation gets a block of its own.]
+
+#quote(block: true, attribution: [@moss[33]])[This one shows its source.]
 
 #illustration(table(columns: 2)[a][b], title: [Meals], source: [@okely[9]]) <meals>
 #illustration(image("map.png"), title: [The region], copied-from: [@moss[Map 2, 14]])
@@ -112,8 +119,13 @@ bibliography don't count. An editor can pass its own count with
 
 ## Limits
 
-- "Ibid." and the word count look at the text as you typed it. They can't see
-  inside `context` or tables, where citations stay complete.
+- The template reads the text as you typed it. It can't see inside `context` or
+  `layout`: a citation there, and the first one after it, is always complete. A
+  work that is cited only there gets no letter after its year and comes at the end
+  of the bibliography. Words there don't count.
+- Citations in tables and illustrations are always complete too.
+- Kinds of sources that this page doesn't name, such as `@manual`, look like an
+  article: the title is between quotation marks.
 - The known deviations from the style guide are in the conformance checklist of
   the TypeWriter project.
 

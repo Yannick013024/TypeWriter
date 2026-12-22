@@ -60,6 +60,12 @@ The guide's advice on writing style and argument is not part of this list.
 | Q-04 | Is a block quotation indented on both sides? | `quotes::a_block_quotation_is_indented_on_both_sides` |
 | Q-05 | Does a block quotation have no quotation marks around it? | `quotes::a_block_quotation_has_no_marks_but_keeps_those_inside` |
 | Q-06 | Is there a blank line before and after a block quotation? | `quotes::a_blank_line_surrounds_a_block_quotation` |
+| Q-07 | Is a quotation of about 40 words or more set as a block? | Manual: the writer chooses the block |
+| Q-08 | Do dots show where words were left out: three within a sentence, four if the end of a sentence is left out too? | Manual: the writer types them |
+| Q-09 | Are words that the writer added to a quotation between square brackets? | Manual: the writer types them |
+| Q-10 | Does the writer say so when the italics or the translation in a quotation are their own? | Manual: the writer types it with the citation |
+| Q-11 | Are foreign words without a translation in italics, but whole quotations in a foreign language not? | Manual: the writer marks them |
+| Q-12 | Is the source of a quotation shown when the quotation names it? | `quotes::a_block_quotation_shows_its_source`, `quotes::a_quotation_in_the_text_shows_its_source_after_the_marks` |
 
 ## Citations in the text
 
@@ -70,13 +76,14 @@ The guide's advice on writing style and argument is not part of this list.
 | C-03 | Can the author be named in the sentence, with year and pages in parentheses? | `ibid::citations_with_the_name_in_the_sentence_stay_complete` |
 | C-04 | Are two or three authors all named, with "and" or "en" before the last? | `citations::two_authors`, `citations::two_authors_in_dutch`, `citations::four_authors_are_shortened_in_the_text_only` |
 | C-05 | Are four or more authors shortened to the first author and "et al."? | `citations::four_authors_are_shortened_in_the_text_only`, `citations::et_al_is_the_same_in_dutch` |
-| C-06 | Is a repeated citation of the same work shortened to "ibid.", with the pages if given? | `ibid::a_repeated_citation_becomes_ibid`, `ibid::next_to_another_citation_the_full_form_is_used`, `ibid::citations_in_a_footnote_follow_the_text` |
+| C-06 | Is a repeated citation of the same work shortened to "ibid.", with the pages if given? | `ibid::a_repeated_citation_becomes_ibid`, `ibid::next_to_another_citation_the_full_form_is_used`, `ibid::citations_in_a_footnote_follow_the_text`, `ibid::an_invisible_citation_breaks_the_chain` |
 | C-07 | Do authors with the same surname get their initials? | `citations::authors_with_the_same_surname_get_initials`, `citations::a_yaml_file_gets_initials_too` |
-| C-08 | Do works by the same author from the same year get a, b, c after the year? | `citations::letters_follow_the_order_of_the_titles`, `citations::a_yaml_file_gets_letters_too` |
-| C-09 | Is a work without an author cited by the name of its newspaper, magazine, website or organisation? | `citations::a_work_without_an_author_goes_by_the_name_of_its_newspaper`; a website or organisation: `citations::a_website_has_an_access_date_and_a_url` |
+| C-08 | Do works by the same author from the same year get a, b, c after the year? | `citations::letters_follow_the_order_of_the_titles`, `citations::a_yaml_file_gets_letters_too`, `citations::many_groups_of_works_get_letters` |
+| C-09 | Is a work without an author cited by the name of its newspaper, magazine, website or organisation, in italics? | `citations::a_newspaper_is_in_italics_in_the_text_and_in_the_bibliography`, `citations::a_website_without_an_author_goes_by_its_organisation` |
 | C-10 | Is a Dutch surname prefix part of the name in a citation? | `citations::a_surname_prefix_is_part_of_the_name` |
 | C-11 | Is a personal communication or lecture cited with the person, the occasion and the date, and left out of the bibliography? | Manual: the writer types it as text |
 | C-12 | Does a source within a source name both, with only the source that was read in the bibliography? | Manual: the writer types it as text. `ibid::an_invisible_citation_breaks_the_chain` covers the entry in the bibliography |
+| C-13 | Does the full stop of a sentence come after the closing parenthesis of its citation? | Manual: the writer types the citation before the full stop |
 
 ## Bibliography
 
@@ -87,17 +94,17 @@ The guide's advice on writing style and argument is not part of this list.
 | B-03 | Do works by one author come before works by that author with others? | `citations::a_repeated_author_becomes_a_long_dash` |
 | B-04 | Are works by the same author from the same year in alphabetical order of title? | `citations::letters_follow_the_order_of_the_titles` |
 | B-05 | Are all lines of an entry indented except the first? | `citations::entries_have_a_hanging_indent_and_the_line_distance_of_the_text` |
-| B-06 | Is a repeated author, or group of authors, replaced by a 3-em dash? | `citations::a_repeated_author_becomes_a_long_dash`, `citations::a_repeated_group_or_translator_becomes_one_dash` |
+| B-06 | Is a repeated author, or group of authors, replaced by a 3-em dash? | `citations::a_repeated_author_becomes_a_long_dash`, `citations::a_repeated_group_or_translator_becomes_one_dash`, `citations::repeated_editors_and_translators_become_one_dash` |
 | B-07 | Is only the first author's name inverted? | `citations::two_authors` |
 | B-08 | Are all authors listed, also when there are four or more? | `citations::four_authors_are_shortened_in_the_text_only` |
 | B-09 | Book: author, year, title in italics, place, publisher? | `citations::book_in_the_bibliography` |
-| B-10 | Book with only an editor or translator: that person first, with the role? | `citations::a_translator_can_take_the_place_of_the_author` |
+| B-10 | Book with only an editor or translator: that person first, with the role? | `citations::a_translator_can_take_the_place_of_the_author`, `citations::an_edited_collection_is_a_book` |
 | B-11 | Book with an author and an editor or translator: the second person after the title? | `citations::a_translator_next_to_an_author_follows_the_title` |
 | B-12 | Later edition: the edition after the title? | `citations::a_later_edition_follows_the_title` |
 | B-13 | Chapter: title in quotation marks, then the book in italics, its editors and the pages? | `citations::a_chapter_names_its_book` |
 | B-14 | Journal article: title in quotation marks, journal in italics, volume, issue if given, and pages? | `citations::an_article_in_a_printed_journal`, `citations::the_issue_of_a_journal_follows_the_volume` |
 | B-15 | Online article: access date, and the DOI or else the URL? | `citations::an_online_article_has_an_access_date_and_a_doi`, `citations::an_online_article_without_a_doi_has_a_url` |
-| B-16 | Newspaper or magazine article: title in quotation marks, newspaper in italics, and the day? | `citations::a_newspaper_article_has_a_day`, `citations::dates_follow_the_language` |
+| B-16 | Newspaper or magazine article: title in quotation marks, newspaper in italics, and the day? | `citations::a_newspaper_article_has_a_day`, `citations::dates_follow_the_language`, `citations::a_newspaper_is_in_italics_in_the_text_and_in_the_bibliography` |
 | B-17 | Review: the reviewed work and its author after the title of the review? | `citations::a_review_names_the_reviewed_work`, `citations::a_review_can_do_without_a_title` |
 | B-18 | Thesis: title in quotation marks, the kind of thesis and the university? | `citations::a_thesis_names_its_kind_and_university` |
 | B-19 | Conference paper: the conference, the place and the dates? | `citations::a_conference_paper_names_the_conference`; several days: deviation 2 |
@@ -116,6 +123,8 @@ The guide's advice on writing style and argument is not part of this list.
 | I-04 | Is there a source line under the illustration, and under the title of a figure? | `illustrations::a_source_line_is_below_the_illustration_or_the_title_of_a_figure`, `illustrations::a_source_line_directly_follows_the_table` |
 | I-05 | Does the source line start with "Bron:" or "Source:" for the writer's own work based on others? | `illustrations::a_source_line_is_below_the_illustration_or_the_title_of_a_figure` |
 | I-06 | Does it start with "Uit:" or "In:" for an illustration that was copied? | `illustrations::a_source_line_is_below_the_illustration_or_the_title_of_a_figure`, `illustrations::a_citation_in_a_source_line_is_complete_and_has_no_parentheses` |
+| I-07 | Does the text mention every illustration? | Manual: the writer refers to its label |
+| I-08 | Does the source line of a copied illustration give its number and page in the original? | Manual: the writer adds them to the citation, as in `@key[Table 4.2, 103]` |
 
 ## Word count
 
@@ -140,6 +149,11 @@ The guide's advice on writing style and argument is not part of this list.
    possible, because Typst does not pass on the original year. The bibliography
    does show it, with `note = {(1922)}`.
 
+4. **C-06 and C-08, citations that the template can't read.** Inside `context`
+   and `layout`, a citation is always complete, and so is the first one after it.
+   A work that is cited only there gets no letter and comes at the end of the
+   bibliography.
+
 ## Choices where the guide is silent or contradicts itself
 
 1. Co-authors have full first names in the bibliography, as in the guide's
@@ -157,3 +171,11 @@ The guide's advice on writing style and argument is not part of this list.
    example in the guide has 403–405.
 8. Words in boxes don't count, just as those in tables.
 9. A work without a year gets no "n.d.".
+10. A book without an author, editor or translator is cited by its publisher, as
+    the organisation behind it. The 17th edition uses the title instead. To get
+    that, leave the publisher out of the entry, or give another name as `author`.
+11. If both an organisation and a person can be named, `author` decides: the name
+    in `author = {{World Bank}}` is upright, and one that takes the place of a
+    missing author is in italics, as the guide asks for newspapers and websites.
+12. An article in a journal without volumes gets "no. 2" or "nr. 2", as in the
+    17th edition.
