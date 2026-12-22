@@ -6,11 +6,20 @@
 #import "names.typ": person, person-from, split-surname
 #import "tex.typ": fold, split-at-top, without-tex
 
+#let sequence = [a #none b].func()
+#let styled = text(red)[a].func()
+
 /// The people that a citation can name; the first of these that a work has.
 #let roles = ("author", "editor", "translator")
 
 /// What a citation names if a work has none of these people.
 #let stand-ins = ("container", "organization", "publisher", "title")
+
+/// `value` as an array, because one value can stand without brackets.
+#let as-array(value) = if type(value) == array { value } else { (value,) }
+
+/// Whether `source` is a .bib file. A YAML file has no "@book{".
+#let is-bib(source) = str(source).contains(regex("@\w+\s*[{\"]"))
 
 /// The parts of `it` that can have citations, as pairs of a name and content, in
 /// the order in which they are printed: the source of a quotation comes last.
@@ -54,6 +63,7 @@
 /// A work with `people`, `stand-in` for a work without people, `year` and
 /// `title`, from the fields of an entry.
 #let work(fields) = {
+  let fields = fields.pairs().filter(((_, value)) => value not in ("", ())).to-dict()
   let role = roles.find(role => role in fields)
   let stand-in = stand-ins.find(name => name in fields)
   let year = if "date" in fields {
@@ -108,9 +118,6 @@
   if type(value) == dictionary { value = value.at("value", default: value.at("name", default: "")) }
   str(value)
 }
-
-/// `value` as an array, because YAML can leave out the brackets around one value.
-#let as-array(value) = if type(value) == array { value } else { (value,) }
 
 /// A person in YAML: "van der Berg, Jan" or a dictionary.
 #let yaml-person(value) = {
@@ -177,6 +184,42 @@
   works
 }
 
+/// `value` from a YAML file without empty texts and arrays.
+#let without-empty(value) = {
+  let is-full((_, part)) = part not in ("", (), none)
+  if type(value) == dictionary {
+    value.pairs().map(((name, part)) => (name, without-empty(part))).filter(is-full).to-dict()
+  } else if type(value) == array {
+    value.map(without-empty).filter(part => is-full((none, part)))
+  } else {
+    value
+  }
+}
+
+/// A bibliography file without empty names and dates, which Typst doesn't take
+/// for missing ones.
+#let clean(source) = {
+  if type(source) != bytes { return source }
+  if not is-bib(source) {
+    let entries = yaml(source)
+    let full = without-empty(entries)
+    return if full == entries { source } else { bytes(yaml.encode(full)) }
+  }
+  let empty = regex("(?i)([,\s])(?:(?:author|editor|translator|date)\s*=\s*(?:\{\s*\}|\"\s*\")\s*,?\s*)+")
+  bytes(str(source).replace(empty, found => found.captures.first()))
+}
+
+/// `body` with clean files in its bibliographies.
+#let with-clean-sources(body) = {
+  if elements(body).all(it => it.func() != bibliography or as-array(it.sources).map(clean) == as-array(it.sources)) { return body }
+  if body.func() == sequence { return body.children.map(with-clean-sources).join() }
+  if body.func() == styled { return styled(with-clean-sources(body.child), body.styles) }
+  if body.func() != bibliography { return body }
+  let fields = body.fields()
+  let sources = as-array(fields.remove("sources")).map(clean)
+  bibliography(..fields, sources)
+}
+
 /// The place of a work in the bibliography: by surname without the prefix, with
 /// one author before that author with others, then by year and title.
 #let sort-key(work) = {
@@ -193,15 +236,13 @@
   let works = (:)
   for list in elements(body).filter(it => it.func() == bibliography) {
     let keys = if not list.at("full", default: false) { cited-keys(body) }
-    let sources = if type(list.sources) == array { list.sources } else { (list.sources,) }
-    for source in sources {
+    for source in as-array(list.sources) {
       let name = if type(source) == str { source } else { "references.bib" }
       assert(
         type(source) == bytes,
         message: "the template must read the bibliography itself: use bibliography(read(\"" + name + "\", encoding: none))",
       )
-      // YAML has no "@book{"
-      works += if str(source).contains(regex("@\w+\s*[{\"]")) { read-bib(str(source), keys) } else { read-yaml(source, keys) }
+      works += if is-bib(source) { read-bib(str(source), keys) } else { read-yaml(source, keys) }
     }
   }
   let cited = cited-keys(body)

@@ -3,7 +3,7 @@
 #import "ibid.typ": page-range, with-dash, with-ibid
 #import "punctuation.typ": curly, with-emphasis, with-stop
 #import "word-count.typ": count-words, plain
-#import "sources.typ": cited-keys, listed-works, repeated, shared-surnames, year-letters
+#import "sources.typ": cited-keys, listed-works, repeated, shared-surnames, with-clean-sources, year-letters
 
 #let margin = 2.54cm
 #let variants = ("short-essay", "thesis")
@@ -173,6 +173,7 @@
   show heading: set text(size: 12pt)
   show heading.where(level: if variant == "thesis" { 3 } else { 2 }): set text(weight: "regular", style: "italic")
   show heading: set block(above: 8.7pt + 20.7pt, below: 8.7pt)
+  let body = with-clean-sources(body)
   let works = listed-works(body)
   let words = sys.inputs.at("wordcount", default: count-words(body))
   let body = with-ibid(body, works)

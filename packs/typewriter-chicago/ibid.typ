@@ -2,11 +2,9 @@
 // it out. Looking up the previous citation during the layout takes more passes
 // than Typst allows.
 
-#import "sources.typ": elements, parts
+#import "sources.typ": elements, parts, sequence, styled
 
-#let sequence = [a #none b].func()
 #let space = [ ].func()
-#let styled = text(red)[a].func()
 
 /// Elements that get their contents only during the layout.
 #let unreadable = ((context none).func(), layout(_ => none).func())
