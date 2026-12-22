@@ -1,6 +1,6 @@
 //! Page layout of both variants (P1.3).
 
-use typewriter_chicago_tests::{Line, assert_close, render};
+use typewriter_chicago_tests::{Line, Pdf, assert_close, render};
 
 #[test]
 fn the_title_is_alone_on_the_first_page() {
@@ -253,4 +253,39 @@ fn the_language_changes_the_words_of_the_template() {
 
     assert_eq!(pdf.body(2)[0].text, "Contents");
     assert_eq!(pdf.line("s0000000").text, "Student number: s0000000");
+}
+
+/// A thesis of about 30 pages with paragraphs of 20 to 110 words. Every seed
+/// gives other lengths, so other paragraphs reach the top of a page.
+fn long_thesis(seed: usize) -> Pdf {
+    let body = format!(
+        "#for chapter in range(6) [
+           = Hoofdstuk
+           #for i in range(26) [
+             Alinea #lorem(20 + calc.rem(i * {seed} * 13 + chapter * 37, 90))
+             #if calc.rem(i, 9) == 4 [#footnote[#lorem(12)]]
+             #parbreak()
+           ]
+         ]"
+    );
+    render("variant: \"thesis\"", &body)
+}
+
+/// Fails if a page starts with an indented line. Gives the number of pages that
+/// start with a paragraph.
+#[track_caller]
+fn check_page_tops(pdf: &Pdf) -> usize {
+    let tops = (3..=pdf.pages.len()).map(|page| pdf.body(page)[0]);
+    for top in tops.clone() {
+        assert!(top.left < 73.0, "indented at the top of a page: {top:?}");
+    }
+    tops.filter(|top| top.text.starts_with("Alinea")).count()
+}
+
+#[test]
+fn a_paragraph_at_the_top_of_a_page_is_not_indented() {
+    let pdf = long_thesis(1);
+
+    assert!(pdf.pages.len() >= 30, "{} pages", pdf.pages.len());
+    assert!(check_page_tops(&pdf) > 3);
 }
