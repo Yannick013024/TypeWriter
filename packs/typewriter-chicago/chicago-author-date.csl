@@ -44,6 +44,12 @@
       <name and="text"/>
     </names>
   </macro>
+  <macro name="edition">
+    <group delimiter=" ">
+      <number variable="edition" form="ordinal"/>
+      <text term="edition" form="short" strip-periods="true"/>
+    </group>
+  </macro>
   <macro name="publisher">
     <group delimiter=": ">
       <text variable="publisher-place"/>
@@ -70,6 +76,7 @@
         <text macro="year"/>
         <text variable="title" font-style="italic"/>
         <text macro="contributors"/>
+        <text macro="edition"/>
         <text macro="publisher"/>
       </group>
     </layout>
