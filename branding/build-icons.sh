@@ -14,3 +14,5 @@ render() {
 for size in 16 24 32 48 64 128 256 512; do
   render "$size" "hicolor/${size}x$size/apps/$app_id.png"
 done
+mkdir -p hicolor/scalable/apps
+cp logo.svg "hicolor/scalable/apps/$app_id.svg"
