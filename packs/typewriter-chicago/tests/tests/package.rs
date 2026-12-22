@@ -122,6 +122,7 @@ fn the_starter_document_of_a_thesis_compiles() {
     let pdf = compile_starter("thesis.typ");
 
     pdf.assert_contains("Titel van je scriptie");
+    pdf.assert_contains("Geraadpleegd op 28 februari 2010. doi:10.1086/599247.");
     pdf.assert_contains("Inhoudsopgave");
     pdf.assert_contains("Bibliografie");
 }
