@@ -67,6 +67,8 @@ a file name it gives an error. A `.yml` file works too.
 |---|---|
 | `@okely[80-86]` | (Okely 1983, 80–86) |
 | the same work again: `@okely[82]` | (ibid., 82) |
+| again, with the name: `#cite(<okely>, form: "prose", supplement: [84])` | Okely (ibid., 84) |
+| `(#cite(<okely>, form: "year", supplement: [80-86]))` | (1983, 80–86), for a sentence that already names Okely |
 | `@okely @moss` | (Okely 1983; Moss 2011) |
 | `#cite(<okely>, form: "prose", supplement: [3])` | Okely (1983, 3) |
 | `(Smith in Moss 2011, 27)#cite(<moss>, form: none)` | (Smith in Moss 2011, 27), with Moss in the bibliography |
@@ -77,8 +79,10 @@ Some sources need a certain form in the `.bib` file:
 |---|---|
 | Newspaper article | `@article` with the full `date` and without `volume` |
 | Article without an author | Leave out `author`; the newspaper takes its place |
+| Book without an author | Leave out `author`, `editor` and `translator`; the title takes their place |
 | Review | `@article` with `note = {Review of \emph{Title}, by Name}` |
 | Edited book | `@collection` or `@book` with `editor` |
+| Entry in an encyclopedia | `@incollection` with `booktitle` |
 | Report | `@report` with `institution` |
 | Paper in a book of papers | `@inproceedings` with `booktitle` and `pages` |
 | Website of an organisation | `@online` with `organization` and without `author` |
@@ -89,6 +93,12 @@ Some sources need a certain form in the `.bib` file:
 | Classic | `@book` with `note = {(1922)}` for the original year |
 | Date of access | `urldate`, which needs a `url` too, also next to a `doi` |
 | Organisation as author | Double braces: `author = {{World Bank}}` |
+| More authors than you want to list | `author = {Moss, Kim and others}` gives "et al." |
+
+The bibliography is sorted by surname without its prefix. An article such as
+"The" or "De" at the start of a title or the name of an organisation doesn't
+count either. A mistake in the file, or an entry without any name or title, gives
+an error that names the entry.
 
 ## Quotations and illustrations
 
@@ -106,14 +116,18 @@ Some sources need a certain form in the `.bib` file:
 See @meals.
 ```
 
+Leave a blank line after a block quotation or illustration to start a new
+paragraph, which is indented. Without the blank line the text continues the
+paragraph and starts at the margin.
+
 `source` is for your own work based on others and prints "Source:"; `copied-from`
 prints "In:". Tables, boxes and figures have their own numbers. If a table is
 inside something else, such as `align`, add `kind: table`.
 
 ## Word count
 
-The title page shows the number of words in the text, headings and footnotes.
-Titles and source lines of illustrations, tables, boxes, citations and the
+The title page shows the number of words in the text, headings, footnotes and
+boxes. Titles and source lines of illustrations, tables, citations and the
 bibliography don't count. An editor can pass its own count with
 `--input wordcount=1234`.
 
@@ -122,7 +136,10 @@ bibliography don't count. An editor can pass its own count with
 - The template reads the text as you typed it. It can't see inside `context` or
   `layout`: a citation there, and the first one after it, is always complete. A
   work that is cited only there gets no letter after its year and comes at the end
-  of the bibliography. Words there don't count.
+  of the bibliography. Words there don't count, and a paragraph that starts with
+  one after a block quotation isn't indented.
+- Two works by the same author without a year have the same citation.
+- A repeated author with a formula in the name isn't replaced by a dash.
 - Citations in tables and illustrations are always complete too.
 - Kinds of sources that this page doesn't name, such as `@manual`, look like an
   article: the title is between quotation marks.

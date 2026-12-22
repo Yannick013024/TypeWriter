@@ -36,6 +36,7 @@ The guide's advice on writing style and argument is not part of this list.
 | L-07 | Is the first line of a paragraph indented? | `layout::a_paragraph_after_another_is_indented` |
 | L-08 | Does the first paragraph after a heading start at the margin? | `layout::the_first_paragraph_after_a_heading_is_not_indented` |
 | L-09 | Does a paragraph at the top of a page start at the margin? | **No.** Deviation 1 |
+| L-10 | Is the first paragraph after a block quotation or an illustration indented like any other? | `layout::a_paragraph_after_a_quotation_or_illustration_is_indented`, `layout::text_directly_after_a_quotation_continues_the_paragraph` |
 
 ## Headings and structure
 
@@ -76,21 +77,23 @@ The guide's advice on writing style and argument is not part of this list.
 | C-03 | Can the author be named in the sentence, with year and pages in parentheses? | `ibid::a_repeated_citation_with_the_name_in_the_sentence_becomes_ibid` |
 | C-04 | Are two or three authors all named, with "and" or "en" before the last? | `citations::two_authors`, `citations::two_authors_in_dutch`, `citations::four_authors_are_shortened_in_the_text_only` |
 | C-05 | Are four or more authors shortened to the first author and "et al."? | `citations::four_authors_are_shortened_in_the_text_only`, `citations::et_al_is_the_same_in_dutch` |
-| C-06 | Is a repeated citation of the same work shortened to "ibid.", with the pages if given? | `ibid::a_repeated_citation_becomes_ibid`, `ibid::next_to_another_citation_the_full_form_is_used`, `ibid::citations_in_a_footnote_follow_the_text`, `ibid::an_invisible_citation_breaks_the_chain` |
+| C-06 | Is a repeated citation of the same work shortened to "ibid.", with the pages if given? | `ibid::a_repeated_citation_becomes_ibid`, `ibid::next_to_another_citation_the_full_form_is_used`, `ibid::citations_in_a_footnote_follow_the_text`, `ibid::an_invisible_citation_breaks_the_chain`, `ibid::a_repeated_citation_with_the_name_in_the_sentence_becomes_ibid` |
 | C-07 | Do authors with the same surname get their initials? | `citations::authors_with_the_same_surname_get_initials`, `citations::a_yaml_file_gets_initials_too` |
-| C-08 | Do works by the same author from the same year get a, b, c after the year? | `citations::letters_follow_the_order_of_the_titles`, `citations::a_yaml_file_gets_letters_too`, `citations::many_groups_of_works_get_letters` |
-| C-09 | Is a work without an author cited by the name of its newspaper, magazine, website or organisation, in italics? | `citations::a_newspaper_is_in_italics_in_the_text_and_in_the_bibliography`, `citations::a_website_without_an_author_goes_by_its_organisation` |
+| C-08 | Do works by the same author from the same year get a, b, c after the year? | `citations::letters_follow_the_order_of_the_titles`, `citations::a_yaml_file_gets_letters_too`, `citations::many_groups_of_works_get_letters`, `entries::a_bib_file_is_read_as_it_is_printed`, `entries::a_yaml_file_is_read_as_it_is_printed` |
+| C-09 | Is a newspaper or magazine article, website, blog or report without an author cited by the name of its newspaper, magazine or organisation, in italics? | `citations::a_newspaper_is_in_italics_in_the_text_and_in_the_bibliography`, `citations::a_website_without_an_author_goes_by_its_organisation` |
 | C-10 | Is a Dutch surname prefix part of the name in a citation? | `citations::a_surname_prefix_is_part_of_the_name` |
 | C-11 | Is a personal communication or lecture cited with the person, the occasion and the date, and left out of the bibliography? | Manual: the writer types it as text |
 | C-12 | Does a source within a source name both, with only the source that was read in the bibliography? | Manual: the writer types it as text. `ibid::an_invisible_citation_breaks_the_chain` covers the entry in the bibliography |
 | C-13 | Does the full stop of a sentence come after the closing parenthesis of its citation? | Manual: the writer types the citation before the full stop |
+| C-14 | Can the name stand earlier in the sentence, with only year and pages in parentheses? | `ibid::a_year_keeps_its_pages_and_becomes_ibid_when_repeated` |
+| C-15 | Is any other work without an author, editor or translator cited by its title: in italics for a book, in quotation marks for the rest? | `citations::only_newspapers_websites_and_reports_go_by_another_name_than_their_title`, `citations::a_work_without_people_has_the_place_of_the_name_that_is_printed` |
 
 ## Bibliography
 
 | ID | Question | Checked by |
 |---|---|---|
 | B-01 | Does the bibliography list every cited work, and only cited works? | `citations::the_bibliography_lists_only_cited_works` |
-| B-02 | Is it in alphabetical order of the first author's surname? | `citations::the_bibliography_ignores_a_surname_prefix_when_sorting` |
+| B-02 | Is it in alphabetical order of the first author's surname, or of the name or title that takes its place? | `citations::the_bibliography_ignores_a_surname_prefix_when_sorting`, `citations::a_work_without_people_has_the_place_of_the_name_that_is_printed`, `entries::a_bib_file_is_read_as_it_is_printed`, `entries::a_yaml_file_is_read_as_it_is_printed` |
 | B-03 | Do works by one author come before works by that author with others? | `citations::a_repeated_author_becomes_a_long_dash` |
 | B-04 | Are works by the same author from the same year in alphabetical order of title? | `citations::letters_follow_the_order_of_the_titles` |
 | B-05 | Are all lines of an entry indented except the first? | `citations::entries_have_a_hanging_indent_and_the_line_distance_of_the_text` |
@@ -109,9 +112,10 @@ The guide's advice on writing style and argument is not part of this list.
 | B-18 | Thesis: title in quotation marks, the kind of thesis and the university? | `citations::a_thesis_names_its_kind_and_university` |
 | B-19 | Conference paper: the conference, the place and the dates? | `citations::a_conference_paper_names_the_conference`; several days: deviation 2 |
 | B-20 | Website: title in quotation marks, the date of access or of the last change, and the URL? | `citations::a_website_has_an_access_date_and_a_url` |
-| B-21 | Is a Dutch surname prefix ignored when sorting? | `citations::the_bibliography_ignores_a_surname_prefix_when_sorting` |
+| B-21 | Is a surname prefix ignored when sorting? | `citations::the_bibliography_ignores_a_surname_prefix_when_sorting`, `citations::a_surname_prefix_with_a_capital_or_apostrophe_is_ignored_when_sorting` |
 | B-22 | Online video: title in quotation marks, the kind of video, the date and the URL? | `citations::a_video_describes_its_kind` |
 | B-23 | Classic work: the year of the first edition with the entry? | `citations::the_note_of_a_book_follows_the_publisher`; in the text: deviation 3 |
+| B-24 | Is the article at the start of a title or the name of an organisation ignored when sorting? | `citations::an_article_does_not_count_when_sorting_newspapers_organisations_and_titles` |
 
 ## Illustrations
 
@@ -133,6 +137,7 @@ The guide's advice on writing style and argument is not part of this list.
 | W-01 | Do headings and footnotes count? | `word_count::headings_and_footnotes_count_but_illustrations_and_citations_do_not` |
 | W-02 | Are captions, source lines, tables, citations, the bibliography, the table of contents and the front page left out? | `word_count::headings_and_footnotes_count_but_illustrations_and_citations_do_not` |
 | W-03 | Does a word count from the editor replace the pack's own count? | `word_count::a_count_from_the_editor_replaces_that_of_the_template` |
+| W-04 | Do the words in a box count, without its title and source line? | `word_count::the_words_in_a_box_count_but_not_its_title_and_source_line` |
 
 ## Known deviations
 
@@ -148,34 +153,42 @@ The guide's advice on writing style and argument is not part of this list.
 3. **B-23, a classic in the text.** "(Malinowski 1989 [1922], 310)" is not
    possible, because Typst does not pass on the original year. The bibliography
    does show it, with `note = {(1922)}`.
-
 4. **C-06 and C-08, citations that the template can't read.** Inside `context`
    and `layout`, a citation is always complete, and so is the first one after it.
    A work that is cited only there gets no letter and comes at the end of the
    bibliography.
+5. **B-06, formulas in a name.** A repeated author with a formula in the name is
+   printed again instead of replaced by a dash.
 
 ## Choices where the guide is silent or contradicts itself
 
 1. Co-authors have full first names in the bibliography, as in the guide's
    examples and the 17th edition. One remark in the guide asks for initials.
-2. "Ibid." is used only if this citation and the one before both stand alone. A
-   citation with the name in the sentence, "Okely (1983, 3)", stays complete.
-   Citations in tables, figures and source lines stay complete too.
+2. "Ibid." is used only if this citation and the one before both stand alone.
+   With the name in the sentence it is "Okely (ibid., 3)". A year without pages
+   stays a year, because it can be part of the sentence. Citations in tables,
+   figures and source lines stay complete.
 3. Two people with the same surname and the same initials are not told apart.
 4. A surname prefix has a capital in a citation without initials: "(De Koning
    2013)", but "(A. de Koning 2013)".
-5. The first paragraph after a block quotation or an illustration is not
-   indented.
+5. Only the first paragraph of a section starts at the margin, so one after a
+   block quotation, illustration, list or formula is indented. Text that follows
+   the block without a blank line in the source continues the paragraph and stays
+   at the margin.
 6. The hanging indent of the bibliography is 18 pt, which Typst decides.
 7. Page ranges are shortened as in the 17th edition: 405–50, and 403–5 where one
    example in the guide has 403–405.
-8. Words in boxes don't count, just as those in tables.
-9. A work without a year gets no "n.d.".
-10. A book without an author, editor or translator is cited by its publisher, as
-    the organisation behind it. The 17th edition uses the title instead. To get
-    that, leave the publisher out of the entry, or give another name as `author`.
+8. Words in boxes count, because no rule in the guide leaves them out. Those in
+   tables don't.
+9. A work without a year gets no "n.d.". Two such works by the same author have
+   the same citation.
+10. A book without an author, editor or translator is cited by its title, as in
+    the 17th edition. The guide has another name only for articles in newspapers
+    and magazines, websites and blogs. A report goes by its institution.
 11. If both an organisation and a person can be named, `author` decides: the name
     in `author = {{World Bank}}` is upright, and one that takes the place of a
     missing author is in italics, as the guide asks for newspapers and websites.
-12. An article in a journal without volumes gets "no. 2" or "nr. 2", as in the
+12. When sorting, "the", "a", "an", "de", "het", "een", "'t" and "'n" at the start
+    of a title or the name of an organisation don't count, in both languages.
+13. An article in a journal without volumes gets "no. 2" or "nr. 2", as in the
     17th edition.
