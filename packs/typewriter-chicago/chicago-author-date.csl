@@ -16,7 +16,7 @@
       <date-part name="day"/>
     </date>
     <terms>
-      <term name="presented at">Paper presented at the</term>
+      <term name="presented at">Paper presented at</term>
     </terms>
   </locale>
   <locale xml:lang="nl">
@@ -27,7 +27,7 @@
     <terms>
       <term name="et-al">et al.</term>
       <term name="accessed">geraadpleegd op</term>
-      <term name="presented at">Paper gepresenteerd op de</term>
+      <term name="presented at">Paper gepresenteerd op</term>
     </terms>
   </locale>
 
