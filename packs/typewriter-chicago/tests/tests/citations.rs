@@ -996,13 +996,12 @@ fn a_surname_prefix_with_a_capital_or_apostrophe_is_ignored_when_sorting() {
 
     let pdf = cite(&file, &body);
 
-    // Typst puts the prefix after the first name. An organisation keeps its article
+    // Typst puts the prefix after the first name
     let expected = [
         "Adams, A.",
         "Berg, Jan Van den",
         "Boeck, Filip De",
         "Casteele, Jan van de",
-        "De Wereld.",
         "Geest, Sjaak Van der",
         "Guin, Ursula Le",
         "Hall, B.",
@@ -1013,6 +1012,7 @@ fn a_surname_prefix_with_a_capital_or_apostrophe_is_ignored_when_sorting() {
         "Van, Kim",
         "Vega Ruiz, Ursula de la",
         "Veld, Roel in ’t",
+        "De Wereld.",
         "Zeeman, D.",
     ];
     let entries = entries(&pdf);
@@ -1102,12 +1102,12 @@ issue: { type: article, title: Bb, date: 2011, parent: { title: Los, publisher: 
     );
 
     // Typst doesn't use the translator of the book for a chapter
-    pdf.assert_contains("(Pot 2011a), (Pot 2011b), (Pot 2011c), (Bundel 2011),");
+    pdf.assert_contains("(Pot 2011a), (Pot 2011b), (Pot 2011c), (“Dd” 2011),");
     pdf.assert_contains("(Anne de Wit 2011a), (Anne de Wit 2011b), (Kok 2011),");
-    pdf.assert_contains("(Los 2011a), (Los 2011c), (Los 2011b).");
+    pdf.assert_contains("(“Aa” 2011), (“Los” 2011b), (Los 2011a).");
     let entries = entries(&pdf);
     let starts = [
-        "Bundel", "Kok", "Los", "—", "Los", "Pot", "—", "—", "Wit", "—",
+        "“Aa", "“Dd", "Kok", "Los", "“Los", "Pot", "—", "—", "Wit", "—",
     ];
     assert_eq!(entries.len(), starts.len(), "{entries:#?}");
     for (entry, start) in entries.iter().zip(starts) {
@@ -1118,39 +1118,94 @@ issue: { type: article, title: Bb, date: 2011, parent: { title: Los, publisher: 
 #[test]
 fn a_work_without_people_has_the_place_of_the_name_that_is_printed() {
     // Typst ignores the fields that don't belong to the kind of entry
-    let file = "@misc{title, title = {Molens}, booktitle = {Aa}, journaltitle = {Bb}, date = {2001}}
+    let file =
+        "@misc{title, title = {Molens}, booktitle = {Aa}, journaltitle = {Bb}, date = {2001}}
       @article{special, title = {Cc}, journaltitle = {Etnofoor}, issuetitle = {Nieuwe Molens},
         institution = {Aa}, date = {2001}}
       @article{issue, title = {Dd}, journaltitle = {Molens}, organization = {Aa}, date = {2001}}
-      @incollection{chapter, title = {Zuid}, organization = {Aa}, publisher = {Ons Huis}, date = {2001}}
       @report{report, title = {Aa}, institution = {Raad}, publisher = {Aa}, date = {2001}}
-      @online{site, title = {Aa}, organization = {Raad}, institution = {Aa}, date = {2001}}
-      @book{book, title = {Aa}, publisher = {Prent and {Zoon and Co}}, date = {2001}}";
+      @online{site, title = {Aa}, organization = {Raad}, institution = {Aa}, date = {2001}}";
 
-    let pdf = cite(
-        file,
-        "@title, @special, @issue, @chapter, @report, @site, @book",
-    );
+    let pdf = cite(file, "@title, @special, @issue, @report, @site");
 
-    pdf.assert_contains("(Molens 2001b), (Nieuwe Molens 2001), (Molens 2001a), (Ons Huis 2001),");
-    pdf.assert_contains("(Raad 2001a), (Raad 2001b), (Prent, Zoon and Co 2001)");
-    // The dash is for a repeated name, not for a title
+    pdf.assert_contains("(“Molens” 2001b), (Nieuwe Molens 2001), (Molens 2001a), (Raad 2001a),");
     let names: Vec<_> = entries(&pdf)
         .iter()
-        .map(|entry| entry.split(". 2001").next().unwrap().to_string())
+        .map(|entry| entry.split(" 2001").next().unwrap().to_string())
         .collect();
     assert_eq!(
         names,
-        [
-            "Molens",
-            "Molens",
-            "Nieuwe Molens",
-            "Ons Huis",
-            "Prent, Zoon and Co",
-            "Raad",
-            "———"
-        ]
+        ["Molens.", "“Molens.”", "Nieuwe Molens.", "Raad.", "———."]
     );
+}
+
+#[test]
+fn only_newspapers_websites_and_reports_go_by_another_name_than_their_title() {
+    let rest =
+        "publisher = {Sage}, organization = {Raad}, institution = {Raad}, booktitle = {Bundel},
+        date = {2001}";
+    let entry =
+        |kind: &str, title: &str| format!("@{kind}{{{kind}, title = {{{title}}}, {rest}}}\n");
+    let file = entry("book", "The Bridge")
+        + &entry("collection", "De Akker")
+        + &entry("incollection", "Een Cel")
+        + &entry("inproceedings", "Dorpen?")
+        + &entry("thesis", "'t Eiland")
+        + &entry("unpublished", "A Farm")
+        + &entry("misc", "Één Gat");
+
+    for arguments in ["lang: \"en\"", ""] {
+        let pdf = cite_with(
+            arguments,
+            &file,
+            "@book, @collection, @incollection, @inproceedings, @thesis, @unpublished, @misc",
+        );
+
+        pdf.assert_contains("(The Bridge 2001), (De Akker 2001), (“Een Cel” 2001),");
+        pdf.assert_contains(
+            "(“Dorpen?” 2001), (“’t Eiland” 2001), (“A Farm” 2001), (“Één Gat” 2001)",
+        );
+        // The article at the start of a title doesn't count
+        pdf.assert_contains(
+            "De Akker. 2001. Sage. The Bridge. 2001. Sage. “Een Cel.” 2001. In Bundel",
+        );
+        pdf.assert_contains("“Dorpen?” 2001. In Bundel");
+        let mut places = [
+            "Akker.",
+            "Bridge.",
+            "Cel.”",
+            "Dorpen?”",
+            "Eiland.”",
+            "Farm.”",
+            "Één Gat.”",
+        ]
+        .map(|title| pdf.text().rfind(title).unwrap());
+        assert!(places.is_sorted(), "{}", pdf.text());
+        places.sort();
+        for title in ["The Bridge", "De Akker"] {
+            let italic = pdf.markup.matches(&format!("<i>{title}")).count();
+            assert_eq!(italic, 2, "{title}: {}", pdf.markup);
+        }
+    }
+}
+
+#[test]
+fn an_article_does_not_count_when_sorting_newspapers_organisations_and_titles() {
+    let file = "@article{a, title = {Tt}, journaltitle = {The Guardian}, date = {2001}}
+      @book{b, author = {{De Hoge Raad}}, title = {Tt}, date = {2001}}
+      @article{c, title = {Tt}, journaltitle = {Forum}, date = {2001}}
+      @book{d, author = {Moss, Kim}, title = {The Aim}, date = {2001}}
+      @book{e, author = {Moss, Kim}, title = {Boats}, date = {2001}}
+      @book{f, author = {Moss, Kim}, title = {``An Account''}, date = {2001}}";
+
+    let pdf = cite(file, "@a, @b, @c, @d, @e, @f");
+
+    pdf.assert_contains("(Moss 2001b), (Moss 2001c), (Moss 2001a)");
+    let starts: Vec<_> = entries(&pdf)
+        .iter()
+        .map(|entry| entry[..6].to_string())
+        .collect();
+    assert_eq!(starts[..4], ["Forum.", "The Gu", "De Hog", "Moss, "]);
 }
 
 #[test]
@@ -1231,7 +1286,7 @@ fn a_full_citation_in_the_text_has_no_dash() {
 fn a_name_that_ends_with_a_full_stop_gets_no_second_one() {
     let file = "@online{apple, organization = {Apple Inc.}, title = {T}, date = {2009}}
       @article{who, title = {T}, journaltitle = {Who Cares?}, date = {2010}}
-      @book{penguin, title = {T}, publisher = {Penguin Ltd.}, date = {2011}}";
+      @report{penguin, title = {T}, institution = {Penguin Ltd.}, date = {2011}}";
 
     let pdf = cite(file, "@apple, @who, @penguin");
 
@@ -1366,7 +1421,7 @@ fn an_empty_field_can_have_comments_around_it() {
 fn the_same_printed_name_is_the_same_name() {
     let file = "@book{a, author = {{World Bank}}, title = {Aa}, date = {2001}}
       @online{b, organization = {World Bank}, title = {Bb}, date = {2001}}
-      @book{c, publisher = {World Bank}, title = {Cc}, date = {2001}}
+      @report{c, institution = {World Bank}, title = {Cc}, date = {2001}}
       @book{d, author = {de Koning, Anne}, title = {Dd}, date = {2002}}
       @book{e, author = {De Koning, Bo}, title = {Ee}, date = {2002}}
       @book{f, author = {Moss, Kim}, title = {Ff}, date = {2003}}

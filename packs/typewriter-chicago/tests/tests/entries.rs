@@ -16,7 +16,7 @@ const NAMES: [&str; 13] = [
     "author = {King, Jr., Martin}",
     "author = {{World Bank}}, translator = {Li, Wei}",
     "editor = {Moss, Kim}",
-    "editor = {Li, Wei}, editortype = {director}, publisher = {World Bank}",
+    "editor = {Li, Wei}, editortype = {director}, publisher = {Sage}",
     "author = {}, translator = {Moss, Kim}",
     "publisher = {Sage and Zoon}",
     "crossref = {parent}",
