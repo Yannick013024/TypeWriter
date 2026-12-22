@@ -3,7 +3,8 @@
 mod support;
 
 use std::collections::BTreeMap;
-use std::fs::{self, Permissions};
+use std::fs::{self, File, Permissions};
+use std::io::Read;
 use std::os::unix::fs::PermissionsExt;
 use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 use std::path::Path;
@@ -260,4 +261,33 @@ fn saving_in_a_read_only_directory_is_an_error() {
         assert!(result.is_err());
     });
     assert_eq!(fs::read_to_string(&path).unwrap(), CUSTOM_FILE);
+}
+
+#[test]
+fn a_write_replaces_the_file_in_one_step() {
+    let dir = TempDir::new();
+    let path = dir.path().join("settings.toml");
+    fs::write(&path, CUSTOM_FILE).unwrap();
+    let mut opened_before = File::open(&path).unwrap();
+
+    settings::update(dir.path(), |settings| settings.theme = Theme::Light).unwrap();
+
+    // A reader that was busy still sees the whole old file
+    let mut contents = String::new();
+    opened_before.read_to_string(&mut contents).unwrap();
+    assert_eq!(contents, CUSTOM_FILE);
+    // and nothing else is left behind
+    assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
+}
+
+#[test]
+fn reading_never_changes_the_file() {
+    let dir = TempDir::new();
+    let path = dir.path().join("settings.toml");
+    let unusual = "theme=\"purple\"\n\n\n# note\nunknown = 1";
+    fs::write(&path, unusual).unwrap();
+
+    settings::load(dir.path());
+
+    assert_eq!(fs::read_to_string(&path).unwrap(), unusual);
 }
