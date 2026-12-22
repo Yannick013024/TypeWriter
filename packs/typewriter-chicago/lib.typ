@@ -60,14 +60,12 @@
 /// Prints the names, or a 3-em dash for the keys in `repeated`.
 #let names-in-bibliography(repeated, marked) = {
   let (_, key, names, ..label) = marked.text.split(regex("[\u{E008}-\u{E00A}]"))
-  let label = label.join()
-  if key not in repeated and names.starts-with("\u{E00C}") {
-    // A newspaper or organisation is in italics, without the full stop after it
-    return emph(curly(names.slice(3, -3))) + label
-  }
-  let start = if key in repeated { "———" } else { curly(names) }
-  // The full stop after an initial is there already
-  (start + label).replace(regex("\.\.$"), ".")
+  let is-italic = names.starts-with("\u{E00C}") and key not in repeated
+  let start = if key in repeated { "———" } else { curly(names.replace(regex("[\u{E00C}\u{E00D}\u{E012}\u{E013}]"), "")) }
+  // The label, such as ", red.", and the full stop after it
+  let rest = label.join()
+  if rest == "." { rest = with-stop(start, ".").slice(start.len()) }
+  if is-italic { emph(start) + rest } else { start + rest.replace(regex("\.\.$"), ".") }
 }
 
 /// Words from the bibliography file as our style marks them, maybe with the full
@@ -215,7 +213,8 @@
   show marked-quoted: words-in-entry.with(nested: true)
   show marked-words: words-in-entry
   show marked-day: day-in-entry
-  show marked-names: names-in-bibliography.with(repeated(works))
+  show marked-names: names-in-bibliography.with(())
+  show bibliography: it => { show marked-names: names-in-bibliography.with(repeated(works)); it }
   let letters = year-letters(works)
   show marked-key: key => letters.at(key.text.slice(3, -3), default: "")
   // This form of a citation has no key
