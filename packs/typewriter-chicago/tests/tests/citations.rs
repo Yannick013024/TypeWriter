@@ -95,3 +95,18 @@ fn a_translator_can_take_the_place_of_the_author() {
          Chicago: University of Chicago Press.",
     );
 }
+
+const MARQUEZ: &str = "@book{marquez, author = {García Márquez, Gabriel},
+  translator = {Grossman, Edith}, date = {1988}, title = {Love in the Time of Cholera},
+  publisher = {Cape}, location = {London}}";
+
+#[test]
+fn a_translator_next_to_an_author_follows_the_title() {
+    let pdf = cite(MARQUEZ, "@marquez[242-55]");
+
+    pdf.assert_contains("(García Márquez 1988, 242–55)");
+    pdf.assert_contains(
+        "García Márquez, Gabriel. 1988. Love in the Time of Cholera. \
+         Translated by Edith Grossman. London: Cape.",
+    );
+}
