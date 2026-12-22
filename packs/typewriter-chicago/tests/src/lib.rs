@@ -111,3 +111,25 @@ impl Drop for Project {
 pub fn render(arguments: &str, body: &str) -> Pdf {
     Project::new().render(arguments, body)
 }
+
+/// Compiles `body` in English, followed by a bibliography with the `.bib`
+/// entries `entries`.
+pub fn cite(entries: &str, body: &str) -> Pdf {
+    cite_with("lang: \"en\"", entries, body)
+}
+
+/// Like `cite`, with other arguments for the template. Without any, the
+/// document is in Dutch.
+pub fn cite_with(arguments: &str, entries: &str, body: &str) -> Pdf {
+    render_with_sources("references.bib", arguments, entries, body)
+}
+
+/// Like `cite`, with entries in the YAML format of Typst.
+pub fn cite_yaml(entries: &str, body: &str) -> Pdf {
+    render_with_sources("references.yml", "lang: \"en\"", entries, body)
+}
+
+fn render_with_sources(file: &str, arguments: &str, entries: &str, body: &str) -> Pdf {
+    let body = format!("{body}\n\n#bibliography(read(\"{file}\", encoding: none))");
+    Project::new().file(file, entries).render(arguments, &body)
+}

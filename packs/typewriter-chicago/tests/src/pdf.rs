@@ -75,6 +75,27 @@ impl Pdf {
         );
     }
 
+    /// The entries of an English bibliography, without the space of its line
+    /// breaks.
+    pub fn entries(&self) -> Vec<String> {
+        self.entries_after("Bibliography")
+    }
+
+    /// The entries of the bibliography with this heading.
+    pub fn entries_after(&self, heading: &str) -> Vec<String> {
+        let lines = (2..=self.pages.len()).flat_map(|page| self.body(page));
+        let mut entries: Vec<String> = Vec::new();
+        for line in lines.skip_while(|line| line.text != heading).skip(1) {
+            if line.left < 73.0 {
+                entries.push(line.text.clone());
+            } else if let Some(entry) = entries.last_mut() {
+                entry.push(' ');
+                entry.push_str(&line.text);
+            }
+        }
+        entries
+    }
+
     /// All text, one line per line.
     pub fn text(&self) -> String {
         let lines: Vec<_> = self.lines.iter().map(|line| line.text.as_str()).collect();

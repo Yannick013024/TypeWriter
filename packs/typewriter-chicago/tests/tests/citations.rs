@@ -1,18 +1,6 @@
 //! Citations in the text and entries in the bibliography (P1.3).
 
-use typewriter_chicago_tests::{Pdf, Project, assert_close};
-
-/// Compiles `body` in English, followed by a bibliography with `entries`.
-fn cite(entries: &str, body: &str) -> Pdf {
-    cite_with("lang: \"en\"", entries, body)
-}
-
-fn cite_with(arguments: &str, entries: &str, body: &str) -> Pdf {
-    let body = format!("{body}\n\n#bibliography(read(\"references.bib\", encoding: none))");
-    Project::new()
-        .file("references.bib", entries)
-        .render(arguments, &body)
-}
+use typewriter_chicago_tests::{Project, assert_close, cite, cite_with, cite_yaml};
 
 const POLLAN: &str = "@book{pollan,
   author = {Pollan, Michael}, date = {2006},
@@ -359,31 +347,12 @@ fn initials_only_for_different_people_that_are_named() {
     );
 }
 
-/// The bibliography, without the space of its line breaks.
-fn entries(pdf: &Pdf) -> Vec<String> {
-    entries_after(pdf, "Bibliography")
-}
-
-fn entries_after(pdf: &Pdf, heading: &str) -> Vec<String> {
-    let lines = (2..=pdf.pages.len()).flat_map(|page| pdf.body(page));
-    let mut entries: Vec<String> = Vec::new();
-    for line in lines.skip_while(|line| line.text != heading).skip(1) {
-        if line.left < 73.0 {
-            entries.push(line.text.clone());
-        } else if let Some(entry) = entries.last_mut() {
-            entry.push(' ');
-            entry.push_str(&line.text);
-        }
-    }
-    entries
-}
-
 #[test]
 fn the_bibliography_ignores_a_surname_prefix_when_sorting() {
     let pdf = cite(KONING, "@moss @anne @martijn @jansen");
 
     assert_eq!(
-        entries(&pdf),
+        pdf.entries(),
         [
             "Jansen, Kim. 2010. Vuur.",
             "Koning, Anne de. 2013. Dorpen.",
@@ -404,7 +373,7 @@ fn a_repeated_author_becomes_a_long_dash() {
     let pdf = cite(JENKINS, "@both @social @ethnicity @again");
 
     assert_eq!(
-        entries(&pdf),
+        pdf.entries(),
         [
             "Jenkins, Richard. 1997. Rethinking Ethnicity.",
             "———. 2004. Social Identity.",
@@ -476,21 +445,13 @@ fn letters_follow_the_order_of_the_titles() {
 
     pdf.assert_contains("(Okely 1983b, 5) and (Okely 1996). Then (Okely 1983a).");
     assert_eq!(
-        entries(&pdf),
+        pdf.entries(),
         [
             "Okely, Judith. 1983a. Gypsies.",
             "———. 1983b. Markets.",
             "———. 1996. Culture.",
         ]
     );
-}
-
-/// Like `cite`, with a bibliography in the YAML format of Typst.
-fn cite_yaml(entries: &str, body: &str) -> Pdf {
-    let body = format!("{body}\n\n#bibliography(read(\"references.yml\", encoding: none))");
-    Project::new()
-        .file("references.yml", entries)
-        .render("lang: \"en\"", &body)
 }
 
 #[test]
@@ -545,7 +506,7 @@ fn the_bibliography_lists_only_cited_works() {
     let pdf = cite(KONING, "@moss and @jansen");
 
     assert_eq!(
-        entries(&pdf),
+        pdf.entries(),
         ["Jansen, Kim. 2010. Vuur.", "Moss, Kim. 2011. Water."]
     );
 }
@@ -574,7 +535,7 @@ fn letters_ignore_braces_accents_and_capitals_like_the_bibliography() {
     );
 
     assert_eq!(
-        entries(&pdf),
+        pdf.entries(),
         [
             "Vos, Ina. 2001a. Amsterdam en zijn dorpen.",
             "———. 2001b. Één dorp.",
@@ -635,7 +596,7 @@ fn many_groups_of_works_get_letters() {
             "(Name{group}{others} 2001b, 1). (Name{group}{others} 2001a, 1)."
         ));
     }
-    let entries = entries(&pdf);
+    let entries = pdf.entries();
     assert_eq!(entries.len(), 16);
     for (index, entry) in entries.iter().enumerate() {
         let year = ["2001a. Aarde.", "2001b. Zee."][index % 2];
@@ -903,8 +864,8 @@ fn a_full_bibliography_gives_no_initials_for_works_that_are_not_cited() {
         .render("lang: \"en\"", body);
 
     pdf.assert_contains("(Moss 2011), (De Koning 2013)");
-    assert_eq!(entries(&pdf).len(), 4);
-    assert!(entries(&pdf)[0].starts_with("Jansen"));
+    assert_eq!(pdf.entries().len(), 4);
+    assert!(pdf.entries()[0].starts_with("Jansen"));
 }
 
 #[test]
@@ -936,7 +897,7 @@ fn a_work_without_a_year_has_no_empty_places() {
         pdf.text()
     );
     assert_eq!(
-        entries(&pdf),
+        pdf.entries(),
         [
             "“Leaflet.” https://example.org/x.",
             "Moss, Kim. 2001. Water.",
@@ -1015,7 +976,7 @@ fn a_surname_prefix_with_a_capital_or_apostrophe_is_ignored_when_sorting() {
         "De Wereld.",
         "Zeeman, D.",
     ];
-    let entries = entries(&pdf);
+    let entries = pdf.entries();
     assert_eq!(entries.len(), expected.len(), "{entries:#?}");
     for (entry, name) in entries.iter().zip(expected) {
         assert!(entry.starts_with(name), "{name} in {entries:#?}");
@@ -1048,7 +1009,8 @@ fn a_date_gives_the_year_that_typst_prints() {
     let pdf = cite(&file, "@a @b @c @d @e @f @g @h @i @j @k @l @m @n @o");
 
     // Typst doesn't understand the last three, so they have no year
-    let years: Vec<_> = entries(&pdf)
+    let years: Vec<_> = pdf
+        .entries()
         .iter()
         .map(|entry| entry.split(". ").nth(1).unwrap().to_string())
         .collect();
@@ -1059,7 +1021,7 @@ fn a_date_gives_the_year_that_typst_prints() {
             "2009b", "2010a", "2010b", "Tm", "Tn", "To"
         ],
         "{:#?}",
-        entries(&pdf)
+        pdf.entries()
     );
 }
 
@@ -1105,7 +1067,7 @@ issue: { type: article, title: Bb, date: 2011, parent: { title: Los, publisher: 
     pdf.assert_contains("(Pot 2011a), (Pot 2011b), (Pot 2011c), (“Dd” 2011),");
     pdf.assert_contains("(Anne de Wit 2011a), (Anne de Wit 2011b), (Kok 2011),");
     pdf.assert_contains("(“Aa” 2011), (“Los” 2011b), (Los 2011a).");
-    let entries = entries(&pdf);
+    let entries = pdf.entries();
     let starts = [
         "“Aa", "“Dd", "Kok", "Los", "“Los", "Pot", "—", "—", "Wit", "—",
     ];
@@ -1129,7 +1091,8 @@ fn a_work_without_people_has_the_place_of_the_name_that_is_printed() {
     let pdf = cite(file, "@title, @special, @issue, @report, @site");
 
     pdf.assert_contains("(“Molens” 2001b), (Nieuwe Molens 2001), (Molens 2001a), (Raad 2001a),");
-    let names: Vec<_> = entries(&pdf)
+    let names: Vec<_> = pdf
+        .entries()
         .iter()
         .map(|entry| entry.split(" 2001").next().unwrap().to_string())
         .collect();
@@ -1201,7 +1164,8 @@ fn an_article_does_not_count_when_sorting_newspapers_organisations_and_titles() 
     let pdf = cite(file, "@a, @b, @c, @d, @e, @f");
 
     pdf.assert_contains("(Moss 2001b), (Moss 2001c), (Moss 2001a)");
-    let starts: Vec<_> = entries(&pdf)
+    let starts: Vec<_> = pdf
+        .entries()
         .iter()
         .map(|entry| entry[..6].to_string())
         .collect();
@@ -1337,7 +1301,7 @@ fn and_others_becomes_et_al() {
             "(Smith et al. 2001b), (Smith, Kok, et al. 2001), (Smith et al. 2001a), (Smith 2001), \
              (Smith et al. 2001c). (Vos 2001)",
         );
-        let entries = entries_after(&pdf, heading);
+        let entries = pdf.entries_after(heading);
         assert_eq!(entries[0], "Smith, John. 2001. Dd.");
         assert!(
             entries[1].contains(&format!("{and} C. Dunn. 2001a.")),
@@ -1394,7 +1358,7 @@ fn an_entry_takes_only_what_belongs_to_its_kind_from_another() {
     pdf.assert_contains(
         "(Bos 2001), (Aal 1990), (Aal 2001a), (Dunn 2001), (“Ee” 2001), (Aal 2001b)",
     );
-    let entries = entries(&pdf);
+    let entries = pdf.entries();
     let starts = [
         "Aal, Els. 1990",
         "———. 2001a",
@@ -1462,9 +1426,9 @@ fn only_an_editor_with_the_role_of_editor_takes_the_place_of_the_author() {
 
     pdf.assert_contains("(Water 2001), (Moss and Bos 2001a), (Moss and Bos 2001b)");
     assert!(
-        entries(&pdf)[2].starts_with("Water"),
+        pdf.entries()[2].starts_with("Water"),
         "{:#?}",
-        entries(&pdf)
+        pdf.entries()
     );
 }
 
@@ -1501,7 +1465,8 @@ fn the_title_of_an_issue_is_the_title_of_proceedings() {
 
     let pdf = cite(file, "@a, @b, @c");
 
-    let titles: Vec<_> = entries(&pdf)
+    let titles: Vec<_> = pdf
+        .entries()
         .iter()
         .map(|entry| entry.replace(" 2001.", ""))
         .collect();
@@ -1523,7 +1488,7 @@ fn an_entry_in_an_encyclopedia_has_its_title_in_quotation_marks() {
         "Moss, Kim. 2001. “Water.” In Lexicon. Sage.",
         "“Water.” 2001. Sage.",
     ];
-    assert_eq!(entries(&pdf), expected);
+    assert_eq!(pdf.entries(), expected);
 }
 
 /// Typst itself only prints an author or editor in these forms.
@@ -1616,7 +1581,7 @@ fn articles_and_theses_leave_out_the_publisher_and_place() {
         "Ee, B. 1991. “Rails.” Master’s thesis, Raad.",
         "Ff, B. 1991. Book. Hoboken: Wiley.",
     ];
-    assert_eq!(entries(&pdf), expected);
+    assert_eq!(pdf.entries(), expected);
 }
 
 #[test]
@@ -1646,7 +1611,7 @@ e:\n  type: thesis\n  author: 'Ee, B.'\n  title: Rails\n  genre: PhD diss.\n  {r
         // Without another name the publisher is the university
         "Ee, B. 1991. “Rails.” PhD diss., Wiley.",
     ];
-    assert_eq!(entries(&pdf), expected);
+    assert_eq!(pdf.entries(), expected);
 }
 
 #[test]
@@ -1676,7 +1641,7 @@ fn an_organisation_is_sorted_by_all_of_its_name() {
         "Van Dale Uitgevers. 2001. Tt.",
         "Zee, Els. 2001. Tt.",
     ];
-    assert_eq!(entries(&pdf), expected);
+    assert_eq!(pdf.entries(), expected);
 }
 
 #[test]
