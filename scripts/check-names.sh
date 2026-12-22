@@ -5,7 +5,7 @@ set -euo pipefail
 
 cd "${1:-$(dirname "$0")/..}"
 
-if git grep --line-number --fixed-strings -f spec/forbidden-names.txt -- ':!spec'; then
+if git grep --ignore-case --line-number --fixed-strings -f spec/forbidden-names.txt -- ':!spec'; then
   echo "Forbidden names found in the files above." >&2
   exit 1
 fi
