@@ -68,6 +68,7 @@ a file name it gives an error. A `.yml` file works too.
 | `@okely[80-86]` | (Okely 1983, 80–86) |
 | the same work again: `@okely[82]` | (ibid., 82) |
 | again, with the name: `#cite(<okely>, form: "prose", supplement: [84])` | Okely (ibid., 84) |
+| `#cite(<guardian>, form: "prose", supplement: [1])`, an article without an author | *The Guardian* (2016, 1) |
 | `(#cite(<okely>, form: "year", supplement: [80-86]))` | (1983, 80–86), for a sentence that already names Okely |
 | `@okely @moss` | (Okely 1983; Moss 2011) |
 | `#cite(<okely>, form: "prose", supplement: [3])` | Okely (1983, 3) |
@@ -94,6 +95,18 @@ Some sources need a certain form in the `.bib` file:
 | Date of access | `urldate`, which needs a `url` too, also next to a `doi` |
 | Organisation as author | Double braces: `author = {{World Bank}}` |
 | More authors than you want to list | `author = {Moss, Kim and others}` gives "et al." |
+
+Articles leave out `publisher` and `location`, which exports of Google Scholar and
+Zotero often have. Theses only show their kind and university.
+
+Typst stops with an error at some files. Change them like this:
+
+| In the file | Use |
+|---|---|
+| `year = {n.d.}` or `year = {in press}` | Leave out `year`, and put the words in `note` if you need them |
+| `year = {c1999}` | `date = {1999~}` |
+| `@string(name = "…")` | `@string{name = "…"}` |
+| `@preamble` with parts joined by `#` | Leave it out |
 
 The bibliography is sorted by surname without its prefix. An article such as
 "The" or "De" at the start of a title or the name of an organisation doesn't

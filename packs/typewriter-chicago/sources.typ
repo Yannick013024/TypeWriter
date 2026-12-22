@@ -55,6 +55,7 @@
 
 /// The year that Typst prints for a date such as "2001-05", "2001~" or "200X".
 /// From a period it takes the end. None if Typst doesn't understand the date.
+/// Copied from Typst 0.15.1: `tests/entries.rs` must pass on every Typst update.
 #let year-in(date) = {
   let date = upper(date.trim()).replace(regex("[?~%]$"), "").replace(regex("^\d{2}(XX|\dX)$"), year => year.text.replace("X", "9"))
   let ends = date.split("/").map(end => end.trim())
@@ -151,6 +152,7 @@
 
 /// The kinds of works that can contain a work of a certain kind, in the order in
 /// which Typst looks for them. Other kinds have no container.
+/// Copied from Typst 0.15.1: `tests/entries.rs` must pass on every Typst update.
 #let containers = (
   article: ("book", "proceedings", "conference", "periodical", "newspaper", "blog", "reference", "web"),
   anthos: ("book", "anthology", "reference", "report"),

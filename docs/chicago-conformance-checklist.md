@@ -74,19 +74,19 @@ The guide's advice on writing style and argument is not part of this list.
 |---|---|---|
 | C-01 | Does a citation give surname, year and, after a comma, the pages, all in parentheses? | `citations::book_in_the_text` |
 | C-02 | Are several works in one citation separated by a semicolon and a space? | `citations::book_in_the_text`, `citations::authors_with_the_same_surname_get_initials` |
-| C-03 | Can the author be named in the sentence, with year and pages in parentheses? | `ibid::a_repeated_citation_with_the_name_in_the_sentence_becomes_ibid` |
+| C-03 | Can the author be named in the sentence, with year and pages in parentheses? | `ibid::a_repeated_citation_with_the_name_in_the_sentence_becomes_ibid`, `citations::a_name_that_stands_in_for_an_author_can_be_in_the_sentence` |
 | C-04 | Are two or three authors all named, with "and" or "en" before the last? | `citations::two_authors`, `citations::two_authors_in_dutch`, `citations::four_authors_are_shortened_in_the_text_only` |
 | C-05 | Are four or more authors shortened to the first author and "et al."? | `citations::four_authors_are_shortened_in_the_text_only`, `citations::et_al_is_the_same_in_dutch` |
 | C-06 | Is a repeated citation of the same work shortened to "ibid.", with the pages if given? | `ibid::a_repeated_citation_becomes_ibid`, `ibid::next_to_another_citation_the_full_form_is_used`, `ibid::citations_in_a_footnote_follow_the_text`, `ibid::an_invisible_citation_breaks_the_chain`, `ibid::a_repeated_citation_with_the_name_in_the_sentence_becomes_ibid` |
 | C-07 | Do authors with the same surname get their initials? | `citations::authors_with_the_same_surname_get_initials`, `citations::a_yaml_file_gets_initials_too` |
 | C-08 | Do works by the same author from the same year get a, b, c after the year? | `citations::letters_follow_the_order_of_the_titles`, `citations::a_yaml_file_gets_letters_too`, `citations::many_groups_of_works_get_letters`, `entries::a_bib_file_is_read_as_it_is_printed`, `entries::a_yaml_file_is_read_as_it_is_printed` |
-| C-09 | Is a newspaper or magazine article, website, blog or report without an author cited by the name of its newspaper, magazine or organisation, in italics? | `citations::a_newspaper_is_in_italics_in_the_text_and_in_the_bibliography`, `citations::a_website_without_an_author_goes_by_its_organisation` |
+| C-09 | Is a newspaper or magazine article, website, blog or report without an author cited by the name of its newspaper, magazine or organisation, in italics? | `citations::a_newspaper_is_in_italics_in_the_text_and_in_the_bibliography`, `citations::a_website_without_an_author_goes_by_its_organisation`, `citations::a_name_that_stands_in_for_an_author_can_be_in_the_sentence` |
 | C-10 | Is a Dutch surname prefix part of the name in a citation? | `citations::a_surname_prefix_is_part_of_the_name` |
 | C-11 | Is a personal communication or lecture cited with the person, the occasion and the date, and left out of the bibliography? | Manual: the writer types it as text |
 | C-12 | Does a source within a source name both, with only the source that was read in the bibliography? | Manual: the writer types it as text. `ibid::an_invisible_citation_breaks_the_chain` covers the entry in the bibliography |
 | C-13 | Does the full stop of a sentence come after the closing parenthesis of its citation? | Manual: the writer types the citation before the full stop |
 | C-14 | Can the name stand earlier in the sentence, with only year and pages in parentheses? | `ibid::a_year_keeps_its_pages_and_becomes_ibid_when_repeated` |
-| C-15 | Is any other work without an author, editor or translator cited by its title: in italics for a book, in quotation marks for the rest? | `citations::only_newspapers_websites_and_reports_go_by_another_name_than_their_title`, `citations::a_work_without_people_has_the_place_of_the_name_that_is_printed` |
+| C-15 | Is any other work without an author, editor or translator cited by its title: in italics for a book, in quotation marks for the rest? | `citations::only_newspapers_websites_and_reports_go_by_another_name_than_their_title`, `citations::a_work_without_people_has_the_place_of_the_name_that_is_printed`, `citations::a_name_that_stands_in_for_an_author_can_be_in_the_sentence` |
 
 ## Bibliography
 
@@ -105,11 +105,11 @@ The guide's advice on writing style and argument is not part of this list.
 | B-11 | Book with an author and an editor or translator: the second person after the title? | `citations::a_translator_next_to_an_author_follows_the_title` |
 | B-12 | Later edition: the edition after the title? | `citations::a_later_edition_follows_the_title` |
 | B-13 | Chapter: title in quotation marks, then the book in italics, its editors and the pages? | `citations::a_chapter_names_its_book` |
-| B-14 | Journal article: title in quotation marks, journal in italics, volume, issue if given, and pages? | `citations::an_article_in_a_printed_journal`, `citations::the_issue_of_a_journal_follows_the_volume` |
+| B-14 | Journal article: title in quotation marks, journal in italics, volume, issue if given, and pages, without publisher and place? | `citations::an_article_in_a_printed_journal`, `citations::the_issue_of_a_journal_follows_the_volume`, `citations::articles_and_theses_leave_out_the_publisher_and_place`, `citations::articles_and_theses_in_a_yaml_file_leave_them_out_too` |
 | B-15 | Online article: access date, and the DOI or else the URL? | `citations::an_online_article_has_an_access_date_and_a_doi`, `citations::an_online_article_without_a_doi_has_a_url` |
-| B-16 | Newspaper or magazine article: title in quotation marks, newspaper in italics, and the day? | `citations::a_newspaper_article_has_a_day`, `citations::dates_follow_the_language`, `citations::a_newspaper_is_in_italics_in_the_text_and_in_the_bibliography` |
+| B-16 | Newspaper or magazine article: title in quotation marks, newspaper in italics, and the day, without publisher and place? | `citations::a_newspaper_article_has_a_day`, `citations::dates_follow_the_language`, `citations::a_newspaper_is_in_italics_in_the_text_and_in_the_bibliography`, `citations::articles_and_theses_leave_out_the_publisher_and_place`, `citations::articles_and_theses_in_a_yaml_file_leave_them_out_too` |
 | B-17 | Review: the reviewed work and its author after the title of the review? | `citations::a_review_names_the_reviewed_work`, `citations::a_review_can_do_without_a_title` |
-| B-18 | Thesis: title in quotation marks, the kind of thesis and the university? | `citations::a_thesis_names_its_kind_and_university` |
+| B-18 | Thesis: title in quotation marks, the kind of thesis and the university, without a separate place? | `citations::a_thesis_names_its_kind_and_university`, `citations::articles_and_theses_leave_out_the_publisher_and_place`, `citations::articles_and_theses_in_a_yaml_file_leave_them_out_too` |
 | B-19 | Conference paper: the conference, the place and the dates? | `citations::a_conference_paper_names_the_conference`; several days: deviation 2 |
 | B-20 | Website: title in quotation marks, the date of access or of the last change, and the URL? | `citations::a_website_has_an_access_date_and_a_url` |
 | B-21 | Is a surname prefix ignored when sorting? | `citations::the_bibliography_ignores_a_surname_prefix_when_sorting`, `citations::a_surname_prefix_with_a_capital_or_apostrophe_is_ignored_when_sorting` |

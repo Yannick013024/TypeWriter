@@ -109,6 +109,7 @@
 
 /// What an entry can take from another one, by its kind, as far as the template
 /// needs it. This is the list of Typst, which gives other kinds the last line.
+/// Copied from Typst 0.15.1: `tests/entries.rs` must pass on every Typst update.
 #let taken-fields = (
   ("article suppperiodical", "author editor translator journaltitle issuetitle date"),
   ("book mvbook", "author editor translator publisher date"),

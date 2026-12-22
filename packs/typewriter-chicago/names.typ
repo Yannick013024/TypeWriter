@@ -3,6 +3,7 @@
 #import "tex.typ": split-at-top, without-tex
 
 /// Words before a surname that don't count when sorting, as Typst has them.
+/// Copied from Typst 0.15.1: `tests/entries.rs` must pass on every Typst update.
 #let single-prefixes = "'t a ab af al am ap auf bar ben bin d' da dai dal dall' dalla dalle de de' degli dei del dela dell' della delle dello den der des di do dos du e el en et fan filho fitz grosse große i ibn in l' la las le li lo los m' mac mc n' no ní o och of saint sainte san sant santa santo st ste t' te ten ter thoe tot van vande vanden vander ver vom von y z ze zu zum zur à é ó"
 #let prefixes = single-prefixes.split(" ") + (
   "auf der", "de la", "de las", "de los", "op de", "und der", "van de", "van den", "van der", "van het", "von den", "von der", "von und zu",
