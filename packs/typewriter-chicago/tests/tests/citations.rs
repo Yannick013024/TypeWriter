@@ -1507,3 +1507,21 @@ fn the_title_of_an_issue_is_the_title_of_proceedings() {
         .collect();
     assert_eq!(titles, ["Akkers.", "Boeren.", "Dorpen."]);
 }
+
+/// Typst doesn't pass on the title of the encyclopedia. As a chapter, the entry
+/// is complete.
+#[test]
+fn an_entry_in_an_encyclopedia_has_its_title_in_quotation_marks() {
+    let rest = "title = {Water}, booktitle = {Lexicon}, publisher = {Sage}, date = {2001}";
+    let file =
+        format!("@inreference{{a, {rest}}} @incollection{{b, author = {{Moss, Kim}}, {rest}}}");
+
+    let pdf = cite(&file, "@a, @b");
+
+    pdf.assert_contains("(“Water” 2001), (Moss 2001)");
+    let expected = [
+        "Moss, Kim. 2001. “Water.” In Lexicon. Sage.",
+        "“Water.” 2001. Sage.",
+    ];
+    assert_eq!(entries(&pdf), expected);
+}
