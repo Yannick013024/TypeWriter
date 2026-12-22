@@ -224,10 +224,19 @@
         <text macro="own-title"/>
         <text macro="title-in-container"/>
         <group delimiter=". " suffix=".">
-          <text variable="note"/>
+          <choose>
+            <if type="book" match="none">
+              <text variable="note"/>
+            </if>
+          </choose>
           <text macro="container"/>
           <text macro="edition"/>
           <text macro="publisher"/>
+          <choose>
+            <if type="book">
+              <text variable="note"/>
+            </if>
+          </choose>
           <text macro="online"/>
         </group>
       </group>
