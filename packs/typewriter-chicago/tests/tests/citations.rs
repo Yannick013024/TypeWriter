@@ -1235,3 +1235,21 @@ fn a_name_that_ends_with_a_full_stop_gets_no_second_one() {
     pdf.assert_contains("Who Cares? 2010.");
     pdf.assert_contains("Penguin Ltd. 2011.");
 }
+
+#[test]
+fn quotation_marks_of_tex_and_short_years_are_curly() {
+    let file = "@online{a, author = {Moss, Kim}, title = {`Such Stuff' in the '60s}, date = {2001}}
+      @book{b, author = {Moss, Kim}, title = {``It's `real\u{27}'' or '90}, date = {2002}}
+      @book{c, author = {Moss, Kim}, title = {He Said \"It's 'Real'\"}, date = {2003}}
+      @book{d, author = {Moss, Kim}, title = {'\"Real\" Life'}, date = {2004}}
+      @book{e, author = {J.~Smit}, title = {Pages~of Life}, date = {2006}}";
+
+    let pdf = cite(file, "@a, @b, @c, @d, @e");
+
+    pdf.assert_contains("“‘Such Stuff’ in the ’60s.”");
+    pdf.assert_contains("“It’s ‘real’” or ’90.");
+    pdf.assert_contains("He Said “It’s ‘Real’”.");
+    pdf.assert_contains("‘“Real” Life’.");
+    // In TeX this is a space where a line can't end
+    assert!(!pdf.contains("~"), "{}", pdf.text());
+}
