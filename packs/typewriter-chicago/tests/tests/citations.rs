@@ -292,3 +292,34 @@ fn a_dutch_conference_keeps_its_own_article() {
     cite_with("", entry, "@paper")
         .assert_contains("“Lopen.” Paper gepresenteerd op het jaarcongres, Utrecht.");
 }
+
+#[test]
+fn a_website_has_an_access_date_and_a_url() {
+    let pdf = cite(
+        "@online{google, author = {{Google}}, date = {2009}, title = {Google Privacy Policy},
+          note = {Last modified March 11}, urldate = {2009-07-19},
+          url = {https://example.org/privacy.html}}",
+        "@google",
+    );
+
+    pdf.assert_contains("(Google 2009)");
+    pdf.assert_contains(
+        "Google. 2009. “Google Privacy Policy.” Last modified March 11. \
+         Accessed July 19, 2009. https://example.org/privacy.html.",
+    );
+}
+
+#[test]
+fn a_video_describes_its_kind() {
+    let pdf = cite(
+        "@online{rosling, author = {Rosling, Hans}, date = {2015}, title = {How to End Poverty},
+          note = {YouTube video, 5:53, posted September 23, 2015},
+          url = {https://example.org/watch.html}}",
+        "@rosling",
+    );
+
+    pdf.assert_contains(
+        "Rosling, Hans. 2015. “How to End Poverty.” YouTube video, 5:53, \
+         posted September 23, 2015. https://example.org/watch.html.",
+    );
+}
