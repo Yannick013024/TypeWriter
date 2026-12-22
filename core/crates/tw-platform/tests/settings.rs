@@ -166,3 +166,18 @@ fn a_file_that_is_not_toml_is_set_aside() {
         assert_eq!(fs::read_to_string(&path).unwrap(), DEFAULT_FILE);
     }
 }
+
+#[test]
+fn an_earlier_damaged_file_is_not_overwritten() {
+    let dir = TempDir::new();
+    for damaged in ["first =", "second =", "third ="] {
+        fs::write(dir.path().join("settings.toml"), damaged).unwrap();
+        settings::load(dir.path());
+    }
+
+    let contents = ["", ".1", ".2"].map(|number| {
+        let name = format!("settings.toml.invalid{number}");
+        fs::read_to_string(dir.path().join(name)).unwrap_or_default()
+    });
+    assert_eq!(contents, ["first =", "second =", "third ="]);
+}
