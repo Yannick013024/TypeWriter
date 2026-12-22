@@ -2,7 +2,7 @@
 <!-- Chicago author-date style (17th edition) for the TypeWriter Chicago pack.
      Written for this project. The template adds what CSL can't express: "ibid."
      and the order of the letters after a year. -->
-<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" default-locale="en-US">
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" default-locale="en-US" page-range-format="chicago">
   <info>
     <title>TypeWriter Chicago (author-date)</title>
     <id>https://github.com/Yannick013024/TypeWriter/chicago-author-date</id>
@@ -72,6 +72,15 @@
           <text variable="page"/>
         </group>
       </if>
+      <else-if type="article-journal">
+        <group delimiter=" ">
+          <text variable="container-title" font-style="italic"/>
+          <group delimiter=":">
+            <text variable="volume"/>
+            <text variable="page"/>
+          </group>
+        </group>
+      </else-if>
       <else>
         <names variable="editor translator" delimiter=". ">
           <label form="verb" text-case="capitalize-first" suffix=" "/>
