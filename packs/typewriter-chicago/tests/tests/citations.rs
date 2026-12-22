@@ -1420,3 +1420,16 @@ fn a_title_keeps_its_three_dots_and_question_mark() {
     pdf.assert_contains("Wait... 2001.");
     pdf.assert_contains("Who Cares? https:");
 }
+
+#[test]
+fn a_series_and_a_collection_give_the_name_that_typst_prints() {
+    let file = "@online{a, series = {Studies}, organization = {Raad}, title = {Aa}, date = {2001}}
+      @online{b, organization = {Studies}, title = {Bb}, date = {2001}}
+      @collection{parent, title = {Parent}, publisher = {Sage}, date = {2001}}
+      @article{c, journal = {Raad}, title = {Cc}, crossref = {parent}}
+      @online{d, organization = {Raad}, title = {Dd}, date = {2001}}";
+
+    let pdf = cite(file, "@a, @b, @c, @d");
+
+    pdf.assert_contains("(Studies 2001a), (Studies 2001b), (Raad 2001a), (Raad 2001b)");
+}
