@@ -154,3 +154,11 @@ fn a_paragraph_after_another_is_indented() {
 
     assert_close(pdf.line("Slot.").left, 72.0 + 1.27 * CM);
 }
+
+#[test]
+fn the_first_paragraph_after_a_heading_is_not_indented() {
+    let pdf = render("", "Een.\n\nTwee.\n\n= Kop\n\nDrie.\n\nVier.");
+
+    assert_close(pdf.line("Drie.").left, 72.0);
+    assert_close(pdf.line("Vier.").left, 72.0 + 1.27 * CM);
+}
