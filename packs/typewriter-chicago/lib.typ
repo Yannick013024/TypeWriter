@@ -60,12 +60,14 @@
 /// Prints the names, or a 3-em dash for the keys in `repeated`.
 #let names-in-bibliography(repeated, marked) = {
   let (_, key, names, ..label) = marked.text.split(regex("[\u{E008}-\u{E00A}]"))
-  let (start, stop) = (label.join(), "")
-  // A newspaper or organisation is in italics, without the full stop after it
-  if names.starts-with("\u{E00C}") and key not in repeated { (names, stop) = (names.slice(3, -3), start) }
-  if stop != "" { return emph(curly(names)) + stop }
+  let label = label.join()
+  if key not in repeated and names.starts-with("\u{E00C}") {
+    // A newspaper or organisation is in italics, without the full stop after it
+    return emph(curly(names.slice(3, -3))) + label
+  }
+  let start = if key in repeated { "———" } else { curly(names) }
   // The full stop after an initial is there already
-  (if key in repeated { "———" } else { curly(names) } + start).replace(regex("\.\.$"), ".")
+  (start + label).replace(regex("\.\.$"), ".")
 }
 
 /// Words from the bibliography file as our style marks them, maybe with the full
