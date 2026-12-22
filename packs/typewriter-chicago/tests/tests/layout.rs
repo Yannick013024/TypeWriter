@@ -103,7 +103,7 @@ fn pages_are_a4_with_margins_of_2_54_cm() {
         assert_close(*height, 29.7 * CM);
     }
     let lines = pdf.body(2);
-    assert_close(lines[1].left, 72.0);
+    assert_close(lines[2].left, 72.0);
     assert_close(lines[0].right, 21.0 * CM - 72.0);
     // The first line of 12 pt starts at the margin; one more would not fit
     let first = lines[0];

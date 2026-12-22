@@ -23,7 +23,7 @@
   // Every line is 1em high, whatever is on it. With the leading that makes
   // 20.7 pt, the same as 1.5 line spacing in Word
   set text(top-edge: 0.8em, bottom-edge: -0.2em)
-  set par(leading: 8.7pt, spacing: 8.7pt, justify: justify)
+  set par(leading: 8.7pt, spacing: 8.7pt, justify: justify, first-line-indent: 1.27cm)
   title-page(title, subtitle, author, student-number)
   body
 }
