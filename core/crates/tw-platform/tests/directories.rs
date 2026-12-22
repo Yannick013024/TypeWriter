@@ -2,7 +2,7 @@
 //! `spec/tech-stack.md`; each system checks its own path.
 
 use std::env;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use tw_platform::data_dir;
 
@@ -24,4 +24,11 @@ fn the_data_directory_keeps_the_capitals_of_the_app_id() {
     let expected = expected_base().join("io.github.Yannick013024.TypeWriter");
 
     assert_eq!(data_dir(None), Some(expected));
+}
+
+#[test]
+fn a_test_can_replace_the_base_directory() {
+    let expected = PathBuf::from("/elsewhere/io.github.Yannick013024.TypeWriter");
+
+    assert_eq!(data_dir(Some(Path::new("/elsewhere"))), Some(expected));
 }
