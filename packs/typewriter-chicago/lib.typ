@@ -27,7 +27,10 @@
 /// between double and single marks.
 #let inline-quote(marks: ("‘", "’"), inner: ("“", "”"), quotation) = {
   marks.first()
-  quotation.body
+  {
+    show quote.where(block: false): inline-quote.with(marks: inner, inner: marks)
+    quotation.body
+  }
   marks.last()
 }
 
