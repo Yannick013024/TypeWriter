@@ -323,3 +323,15 @@ fn a_video_describes_its_kind() {
          posted September 23, 2015. https://example.org/watch.html.",
     );
 }
+
+const KONING: &str = "@book{anne, author = {de Koning, Anne}, date = {2013}, title = {Dorpen}}
+@book{martijn, author = {de Koning, Martijn}, date = {2012}, title = {Steden}}
+@book{moss, author = {Moss, Kim}, date = {2011}, title = {Water}}
+@book{jansen, author = {Jansen, Kim}, date = {2010}, title = {Vuur}}";
+
+#[test]
+fn a_surname_prefix_is_part_of_the_name() {
+    let pdf = cite(KONING, "@anne[3]");
+
+    pdf.assert_contains("(De Koning 2013, 3)");
+}
