@@ -19,6 +19,10 @@
   assert(title not in empty, message: "the title is missing: add title: [Your title]")
   assert(author not in empty, message: "the author is missing: add author: [Your name]")
   set text(font: ("Times New Roman", "TeX Gyre Termes", "Liberation Serif"), size: 12pt)
+  // Every line is 1em high, whatever is on it. With the leading that makes
+  // 20.7 pt, the same as 1.5 line spacing in Word
+  set text(top-edge: 0.8em, bottom-edge: -0.2em)
+  set par(leading: 8.7pt, spacing: 8.7pt)
   title-page(title, subtitle, author, student-number)
   body
 }
