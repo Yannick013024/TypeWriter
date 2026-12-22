@@ -15,6 +15,9 @@
       <date-part name="month" suffix=" "/>
       <date-part name="day"/>
     </date>
+    <terms>
+      <term name="presented at">Paper presented at the</term>
+    </terms>
   </locale>
   <locale xml:lang="nl">
     <date form="numeric">
@@ -24,6 +27,7 @@
     <terms>
       <term name="et-al">et al.</term>
       <term name="accessed">geraadpleegd op</term>
+      <term name="presented at">Paper gepresenteerd op de</term>
     </terms>
   </locale>
 
@@ -118,6 +122,16 @@
         <group delimiter=", ">
           <text variable="container-title" font-style="italic"/>
           <date variable="issued" form="numeric"/>
+        </group>
+      </else-if>
+      <else-if type="paper-conference">
+        <group delimiter=", ">
+          <group delimiter=" ">
+            <text term="presented at"/>
+            <text variable="event-title"/>
+          </group>
+          <text variable="event-place"/>
+          <date variable="event-date" form="numeric"/>
         </group>
       </else-if>
       <else-if type="thesis">
