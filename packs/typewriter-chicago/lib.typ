@@ -25,6 +25,7 @@
   set text(top-edge: 0.8em, bottom-edge: -0.2em)
   set par(leading: 8.7pt, spacing: 8.7pt, justify: justify, first-line-indent: 1.27cm)
   show heading: set text(size: 12pt)
+  show heading.where(level: 2): set text(weight: "regular", style: "italic")
   show heading: set block(above: 8.7pt + 20.7pt, below: 8.7pt)
   title-page(title, subtitle, author, student-number)
   body
