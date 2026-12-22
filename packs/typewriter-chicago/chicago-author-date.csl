@@ -27,6 +27,7 @@
     <terms>
       <term name="et-al">et al.</term>
       <term name="accessed">geraadpleegd op</term>
+      <term name="page-range-delimiter">–</term>
       <term name="presented at">Paper gepresenteerd op</term>
     </terms>
   </locale>
