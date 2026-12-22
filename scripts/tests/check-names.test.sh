@@ -17,7 +17,7 @@ new_repo() {
 
 # Usage: expect DESCRIPTION EXIT_STATUS [TEXT_IN_OUTPUT]
 expect() {
-  git -C "$repo" add --all
+  git -C "$repo" add --all 2>/dev/null # fails when a test damages the index
   local output status
   output="$(bash "$script" "$repo" 2>&1)"
   status=$?
@@ -56,5 +56,11 @@ expect "ignores the spec folder" 0
 
 new_repo
 expect "passes on a clean repository" 0
+
+new_repo
+echo "Acmeville" >"$repo/notes.md"
+git -C "$repo" add --all
+echo "damaged" >"$repo/.git/index"
+expect "fails when git fails" 2 "git"
 
 exit $((failures > 0))
