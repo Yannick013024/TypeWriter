@@ -2,11 +2,14 @@
 
 #let variants = ("short-essay", "thesis")
 
+/// The word for the language of the text around it.
+#let translate(nl: "", en: "") = context if text.lang == "nl" { nl } else { en }
+
 #let title-page(title, subtitle, author, student-number) = page(numbering: none, align(center + horizon, {
   text(20pt, strong(title))
   if subtitle != none { parbreak() + text(16pt, subtitle) }
   parbreak() + author
-  if student-number != none [#parbreak() Studentnummer: #student-number]
+  if student-number != none [#parbreak() #translate(nl: "Studentnummer", en: "Student number"): #student-number]
 }))
 
 /// What a thesis has on top of an essay.
