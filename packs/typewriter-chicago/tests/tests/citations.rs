@@ -49,3 +49,11 @@ fn two_authors() {
     pdf.assert_contains("(Ward and Burns 2007, 52)");
     pdf.assert_contains("Ward, Geoffrey C., and Ken Burns. 2007. The War");
 }
+
+#[test]
+fn two_authors_in_dutch() {
+    let pdf = cite_with("", WARD, "@ward[52]");
+
+    pdf.assert_contains("(Ward en Burns 2007, 52)");
+    pdf.assert_contains("Ward, Geoffrey C., en Ken Burns. 2007.");
+}
