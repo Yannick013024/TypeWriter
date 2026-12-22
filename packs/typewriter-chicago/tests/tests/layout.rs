@@ -295,3 +295,15 @@ fn a_long_thesis_has_a_stable_layout() {
         assert!(pdf.pages.len() >= 30, "{} pages", pdf.pages.len());
     }
 }
+
+#[test]
+fn a_heading_without_a_number_starts_at_the_margin() {
+    let pdf = render("variant: \"thesis\"", "= Een\n== Twee\n=== Drie\nTekst.");
+
+    let drie = pdf
+        .body(3)
+        .into_iter()
+        .find(|line| line.text == "Drie")
+        .unwrap();
+    assert_close(drie.left, 72.0);
+}
