@@ -461,3 +461,22 @@ fn entries_have_a_hanging_indent_and_the_line_distance_of_the_text() {
     let distance = lines[first + 1].bottom - lines[first].bottom;
     assert!((distance - 20.7).abs() < 0.5, "{distance} pt between lines");
 }
+
+const OKELY: &str = "@book{market, author = {Okely, Judith}, date = {1983}, title = {Markets}}
+@book{gypsies, author = {Okely, Judith}, date = {1983}, title = {Gypsies}}
+@book{later, author = {Okely, Judith}, date = {1996}, title = {Culture}}";
+
+#[test]
+fn letters_follow_the_order_of_the_titles() {
+    let pdf = cite(OKELY, "@market[5] and @later. Then @gypsies.");
+
+    pdf.assert_contains("(Okely 1983b, 5) and (Okely 1996). Then (Okely 1983a).");
+    assert_eq!(
+        entries(&pdf),
+        [
+            "Okely, Judith. 1983a. Gypsies.",
+            "———. 1983b. Markets.",
+            "———. 1996. Culture.",
+        ]
+    );
+}
