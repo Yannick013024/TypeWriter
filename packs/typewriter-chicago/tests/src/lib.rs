@@ -1,5 +1,9 @@
 //! Helpers for the tests of the TypeWriter Chicago pack.
 
+mod pdf;
+
+pub use pdf::{Line, Pdf, assert_close};
+
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -68,6 +72,20 @@ impl Project {
             Err(String::from_utf8(output.stderr).unwrap())
         }
     }
+
+    /// Compiles `body` with the template and gives the contents of the PDF.
+    /// `arguments` come after a title and an author.
+    pub fn render(&self, arguments: &str, body: &str) -> Pdf {
+        let document = format!(
+            "#import \"@local/typewriter-chicago:1.0.0\": *\n\
+             #show: chicago.with(title: [Reizen en regels], author: [Sam Voorbeeld], {arguments})\n\
+             {body}"
+        );
+        match self.try_compile(&document) {
+            Ok(path) => Pdf::read(&path),
+            Err(error) => panic!("{error}"),
+        }
+    }
 }
 
 impl Default for Project {
@@ -80,4 +98,9 @@ impl Drop for Project {
     fn drop(&mut self) {
         let _ = fs::remove_dir_all(&self.dir);
     }
+}
+
+/// Compiles a document without other files.
+pub fn render(arguments: &str, body: &str) -> Pdf {
+    Project::new().render(arguments, body)
 }
