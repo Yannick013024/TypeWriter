@@ -109,4 +109,22 @@ void main() {
       expect(difference, lessThanOrEqualTo(2), reason: icon.path);
     }
   });
+
+  test('the macOS icon fills the standard shape of a Mac icon', () async {
+    // Otherwise macOS shrinks it and puts it on a tile of its own
+    final images = _icnsImages(File('../branding/TypeWriter.icns'));
+    final pixels = await _pixels(images['ic10']!);
+    int opacity(int x, int y) => pixels[(y * 1024 + x) * 4 + 3];
+
+    // The shape is 824 pixels wide, with corners of about 185 pixels
+    for (final (x, y) in [(102, 512), (921, 512), (512, 102), (512, 921)]) {
+      expect(opacity(x, y), 255, reason: 'side at $x, $y');
+    }
+    for (final (x, y) in [(162, 162), (861, 162), (162, 861), (861, 861)]) {
+      expect(opacity(x, y), 255, reason: 'inside the corner at $x, $y');
+    }
+    for (final (x, y) in [(96, 512), (512, 927), (140, 140), (883, 883)]) {
+      expect(opacity(x, y), 0, reason: 'outside at $x, $y');
+    }
+  });
 }
