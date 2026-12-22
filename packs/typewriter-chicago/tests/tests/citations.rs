@@ -358,3 +358,33 @@ fn initials_only_for_different_people_that_are_named() {
         "(K. de Koning 2001; D. Lans et al. 2003; Z. de Koning 2004; P. Lans 2005)",
     );
 }
+
+/// The bibliography, without the space of its line breaks.
+fn entries(pdf: &Pdf) -> Vec<String> {
+    let lines = (2..=pdf.pages.len()).flat_map(|page| pdf.body(page));
+    let mut entries: Vec<String> = Vec::new();
+    for line in lines.skip_while(|line| line.text != "Bibliography").skip(1) {
+        if line.left < 73.0 {
+            entries.push(line.text.clone());
+        } else if let Some(entry) = entries.last_mut() {
+            entry.push(' ');
+            entry.push_str(&line.text);
+        }
+    }
+    entries
+}
+
+#[test]
+fn the_bibliography_ignores_a_surname_prefix_when_sorting() {
+    let pdf = cite(KONING, "@moss @anne @martijn @jansen");
+
+    assert_eq!(
+        entries(&pdf),
+        [
+            "Jansen, Kim. 2010. Vuur.",
+            "Koning, Anne de. 2013. Dorpen.",
+            "Koning, Martijn de. 2012. Steden.",
+            "Moss, Kim. 2011. Water.",
+        ]
+    );
+}
