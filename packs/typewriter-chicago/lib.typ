@@ -13,11 +13,13 @@
 #let thesis(body) = {
   // Chapters and sections have numbers, subsections don't
   set heading(numbering: (..numbers) => if numbers.pos().len() < 3 { numbering("1.1", ..numbers) })
+  outline()
+  pagebreak()
   body
 }
 
 /// The template. Use it with `#show: chicago.with(…)`.
-#let chicago(variant: "short-essay", title: none, subtitle: none, author: none, student-number: none, justify: false, ..arguments, body) = {
+#let chicago(lang: "nl", variant: "short-essay", title: none, subtitle: none, author: none, student-number: none, justify: false, ..arguments, body) = {
   assert(
     variant in variants,
     message: "unknown variant " + repr(variant) + ": use " + variants.map(repr).join(" or "),
@@ -26,6 +28,7 @@
   assert(title not in empty, message: "the title is missing: add title: [Your title]")
   assert(author not in empty, message: "the author is missing: add author: [Your name]")
   set page(paper: "a4", margin: 2.54cm, numbering: "1")
+  set text(lang: lang)
   set text(font: ("Times New Roman", "TeX Gyre Termes", "Liberation Serif"), size: 12pt)
   // Every line is 1em high, whatever is on it. With the leading that makes
   // 20.7 pt, the same as 1.5 line spacing in Word
