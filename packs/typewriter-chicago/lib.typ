@@ -2,6 +2,8 @@
 
 #let variants = ("short-essay", "thesis")
 
+#let title-page(title) = page(title)
+
 /// The template. Use it with `#show: chicago.with(…)`.
 #let chicago(variant: "short-essay", title: none, author: none, ..arguments, body) = {
   assert(
@@ -11,5 +13,6 @@
   let empty = (none, "", [])
   assert(title not in empty, message: "the title is missing: add title: [Your title]")
   assert(author not in empty, message: "the author is missing: add author: [Your name]")
+  title-page(title)
   body
 }
