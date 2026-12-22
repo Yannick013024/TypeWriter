@@ -134,7 +134,12 @@
   let cited = cited-keys(body)
   for list in elements(body).filter(it => it.func() == bibliography) {
     let sources = if type(list.sources) == array { list.sources } else { (list.sources,) }
-    for source in sources.filter(source => type(source) == bytes) {
+    for source in sources {
+      let name = if type(source) == str { source } else { "references.bib" }
+      assert(
+        type(source) == bytes,
+        message: "the template must read the bibliography itself: use bibliography(read(\"" + name + "\", encoding: none))",
+      )
       works += read-source(source)
     }
   }
