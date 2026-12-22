@@ -210,3 +210,14 @@ fn a_newspaper_article_has_a_day() {
          New York Times, February 27. Accessed",
     );
 }
+
+const HOEBINK: &str = "@article{hoebink, author = {Hoebink, Paul}, date = {2014-04-29},
+  title = {Geen goede gronden}, journaltitle = {De Gelderlander},
+  url = {https://example.org/a}, urldate = {2014-05-02}}";
+
+#[test]
+fn dates_follow_the_language() {
+    let pdf = cite_with("", HOEBINK, "@hoebink");
+
+    pdf.assert_contains("De Gelderlander, 29 april. Geraadpleegd op 2 mei 2014. https:");
+}
