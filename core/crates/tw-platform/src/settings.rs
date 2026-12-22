@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
-use toml_edit::{Array, DocumentMut, Item, Table, TableLike, value};
+use toml_edit::{Array, DocumentMut, Item, Table, TableLike, Value};
 
 const FILE_NAME: &str = "settings.toml";
 
@@ -180,9 +180,10 @@ pub fn load(dir: &Path) -> Settings {
 /// kept.
 pub fn update(dir: &Path, change: impl FnOnce(&mut Settings)) {
     let mut document = read(dir);
-    let mut settings = parse(&document);
-    change(&mut settings);
-    write_into(&mut document, &settings);
+    let old = parse(&document);
+    let mut new = old.clone();
+    change(&mut new);
+    write_changes(&mut document, &old, &new);
     fs::write(dir.join(FILE_NAME), document.to_string()).unwrap();
 }
 
@@ -195,16 +196,72 @@ fn read(dir: &Path) -> DocumentMut {
     fs::read_to_string(&path).unwrap().parse().unwrap()
 }
 
-fn write_into(document: &mut DocumentMut, settings: &Settings) {
-    document["theme"] = value(settings.theme.name());
-    document["seed-color"] = value(settings.seed_color.name());
-    document["language"] = value(settings.language.name());
-    document["log-level"] = value(settings.log_level.name());
-    document["beta-updates"] = value(settings.beta_updates);
-    document["git-enabled"] = value(settings.git_enabled);
-    document["editing-mode"] = value(settings.editing_mode.name());
-    document["recent-projects"] = value(settings.recent_projects.iter().collect::<Array>());
-    document["shortcuts"] = Item::Table(settings.shortcuts.iter().collect::<Table>());
+/// Writes only the settings that differ, so that everything else in the file
+/// stays as it is, including comments and invalid values.
+fn write_changes(document: &mut DocumentMut, old: &Settings, new: &Settings) {
+    if new.theme != old.theme {
+        set(document.as_table_mut(), "theme", new.theme.name());
+    }
+    if new.seed_color != old.seed_color {
+        set(document.as_table_mut(), "seed-color", new.seed_color.name());
+    }
+    if new.language != old.language {
+        set(document.as_table_mut(), "language", new.language.name());
+    }
+    if new.log_level != old.log_level {
+        set(document.as_table_mut(), "log-level", new.log_level.name());
+    }
+    if new.beta_updates != old.beta_updates {
+        set(document.as_table_mut(), "beta-updates", new.beta_updates);
+    }
+    if new.git_enabled != old.git_enabled {
+        set(document.as_table_mut(), "git-enabled", new.git_enabled);
+    }
+    if new.editing_mode != old.editing_mode {
+        set(
+            document.as_table_mut(),
+            "editing-mode",
+            new.editing_mode.name(),
+        );
+    }
+    if new.recent_projects != old.recent_projects {
+        let paths: Array = new.recent_projects.iter().collect();
+        set(document.as_table_mut(), "recent-projects", paths);
+    }
+    if new.shortcuts != old.shortcuts {
+        write_shortcuts(document, &old.shortcuts, &new.shortcuts);
+    }
+}
+
+fn write_shortcuts(
+    document: &mut DocumentMut,
+    old: &BTreeMap<String, String>,
+    new: &BTreeMap<String, String>,
+) {
+    if !document.get("shortcuts").is_some_and(Item::is_table_like) {
+        document.insert("shortcuts", Item::Table(Table::new()));
+    }
+    let table = document["shortcuts"]
+        .as_table_like_mut()
+        .expect("shortcuts was just made a table");
+
+    for command in old.keys().filter(|command| !new.contains_key(*command)) {
+        table.remove(command);
+    }
+    for (command, shortcut) in new {
+        if old.get(command) != Some(shortcut) {
+            set(table, command, shortcut);
+        }
+    }
+}
+
+/// Sets a value and keeps the spaces and the comment around the old one.
+fn set(table: &mut dyn TableLike, key: &str, new: impl Into<Value>) {
+    let mut new = new.into();
+    if let Some(old) = table.get(key).and_then(Item::as_value) {
+        *new.decor_mut() = old.decor().clone();
+    }
+    table.insert(key, Item::Value(new));
 }
 
 fn parse(document: &DocumentMut) -> Settings {
