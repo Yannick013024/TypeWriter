@@ -1,5 +1,7 @@
 // TypeWriter Chicago: essays and theses in the Chicago author-date style.
 
+#import "sources.typ": cited-works, shared-surnames
+
 #let margin = 2.54cm
 #let variants = ("short-essay", "thesis")
 
@@ -54,12 +56,21 @@
 /// surname, as in "[A. de] {Koning}" with invisible characters as brackets.
 #let marked-name = regex("(\u{E000}[^\u{E001}]*\u{E001}\s)?\u{E002}[^\u{E003}]*\u{E003}")
 
-/// Prints the surname of a marked name, with a capital: "De Koning".
-#let name-in-citation(marked) = {
+/// Prints the surname of a marked name, with a capital: "De Koning". A surname in
+/// `shared` gets the initials: "A. de Koning".
+#let name-in-citation(shared, marked) = {
   let parts = marked.text.split(regex("[\u{E000}-\u{E003}]"))
-  let surname = parts.at(-2)
-  let prefix = if parts.len() > 3 { parts.at(1).split(".").last().trim() }
-  if prefix in (none, "") { surname } else { upper(prefix.first()) + prefix.slice(1) + " " + surname }
+  let given = if parts.len() > 3 { parts.at(1) } else { "" }
+  let prefix = given.split(".").last().trim()
+  let initials = given.slice(0, given.len() - prefix.len()).trim()
+  let surname = (prefix, parts.at(-2)).filter(part => part != "").join(" ")
+  if surname in shared {
+    initials + " " + surname
+  } else if prefix != "" {
+    upper(surname.first()) + surname.slice(1)
+  } else {
+    surname
+  }
 }
 
 /// Leaves out the indent of a paragraph at the top of a page.
@@ -116,7 +127,7 @@
   )
   set bibliography(style: read("chicago-author-date.csl", encoding: none))
   show cite: citation-in-text
-  show marked-name: name-in-citation
+  show marked-name: name-in-citation.with(shared-surnames(cited-works(body)))
   // Apostrophes in a bibliography file are straight
   show bibliography: it => { show "'": "’"; it }
   // Typst leaves this command in a note as it is
