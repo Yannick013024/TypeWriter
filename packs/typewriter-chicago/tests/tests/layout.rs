@@ -129,3 +129,21 @@ fn pages_are_numbered_from_2_after_the_title_page() {
     assert_eq!(texts(2), ["Een.", "2"]);
     assert_eq!(texts(3), ["Twee.", "3"]);
 }
+
+#[test]
+fn the_text_is_justified_only_on_request() {
+    let right_edges = |arguments| {
+        let pdf = render(arguments, "#lorem(60)");
+        let lines = pdf.page(2);
+        [lines[0].right, lines[1].right, lines[2].right]
+    };
+
+    let ragged = right_edges("");
+    assert!(ragged.iter().any(|right| *right < 520.0), "{ragged:?}");
+    // Typst lets a comma or full stop hang slightly over the margin
+    let justified = right_edges("justify: true");
+    assert!(
+        justified.iter().all(|right| (*right - 523.3).abs() < 3.0),
+        "{justified:?}"
+    );
+}
