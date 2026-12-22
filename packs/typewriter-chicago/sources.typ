@@ -222,3 +222,12 @@
   }
   letters
 }
+
+/// The keys of works with the same people as the work before in the bibliography.
+#let repeated(works) = {
+  let names = works.pairs().map(((key, work)) => (
+    key: key,
+    names: if work.people == () { work.stand-in } else { work.people.map(one => (one.surname, one.given)) },
+  ))
+  names.zip((none,) + names).filter(((here, before)) => before != none and here.names == before.names).map(((here, _)) => here.key)
+}

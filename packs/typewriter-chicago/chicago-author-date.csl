@@ -32,18 +32,22 @@
     </terms>
   </locale>
 
+  <!-- The template replaces the names after the key by a 3-em dash if the entry
+       before has the same. E00A ends the names, before and after a label -->
   <macro name="author">
+    <text variable="citation-key" prefix="&#xE008;" suffix="&#xE009;"/>
     <names variable="author">
       <name and="text" name-as-sort-order="first" delimiter-precedes-last="always"/>
-      <label form="short" prefix=", "/>
+      <label form="short" prefix="&#xE00A;, "/>
       <substitute>
         <names variable="editor"/>
         <names variable="translator"/>
-        <text variable="container-title" font-style="italic"/>
+        <text variable="container-title" prefix="&#xE00C;" suffix="&#xE00D;"/>
         <text variable="publisher"/>
         <text variable="title"/>
       </substitute>
     </names>
+    <text value="&#xE00A;"/>
   </macro>
   <macro name="author-short">
     <names variable="author">
@@ -197,7 +201,7 @@
     </layout>
   </citation>
 
-  <bibliography hanging-indent="true" subsequent-author-substitute="———">
+  <bibliography hanging-indent="true">
     <layout>
       <group delimiter=" ">
         <group delimiter=". " suffix=".">

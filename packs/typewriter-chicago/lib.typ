@@ -2,7 +2,7 @@
 
 #import "ibid.typ": page-range, with-dash, with-ibid
 #import "word-count.typ": count-words, plain
-#import "sources.typ": cited-keys, listed-works, shared-surnames, year-letters
+#import "sources.typ": cited-keys, listed-works, repeated, shared-surnames, year-letters
 
 #let margin = 2.54cm
 #let variants = ("short-essay", "thesis")
@@ -51,6 +51,23 @@
   marks.last()
   quotation-source(quotation)
 }
+
+/// The names at the start of an entry as our style marks them: the key, the
+/// names and maybe a label such as ", red.".
+#let marked-names = regex("\u{E008}[^\u{E009}]*\u{E009}[^\u{E00A}]*\u{E00A}([^\u{E00A}]*\u{E00A})?\.?")
+
+/// Prints the names, or a 3-em dash for the keys in `repeated`.
+#let names-in-bibliography(repeated, marked) = {
+  let (_, key, names, ..label) = marked.text.split(regex("[\u{E008}-\u{E00A}]"))
+  let start = if key in repeated { "———" } else { names }
+  let start = start + label.join()
+  // The full stop after an initial is there already
+  start.replace(regex("\.\.$"), ".")
+}
+
+/// A title in italics as our style marks it.
+#let marked-title = regex("\u{E00C}[^\u{E00D}]*\u{E00D}")
+#let title-in-italics(marked) = emph(marked.text.slice(3, -3))
 
 /// The key of a work, which our style prints after the year.
 #let marked-key = regex("\u{E006}[^\u{E007}]*\u{E007}")
@@ -163,8 +180,8 @@
     show regex("\\\\emph\{[^}]*\}"): title => emph(title.text.slice(6, -1))
     it
   }
-  // For a repeated group of authors Typst prints "———, and ."
-  show bibliography: it => { show regex("———(, )+(and|en) \\."): "———."; it }
+  show marked-title: title-in-italics
+  show marked-names: names-in-bibliography.with(repeated(works))
   // Our style always puts a full stop after a title
   show bibliography: it => { show regex("[?!.]\."): end => end.text.first(); it }
   if variant == "thesis" { thesis(body) } else { body }
