@@ -54,3 +54,10 @@ fn the_title_page_shows_the_author() {
 
     assert_eq!(pdf.line("Sam Voorbeeld").page, 1);
 }
+
+#[test]
+fn the_title_page_shows_the_student_number() {
+    let pdf = render(r#"student-number: "s0000000""#, "Tekst.");
+
+    assert_eq!(pdf.line("Studentnummer: s0000000").page, 1);
+}
