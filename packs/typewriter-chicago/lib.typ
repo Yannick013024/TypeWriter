@@ -78,6 +78,15 @@
   with-emphasis(with-stop(curly(words, nested: nested), stop))
 }
 
+/// The day of an article as our style marks it, with the punctuation around it.
+#let marked-day = regex("(, | \\()?\u{E014}[^\u{E015}]*\u{E015}\\)?")
+
+/// Prints the day, or nothing if only the year is known.
+#let day-in-entry(marked) = {
+  let (before, day, after) = marked.text.split(regex("[\u{E014}\u{E015}]"))
+  if day.trim() != "" { before + day.trim() + after }
+}
+
 /// The key of a work, which our style prints after the year.
 #let marked-key = regex("\u{E006}[^\u{E007}]*\u{E007}")
 
@@ -179,6 +188,7 @@
   show marked-italic: marked => emph(words-in-entry(marked))
   show marked-quoted: words-in-entry.with(nested: true)
   show marked-words: words-in-entry
+  show marked-day: day-in-entry
   show marked-names: names-in-bibliography.with(repeated(works))
   let letters = year-letters(works)
   show marked-key: key => letters.at(key.text.slice(3, -3), default: "")

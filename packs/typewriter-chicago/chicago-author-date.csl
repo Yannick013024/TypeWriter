@@ -29,6 +29,7 @@
     </date>
     <terms>
       <term name="et-al">et al.</term>
+      <term name="issue" form="short">nr.</term>
       <term name="accessed">geraadpleegd op</term>
       <term name="page-range-delimiter">–</term>
       <term name="presented at">Paper gepresenteerd op</term>
@@ -132,10 +133,37 @@
         </group>
       </else-if>
       <else-if type="article-journal article-newspaper article-magazine" match="any">
-        <group delimiter=", ">
-          <text variable="container-title" prefix="&#xE00C;" suffix="&#xE00D;"/>
-          <date variable="issued" form="numeric"/>
-        </group>
+        <!-- E014 and E015 mark the day, which is empty if only the year is known -->
+        <choose>
+          <if variable="issue">
+            <group delimiter=": ">
+              <group>
+                <group delimiter=", ">
+                  <text variable="container-title" prefix="&#xE00C;" suffix="&#xE00D;"/>
+                  <group delimiter=" ">
+                    <text term="issue" form="short"/>
+                    <text variable="issue"/>
+                  </group>
+                </group>
+                <text value=" (&#xE014;"/>
+                <date variable="issued" form="numeric"/>
+                <text value="&#xE015;)"/>
+              </group>
+              <text variable="page"/>
+            </group>
+          </if>
+          <else>
+            <group delimiter=", ">
+              <text variable="container-title" prefix="&#xE00C;" suffix="&#xE00D;"/>
+              <group>
+                <text value="&#xE014;"/>
+                <date variable="issued" form="numeric"/>
+                <text value="&#xE015;"/>
+              </group>
+              <text variable="page"/>
+            </group>
+          </else>
+        </choose>
       </else-if>
       <else-if type="paper-conference">
         <group delimiter=", ">
