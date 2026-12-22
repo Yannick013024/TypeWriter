@@ -1,7 +1,7 @@
 // Tests for the icon files (P1.2).
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _appId = 'io.github.Yannick013024.TypeWriter';
@@ -74,5 +74,20 @@ void main() {
 
     final widths = images.keys.map((type) => _icnsWidths[type]).nonNulls;
     expect(widths.toSet(), {16, 32, 64, 128, 256, 512, 1024});
+  });
+
+  test('the macOS app has the same icon', () {
+    final images = _icnsImages(File('../branding/TypeWriter.icns'));
+
+    for (final (type, size) in [('ic07', 128), ('ic09', 512), ('ic10', 1024)]) {
+      final icon = File(
+        'macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_$size.png',
+      );
+      expect(
+        listEquals(icon.readAsBytesSync(), images[type]),
+        isTrue,
+        reason: '${icon.path} is not the icon of $size pixels',
+      );
+    }
   });
 }
