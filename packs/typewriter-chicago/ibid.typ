@@ -14,8 +14,8 @@
   if key != none and key in works { key }
 }
 
-/// The citations in `body`, as dictionaries with `key` and `alone`: whether there
-/// is no other citation next to it.
+/// The citations in `body`, as dictionaries with `key`, `alone`: whether there is
+/// no other citation next to it, and `form`: "normal" for "(Okely 1983)".
 #let citations(body, works) = {
   let list = ()
   let adjacent = false
@@ -24,7 +24,7 @@
     let key = citation-key(it, works)
     if key != none {
       if adjacent { list.last().alone = false }
-      list.push((key: key, alone: not adjacent))
+      list.push((key: key, alone: not adjacent, form: it.at("form", default: "normal")))
     }
     adjacent = key != none
   }
@@ -32,10 +32,13 @@
 }
 
 /// For every citation in `body`: whether it repeats the one before it, with both
-/// standing alone.
+/// standing alone. A citation with the name in the sentence stays complete.
 #let find-repeats(body, works) = {
   let list = citations(body, works)
-  list.zip((none,) + list).map(((here, before)) => here.alone and here == before)
+  list.zip((none,) + list).map(((here, before)) => {
+    let repeats = before != none and here.key == before.key
+    repeats and here.alone and before.alone and here.form == "normal"
+  })
 }
 
 #let ibid(citation) = {
