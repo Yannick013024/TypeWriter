@@ -7,6 +7,7 @@ use std::path::Path;
 use toml_edit::{Array, DocumentMut, Item, Table, TableLike, Value};
 
 const FILE_NAME: &str = "settings.toml";
+const INVALID_FILE_NAME: &str = "settings.toml.invalid";
 
 const DEFAULT_FILE: &str = r#"version = 1
 theme = "system"
@@ -189,11 +190,21 @@ pub fn update(dir: &Path, change: impl FnOnce(&mut Settings)) {
 
 fn read(dir: &Path) -> DocumentMut {
     let path = dir.join(FILE_NAME);
-    if !path.exists() {
-        fs::create_dir_all(dir).unwrap();
-        fs::write(&path, DEFAULT_FILE).unwrap();
+    if path.exists() {
+        let bytes = fs::read(&path).unwrap();
+        if let Some(document) = str::from_utf8(&bytes)
+            .ok()
+            .and_then(|text| text.parse().ok())
+        {
+            return document;
+        }
+        fs::rename(&path, dir.join(INVALID_FILE_NAME)).unwrap();
     }
-    fs::read_to_string(&path).unwrap().parse().unwrap()
+    fs::create_dir_all(dir).unwrap();
+    fs::write(&path, DEFAULT_FILE).unwrap();
+    DEFAULT_FILE
+        .parse()
+        .expect("the default file is valid TOML")
 }
 
 /// Writes only the settings that differ, so that everything else in the file
