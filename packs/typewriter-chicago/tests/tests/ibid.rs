@@ -105,3 +105,14 @@ fn after_text_that_the_template_cannot_read_a_citation_is_complete() {
 
     pdf.assert_contains("Twee (Moss 2011, 6). Drie (Okely 1983, 7). Vier (ibid.).");
 }
+
+#[test]
+fn only_a_hyphen_between_numbers_becomes_a_dash() {
+    let pdf = cite(
+        "",
+        "Een @okely[12-14, eind-noot 4, A-1]. Twee @okely[15-16, eind-noot 5, A-2].",
+    );
+
+    pdf.assert_contains("(Okely 1983, 12–14, eind-noot 4, A-1)");
+    pdf.assert_contains("(ibid., 15–16, eind-noot 5, A-2)");
+}
