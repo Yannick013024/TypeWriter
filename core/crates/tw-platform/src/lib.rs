@@ -1,5 +1,7 @@
 //! App directories, settings, logging, keychain and accent colour.
 
+pub mod settings;
+
 use std::path::{Path, PathBuf};
 
 use directories::BaseDirs;

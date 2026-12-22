@@ -13,3 +13,5 @@ workspace = true
 
 [dependencies]
 directories = "6"
+thiserror = "2"
+toml_edit = "0.25"
