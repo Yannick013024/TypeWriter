@@ -35,3 +35,17 @@ fn book_in_the_bibliography() {
     );
     assert!(pdf.markup.contains("<i>The Omnivore’s Dilemma"));
 }
+
+const WARD: &str = "@book{ward,
+  author = {Ward, Geoffrey C. and Burns, Ken}, date = {2007},
+  title = {The War: An Intimate History, 1941--1945},
+  publisher = {Knopf}, location = {New York},
+}";
+
+#[test]
+fn two_authors() {
+    let pdf = cite(WARD, "@ward[52]");
+
+    pdf.assert_contains("(Ward and Burns 2007, 52)");
+    pdf.assert_contains("Ward, Geoffrey C., and Ken Burns. 2007. The War");
+}
