@@ -9,6 +9,13 @@
     <updated>2026-12-22T00:00:00+00:00</updated>
   </info>
 
+  <!-- The numeric form of a date is used for a day without the year -->
+  <locale xml:lang="en">
+    <date form="numeric">
+      <date-part name="month" suffix=" "/>
+      <date-part name="day"/>
+    </date>
+  </locale>
   <locale xml:lang="nl">
     <terms>
       <term name="et-al">et al.</term>
@@ -35,7 +42,9 @@
     </names>
   </macro>
   <macro name="year">
-    <date variable="issued" form="numeric" date-parts="year"/>
+    <date variable="issued">
+      <date-part name="year"/>
+    </date>
   </macro>
   <!-- A work that stands on its own, such as a book -->
   <macro name="own-title">
@@ -72,7 +81,7 @@
           <text variable="page"/>
         </group>
       </if>
-      <else-if type="article-journal">
+      <else-if type="article-journal" variable="volume" match="all">
         <group delimiter=" ">
           <text variable="container-title" font-style="italic"/>
           <choose>
@@ -92,6 +101,12 @@
               </group>
             </else>
           </choose>
+        </group>
+      </else-if>
+      <else-if type="article-journal article-newspaper article-magazine" match="any">
+        <group delimiter=", ">
+          <text variable="container-title" font-style="italic"/>
+          <date variable="issued" form="numeric"/>
         </group>
       </else-if>
       <else>
