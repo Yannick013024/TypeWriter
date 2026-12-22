@@ -104,3 +104,24 @@
   }
   (entries: entries, strings: strings)
 }
+
+/// The fields of the entry `key` in what `read-entries` gives, with its `kind`.
+/// What it lacks comes from the entries that it names as `crossref` or `xdata`.
+#let entry-fields(file, key) = {
+  let (kind, text) = file.entries.at(key)
+  let fields = read-fields(text, file.strings, key)
+  let others = fields.at("crossref", default: "") + "," + fields.at("xdata", default: "")
+  for other in others.split(",").map(key => key.trim()).filter(key => key in file.entries) {
+    let given = entry-fields(file, other)
+    if given.kind in ("book", "collection", "periodical", "proceedings", "reference") and "title" in given {
+      given = (journaltitle: given.title, booktitle: given.title) + given
+    }
+    for name in ("title", "note", "kind") { let _ = given.remove(name, default: none) }
+    // In most kinds of entries Typst prefers the date of the other
+    if ("date" in given or "year" in given) and kind not in ("booklet", "manual", "misc", "unpublished") {
+      for name in ("date", "year") { let _ = fields.remove(name, default: none) }
+    }
+    fields = given + fields
+  }
+  fields + (kind: kind)
+}

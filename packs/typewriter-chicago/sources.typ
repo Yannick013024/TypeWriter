@@ -2,7 +2,7 @@
 // template needs this before Typst lays out the citations, because asking for
 // it afterwards takes more passes than Typst allows.
 
-#import "bib.typ": read-entries, read-fields
+#import "bib.typ": entry-fields, read-entries
 #import "names.typ": person
 #import "tex.typ": fold, split-at-top, without-tex
 
@@ -62,26 +62,27 @@
 #let work(fields) = {
   let role = roles.find(role => role in fields)
   let stand-in = stand-ins.find(name => name in fields)
-  let year = fields.at("year", default: "").match(regex("^\s*(\d{4})"))
+  let year = if "date" in fields {
+    year-in(fields.date)
+  } else if "year" in fields {
+    fields.year.match(regex("^\s*(\d{4})")).captures.first()
+  }
+  if year == none and "eventdate" in fields and fields.kind in ("inproceedings", "conference", "proceedings") { year = year-in(fields.eventdate) }
   (
     people: if role == none { () } else { fields.at(role).map(person) },
     stand-in: if stand-in == none { "" } else { without-tex(fields.at(stand-in)) },
-    year: if "date" in fields { year-in(fields.date) } else if year != none { year.captures.first() },
+    year: year,
     title: without-tex(fields.at("title", default: "")),
   )
 }
 
 /// The works in a .bib file, by key. Only those in `keys` if it is given.
 #let read-bib(text, keys) = {
-  let (entries, strings) = read-entries(text)
-  let bib-fields(key) = read-fields(entries.at(key).text, strings, key)
+  let file = read-entries(text)
   let works = (:)
-  for key in entries.keys() {
+  for key in file.entries.keys() {
     if keys != none and key not in keys { continue }
-    let fields = bib-fields(key)
-    // What an entry lacks comes from the one that it refers to
-    let parent = fields.at("crossref", default: "")
-    if parent in entries { fields = bib-fields(parent) + fields }
+    let fields = entry-fields(file, key)
     for role in roles.filter(role => role in fields) {
       fields.insert(role, split-at-top(fields.at(role), "\\s+and\\s+"))
     }
