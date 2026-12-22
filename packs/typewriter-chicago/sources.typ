@@ -5,11 +5,13 @@
 /// The people that a citation can name; the first of these that a work has.
 #let roles = ("author", "editor", "translator")
 
-/// All elements inside `content`, in the order of the document.
-#let elements(content) = {
-  if type(content) == array { return content.map(elements).flatten() }
+/// All elements inside `content`, in the order of the document. Those of the
+/// kinds in `whole` are not opened.
+#let elements(content, whole: ()) = {
+  if type(content) == array { return content.map(elements.with(whole: whole)).flatten() }
   if type(content) != std.content { return () }
-  (content,) + content.fields().values().map(elements).flatten()
+  if content.func() in whole { return (content,) }
+  (content,) + content.fields().values().map(elements.with(whole: whole)).flatten()
 }
 
 /// The keys that may be cited in `body`. A reference to a figure is also here.

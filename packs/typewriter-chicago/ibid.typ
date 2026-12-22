@@ -1,0 +1,74 @@
+// Replaces repeated citations by "ibid." in the text itself, before Typst lays
+// it out. Looking up the previous citation during the layout takes more passes
+// than Typst allows.
+
+#import "sources.typ": elements
+
+#let sequence = [a #none b].func()
+#let space = [ ].func()
+#let styled = text(red)[a].func()
+
+/// The key of a citation, or none for anything else.
+#let citation-key(it, works) = {
+  let key = if it.func() == ref { str(it.target) } else if it.func() == cite { str(it.key) }
+  if key != none and key in works { key }
+}
+
+/// The citations in `body`, as dictionaries with `key` and `alone`: whether there
+/// is no other citation next to it.
+#let citations(body, works) = {
+  let list = ()
+  let adjacent = false
+  for it in elements(body, whole: (ref, cite)) {
+    if it.func() in (sequence, space) { continue }
+    let key = citation-key(it, works)
+    if key != none {
+      if adjacent { list.last().alone = false }
+      list.push((key: key, alone: not adjacent))
+    }
+    adjacent = key != none
+  }
+  list
+}
+
+/// For every citation in `body`: whether it repeats the one before it, with both
+/// standing alone.
+#let find-repeats(body, works) = {
+  let list = citations(body, works)
+  list.zip((none,) + list).map(((here, before)) => here.alone and here == before)
+}
+
+#let ibid(citation) = {
+  let pages = citation.at("supplement", default: auto)
+  if pages in (none, auto) [(ibid.)] else [(ibid., #{ show "-": "–"; pages })]
+}
+
+/// Elements that can be made again with another body.
+#let containers = (strong, emph, footnote, heading, quote, list.item, enum.item, block, box, pad)
+
+/// `it` with "ibid." for its citations that are true in `repeats`, a list with
+/// one value for each citation in `it`.
+#let replace(it, repeats, works) = {
+  if true not in repeats { return it }
+  if citation-key(it, works) != none { return ibid(it) }
+  let parts = if it.func() == sequence { it.children } else if it.func() == styled { (it.child,) } else if it.func() in containers { (it.body,) }
+  // Anything else keeps its full citations
+  if parts == none { return it }
+
+  let replaced = ()
+  for part in parts {
+    let count = citations(part, works).len()
+    replaced.push(replace(part, repeats.slice(0, count), works))
+    repeats = repeats.slice(count)
+  }
+  if it.func() == sequence { return replaced.join() }
+  if it.func() == styled { return styled(replaced.first(), it.styles) }
+  let fields = it.fields()
+  let _ = fields.remove("body")
+  let name = fields.remove("label", default: none)
+  let new = (it.func())(..fields, replaced.first())
+  if name == none { new } else [#new#name]
+}
+
+/// `body` with "ibid." for repeated citations.
+#let with-ibid(body, works) = replace(body, find-repeats(body, works), works)
