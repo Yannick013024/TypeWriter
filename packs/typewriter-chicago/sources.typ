@@ -165,11 +165,8 @@
 /// The kind of a parent in YAML that doesn't name its kind.
 #let default-parents = (article: "periodical", chapter: "book", anthos: "anthology", web: "web", post: "post")
 
-/// The value of `name` in an entry or else in its parents.
-#let inherited(entry, name) = {
-  if name in entry { return entry.at(name) }
-  as-array(entry.at("parent", default: ())).map(parent => inherited(parent, name)).find(value => value != none)
-}
+/// The date of an entry or else of its parents. Typst doesn't look further.
+#let date-of(entry) = (entry, ..as-array(entry.at("parent", default: ()))).map(one => one.at("date", default: none)).find(date => date != none)
 
 /// The works in a bibliography file in the YAML format of Typst, by key. Only
 /// those in `keys` if it is given.
@@ -197,7 +194,7 @@
     let fields = (
       title: entry.at("title", default: none),
       stand-in: if newspaper != none { newspaper } else { organisation },
-      date: inherited(entry, "date"),
+      date: date-of(entry),
     )
     let fields = fields.pairs().filter(((_, value)) => value != none).map(((name, value)) => (name, yaml-text(value))).to-dict()
     for (role, names) in people.pairs().filter(((_, names)) => names != ()) {
