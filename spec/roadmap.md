@@ -16,7 +16,7 @@
 
 | Phase | Goal | Features | Status |
 |---|---|---|---|
-| 1 | Foundation: the monorepo builds and runs an empty app on macOS and Linux; branding and the TypeWriter Chicago Typst package exist | 3 | todo |
+| 1 | Foundation: the monorepo builds and runs an empty app on macOS and Linux; branding and the TypeWriter Chicago Typst package exist | 3 | in progress |
 | 2 | Shared groundwork: CI, project/compile core, app shell and design system, logging | 4 | todo |
 | 3 | Core editing: source editor, live preview, project panels, saving and recovery, PDF export, fonts, word count, packaging, custom shortcuts | 9 | todo |
 | 4 | Writing tools and public beta: WYSIWYG, style checker, references, spell check, beta release | 5 | todo |
