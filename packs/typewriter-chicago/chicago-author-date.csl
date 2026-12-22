@@ -47,6 +47,7 @@
         <names variable="editor"/>
         <names variable="translator"/>
         <text variable="container-title" prefix="&#xE00C;" suffix="&#xE00D;"/>
+        <text variable="authority" prefix="&#xE00C;" suffix="&#xE00D;"/>
         <text variable="publisher" prefix="&#xE012;" suffix="&#xE013;"/>
         <text variable="title" prefix="&#xE012;" suffix="&#xE013;"/>
       </substitute>
@@ -65,6 +66,7 @@
         <names variable="editor"/>
         <names variable="translator"/>
         <text variable="container-title" prefix="&#xE00C;" suffix="&#xE00D;"/>
+        <text variable="authority" prefix="&#xE00C;" suffix="&#xE00D;"/>
         <text variable="publisher" prefix="&#xE012;" suffix="&#xE013;"/>
         <text variable="title" prefix="&#xE012;" suffix="&#xE013;"/>
       </substitute>
