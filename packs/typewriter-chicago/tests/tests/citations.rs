@@ -1148,3 +1148,23 @@ fn a_work_without_people_has_the_place_of_the_name_that_is_printed() {
         ]
     );
 }
+
+#[test]
+fn an_empty_field_is_like_a_missing_one() {
+    let file = "@book{a, author={}, editor={Pot, Jan}, title={Aa}, date={2001}, publisher={P}}
+      @book{b, author = \"\", editor = { }, translator = {}, title = {Bb}, date = {2001}}
+      @book{c, author = {Pot, Jan}, title = {Cc}, date = {}, year = {2001}, publisher = {}}
+      @book{d, title = {Dd}, date = {2001}, author = {}}";
+
+    let bib = cite(file, "@a, @b, @c, @d");
+    bib.assert_contains("(Pot 2001a), (Bb 2001), (Pot 2001b), (Dd 2001)");
+    bib.assert_contains("Bb. 2001. Dd. 2001. Pot, Jan, ed. 2001a. Aa. P. ———. 2001b. Cc.");
+
+    let yaml = cite_yaml(
+        "a: { type: book, title: Aa, author: '', editor: 'Pot, Jan', date: 2001 }
+b: { type: book, title: Bb, author: [], date: 2001, publisher: '' }
+c: { type: book, title: Cc, author: 'Pot, Jan', date: 2001 }",
+        "@a, @b, @c",
+    );
+    yaml.assert_contains("(Pot 2001a), (Bb 2001), (Pot 2001b)");
+}
