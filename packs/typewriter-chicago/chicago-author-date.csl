@@ -9,14 +9,29 @@
     <updated>2026-12-22T00:00:00+00:00</updated>
   </info>
 
+  <locale xml:lang="nl">
+    <terms>
+      <term name="et-al">et al.</term>
+    </terms>
+  </locale>
+
   <macro name="author">
     <names variable="author">
       <name and="text" name-as-sort-order="first" delimiter-precedes-last="always"/>
+      <label form="short" prefix=", "/>
+      <substitute>
+        <names variable="editor"/>
+        <names variable="translator"/>
+      </substitute>
     </names>
   </macro>
   <macro name="author-short">
     <names variable="author">
       <name form="short" and="text" et-al-min="4" et-al-use-first="1"/>
+      <substitute>
+        <names variable="editor"/>
+        <names variable="translator"/>
+      </substitute>
     </names>
   </macro>
   <macro name="year">
