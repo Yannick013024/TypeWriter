@@ -707,3 +707,21 @@ fn dots_and_apostrophes_stay_in_titles_and_urls() {
     pdf.assert_contains("2002. And ... Then?!");
     assert!(!pdf.contains("Then?!."), "{}", pdf.text());
 }
+
+#[test]
+fn an_edited_collection_is_a_book() {
+    let entry = "@collection{wc, editor = {Clifford, James and Marcus, George E.}, date = {1986},
+      title = {Writing Culture}, publisher = {University of California Press},
+      location = {Berkeley}}";
+    let pdf = cite(entry, "@wc");
+
+    pdf.assert_contains(
+        "Clifford, James, and George E. Marcus, eds. 1986. Writing Culture. \
+         Berkeley: University of California Press.",
+    );
+    assert!(
+        pdf.markup.contains("<i>Writing Culture.</i>"),
+        "{}",
+        pdf.markup
+    );
+}
