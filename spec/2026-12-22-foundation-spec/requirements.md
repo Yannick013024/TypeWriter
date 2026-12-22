@@ -44,7 +44,7 @@ The acceptance criteria of P1.1, P1.2 and P1.3 in the roadmap also apply. The de
 
 ### P1.2 Branding
 
-- Logo: one round, soft-shaped typewriter key with the letter T. Brand seed colour: a deep teal, exact hex chosen with the sketches.
+- Logo: one rounded square, soft-shaped typewriter key with depth and the letter T (sketch D). Brand seed colour: deep teal `#006465`.
 - The programmer picks from at least three sketches, shown at 512, 32 and 16 px on light and dark backgrounds.
 
 ### P1.3 TypeWriter Chicago
@@ -73,7 +73,8 @@ The acceptance criteria of P1.1, P1.2 and P1.3 in the roadmap also apply. The de
 |---|---|---|
 | The programmer decided: Linux is checked in CI on virtual X11 and Wayland screens, with a screenshot | No Linux machine is needed | Own Linux machine; virtual machine on the Mac (ARM, while the app targets x86_64) |
 | The programmer decided: a red test check blocks merging into `developer` and `main` | A red check that can be ignored protects little | Only showing the check |
-| The programmer decided: round typewriter key with T, deep teal | Readable at 16 px; distinct from Word blue and from warning colours | Typewriter with paper; T with cursor; violet, ink blue, terracotta |
+| The programmer decided: typewriter key with T, deep teal | Readable at 16 px; distinct from Word blue and from warning colours | Typewriter with paper; T with cursor; violet, ink blue, terracotta |
+| The programmer decided on 2026-12-22: the key is a rounded square with depth (sketch D), not round | Chosen from four sketches; close to the shape of macOS icons | Flat round key with ring; scalloped key; round key with light top |
 | The programmer decided: Dutch is the pack's default language | Matches the reference guide and the first users | English |
 | The programmer decided: footnotes count as words, captions do not | Footnotes are the writer's own argument | Counting both; counting neither |
 | The programmer decided: if "no indent at the top of a page" is unstable in long documents, only that rule is dropped | Typst has no setting for it; the workaround reads the page position | Blocking the phase on this rule |
