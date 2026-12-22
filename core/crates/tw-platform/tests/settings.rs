@@ -151,3 +151,18 @@ key = "value"
 
     assert_eq!(fs::read_to_string(&path).unwrap(), AFTER);
 }
+
+#[test]
+fn a_file_that_is_not_toml_is_set_aside() {
+    // Broken syntax, and bytes that are not even text
+    for damaged in [&b"theme = "[..], &b"\xff\xfe\x00"[..]] {
+        let dir = TempDir::new();
+        let path = dir.path().join("settings.toml");
+        fs::write(&path, damaged).unwrap();
+
+        assert_eq!(settings::load(dir.path()), Settings::default());
+        let set_aside = fs::read(dir.path().join("settings.toml.invalid")).unwrap();
+        assert_eq!(set_aside, damaged);
+        assert_eq!(fs::read_to_string(&path).unwrap(), DEFAULT_FILE);
+    }
+}
