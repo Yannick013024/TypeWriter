@@ -252,3 +252,17 @@ fn a_review_names_the_reviewed_work() {
         pdf.markup
     );
 }
+
+#[test]
+fn a_thesis_names_its_kind_and_university() {
+    let pdf = cite(
+        "@thesis{choi, author = {Choi, Mihwa}, date = {2008}, type = {PhD diss.},
+          title = {Contesting Imaginaires}, institution = {University of Chicago}}",
+        "@choi",
+    );
+
+    pdf.assert_contains("(Choi 2008)");
+    pdf.assert_contains(
+        "Choi, Mihwa. 2008. “Contesting Imaginaires.” PhD diss., University of Chicago.",
+    );
+}
