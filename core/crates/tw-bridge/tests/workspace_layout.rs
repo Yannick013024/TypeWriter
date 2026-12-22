@@ -1,0 +1,33 @@
+//! Protects the repository layout described in `spec/tech-stack.md` (P1.1).
+
+use std::path::Path;
+
+const AREAS: [&str; 12] = [
+    "check",
+    "compile",
+    "git",
+    "history",
+    "ide",
+    "packs",
+    "platform",
+    "project",
+    "refs",
+    "spell",
+    "wordcount",
+    "world",
+];
+
+fn missing(paths: impl Iterator<Item = String>) -> Vec<String> {
+    let crates = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+    paths.filter(|path| !crates.join(path).is_file()).collect()
+}
+
+#[test]
+fn every_crate_has_a_readme() {
+    let readmes = AREAS
+        .iter()
+        .chain(&["bridge"])
+        .flat_map(|area| ["Cargo.toml", "README.md"].map(|file| format!("tw-{area}/{file}")));
+
+    assert_eq!(missing(readmes), Vec::<String>::new());
+}
