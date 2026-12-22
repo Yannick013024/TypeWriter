@@ -1,0 +1,10 @@
+# Tests for the style pack. They call the Typst CLI, so they need nothing from
+# TypeWriter itself (R-002).
+[package]
+name = "typewriter-chicago-tests"
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[workspace]
