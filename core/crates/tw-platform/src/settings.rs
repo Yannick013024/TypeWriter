@@ -9,6 +9,9 @@ use toml_edit::{Array, DocumentMut, Item, Table, TableLike, Value};
 const FILE_NAME: &str = "settings.toml";
 const INVALID_FILE_NAME: &str = "settings.toml.invalid";
 
+/// The version of the file format that this app writes.
+const VERSION: i64 = 1;
+
 const DEFAULT_FILE: &str = r#"version = 1
 theme = "system"
 seed-color = "system"
@@ -192,6 +195,10 @@ pub fn load(dir: &Path) -> Settings {
 /// kept.
 pub fn update(dir: &Path, change: impl FnOnce(&mut Settings)) -> Result<(), SettingsError> {
     let mut document = read(dir);
+    let version = document.get("version").and_then(Item::as_integer);
+    if let Some(version) = version.filter(|version| *version > VERSION) {
+        return Err(SettingsError::NewerVersion { version });
+    }
     let old = parse(&document);
     let mut new = old.clone();
     change(&mut new);
