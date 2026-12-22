@@ -26,3 +26,10 @@ for size in 16 32 128 256 512; do
   render $((size * 2)) "$iconset/icon_${size}x$size@2x.png" 9.765625%
 done
 iconutil --convert icns --output TypeWriter.icns "$iconset"
+
+app_icons=../app/macos/Runner/Assets.xcassets/AppIcon.appiconset
+for size in 16 32 128 256 512; do
+  cp "$iconset/icon_${size}x$size.png" "$app_icons/app_icon_$size.png"
+done
+cp "$iconset/icon_32x32@2x.png" "$app_icons/app_icon_64.png"
+cp "$iconset/icon_512x512@2x.png" "$app_icons/app_icon_1024.png"
