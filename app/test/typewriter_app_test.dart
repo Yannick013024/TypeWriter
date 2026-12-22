@@ -15,4 +15,14 @@ void main() {
     expect(find.text('TypeWriter'), findsOneWidget);
     expect(find.text('Version 1.2.3'), findsOneWidget);
   });
+
+  testWidgets('shows a readable error when the core fails', (tester) async {
+    await tester.pumpWidget(
+      TypeWriterApp(start: () async => throw Exception('library not found')),
+    );
+    await tester.pump();
+
+    expect(find.textContaining('TypeWriter could not start'), findsOneWidget);
+    expect(find.textContaining('library not found'), findsOneWidget);
+  });
 }
