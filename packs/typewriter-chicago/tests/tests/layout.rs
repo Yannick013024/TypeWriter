@@ -215,3 +215,11 @@ fn chapters_and_sections_of_a_thesis_are_numbered() {
     let texts = ["Methode", "Aanleiding", "Detail"].map(|text| heading(text).unwrap().text.clone());
     assert_eq!(texts, ["2 Methode", "1.1 Aanleiding", "Detail"]);
 }
+
+#[test]
+fn section_headings_of_a_thesis_are_bold_and_subsections_italic() {
+    let pdf = render("variant: \"thesis\"", CHAPTERS);
+
+    assert!(pdf.markup.contains("Aanleiding</b>"), "{}", pdf.markup);
+    assert!(pdf.markup.contains("<i>Detail</i>"), "{}", pdf.markup);
+}
