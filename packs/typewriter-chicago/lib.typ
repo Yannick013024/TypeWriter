@@ -10,7 +10,7 @@
 }))
 
 /// The template. Use it with `#show: chicago.with(…)`.
-#let chicago(variant: "short-essay", title: none, subtitle: none, author: none, student-number: none, ..arguments, body) = {
+#let chicago(variant: "short-essay", title: none, subtitle: none, author: none, student-number: none, justify: false, ..arguments, body) = {
   assert(
     variant in variants,
     message: "unknown variant " + repr(variant) + ": use " + variants.map(repr).join(" or "),
@@ -23,7 +23,7 @@
   // Every line is 1em high, whatever is on it. With the leading that makes
   // 20.7 pt, the same as 1.5 line spacing in Word
   set text(top-edge: 0.8em, bottom-edge: -0.2em)
-  set par(leading: 8.7pt, spacing: 8.7pt)
+  set par(leading: 8.7pt, spacing: 8.7pt, justify: justify)
   title-page(title, subtitle, author, student-number)
   body
 }
