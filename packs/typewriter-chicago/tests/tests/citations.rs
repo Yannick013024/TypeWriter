@@ -1525,3 +1525,67 @@ fn an_entry_in_an_encyclopedia_has_its_title_in_quotation_marks() {
     ];
     assert_eq!(entries(&pdf), expected);
 }
+
+/// Typst itself only prints an author or editor in these forms.
+#[test]
+fn a_name_that_stands_in_for_an_author_can_be_in_the_sentence() {
+    let file =
+        "@article{paper, title = {Births}, journaltitle = {The Guardian}, date = {2016-08-25}}
+      @article{paper2, title = {Deaths}, journaltitle = {The Guardian}, date = {2016-08-26}}
+      @online{site, title = {Salt}, organization = {World Health Organization}, date = {2019},
+        url = {https://example.org}}
+      @report{report, title = {Aid}, institution = {Raad}, date = {2018}}
+      @book{book, title = {Handbook}, date = {2011}}
+      @misc{leaflet, title = {A `Real' Leaflet}, date = {2012}}
+      @misc{undated, title = {Poster}}
+      @book{translated, translator = {de Koning, Anne}, title = {Water}, date = {2001}}
+      @book{other, author = {de Koning, Bo}, title = {Fire}, date = {2002}}";
+    let prose =
+        |key: &str, pages: &str| format!("#cite(<{key}>, form: \"prose\", supplement: [{pages}])");
+    let name = |key: &str| format!("#cite(<{key}>, form: \"author\")");
+    let body = format!(
+        "A {}. B {}. C {}. D {}. E {}. F {}. G {}. H {}. I {}. J {}. K {}.\n\n\
+         Names: {}, {}, {}, {}.\n\nNote#footnote[See {}.] and #quote(attribution: [{}])[text]. \
+         Bare #cite(<undated>, form: \"prose\") here. Last @other.",
+        prose("paper", "1-3"),
+        prose("paper", "2"),
+        prose("paper2", "4"),
+        prose("site", "1"),
+        prose("site", "2"),
+        prose("report", "1"),
+        prose("book", "1"),
+        prose("leaflet", "1"),
+        prose("undated", "1"),
+        prose("translated", "1"),
+        prose("translated", "2"),
+        name("paper"),
+        name("book"),
+        name("leaflet"),
+        name("translated"),
+        prose("site", "3"),
+        prose("report", "4"),
+    );
+
+    let pdf = cite(file, &body);
+
+    for expected in [
+        "A The Guardian (2016a, 1–3). B The Guardian (ibid., 2). C The Guardian (2016b, 4).",
+        "D World Health Organization (2019, 1). E World Health Organization (ibid., 2).",
+        "F Raad (2018, 1). G Handbook (2011, 1). H “A ‘Real’ Leaflet” (2012, 1). I “Poster” (1).",
+        "J A. de Koning (2001, 1). K A. de Koning (ibid., 2).",
+        "Names: The Guardian, Handbook, “A ‘Real’ Leaflet”, A. de Koning.",
+        "See World Health Organization (2019, 3).",
+        "‘text’ Raad (2018, 4). Bare “Poster” here. Last (B. de Koning 2002).",
+    ] {
+        pdf.assert_contains(expected);
+    }
+    for (name, count) in [
+        ("The Guardian", 5),
+        ("World Health", 4),
+        ("Raad", 3),
+        ("Handbook", 3),
+    ] {
+        let italic = pdf.markup.matches(&format!("<i>{name}")).count();
+        assert_eq!(italic, count, "{name}: {}", pdf.markup);
+    }
+}
