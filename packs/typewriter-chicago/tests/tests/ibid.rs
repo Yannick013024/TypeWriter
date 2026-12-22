@@ -65,3 +65,17 @@ fn citations_with_the_name_in_the_sentence_stay_complete() {
 
     pdf.assert_contains("Okely (1983, 3). Twee (ibid., 4). Okely (1983) en Moss stelt 2011.");
 }
+
+#[test]
+fn ibid_works_inside_other_elements() {
+    let pdf = cite(
+        "variant: \"thesis\"",
+        "= Een\nTekst @okely. _Schuin @okely[1]._ *Vet @okely[2].*\n
+         #set text(fill: blue)\n\n- Punt @okely[3].\n\n+ Nummer @okely[4].\n\n\
+         #quote(block: true)[Citaat @okely[5].]\n\n== Kop @okely[6] <kop>\n\nZie @kop.",
+    );
+
+    for page in 1..=6 {
+        pdf.assert_contains(&format!("(ibid., {page})"));
+    }
+}
