@@ -74,3 +74,24 @@ fn four_authors_are_shortened_in_the_text_only() {
     pdf.assert_contains("(Barnes et al. 2010, 4) and (Barnes, Cole, and Dunn 2011)");
     pdf.assert_contains("Barnes, Dana, Eli Cole, Fay Dunn, and Gus Eden. 2010. Plastics");
 }
+
+#[test]
+fn et_al_is_the_same_in_dutch() {
+    cite_with("", BARNES, "@barnes[4]").assert_contains("(Barnes et al. 2010, 4)");
+}
+
+#[test]
+fn a_translator_can_take_the_place_of_the_author() {
+    let pdf = cite(
+        "@book{iliad, translator = {Lattimore, Richmond}, date = {1951},
+          title = {The Iliad of Homer}, publisher = {University of Chicago Press},
+          location = {Chicago}}",
+        "@iliad[91-92]",
+    );
+
+    pdf.assert_contains("(Lattimore 1951, 91–92)");
+    pdf.assert_contains(
+        "Lattimore, Richmond, trans. 1951. The Iliad of Homer. \
+         Chicago: University of Chicago Press.",
+    );
+}
