@@ -102,6 +102,15 @@
       </else>
     </choose>
   </macro>
+  <macro name="online">
+    <group delimiter=". ">
+      <group delimiter=" ">
+        <text term="accessed" text-case="capitalize-first"/>
+        <date variable="accessed" form="text"/>
+      </group>
+      <text variable="DOI" prefix="doi:"/>
+    </group>
+  </macro>
   <macro name="edition">
     <group delimiter=" ">
       <number variable="edition" form="ordinal"/>
@@ -140,6 +149,7 @@
           <text macro="container"/>
           <text macro="edition"/>
           <text macro="publisher"/>
+          <text macro="online"/>
         </group>
       </group>
     </layout>
