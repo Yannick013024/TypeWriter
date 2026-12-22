@@ -3,7 +3,7 @@
 // it afterwards takes more passes than Typst allows.
 
 #import "bib.typ": entry-fields, read-entries
-#import "names.typ": person
+#import "names.typ": person, person-from, split-surname
 #import "tex.typ": fold, split-at-top, without-tex
 
 /// The people that a citation can name; the first of these that a work has.
@@ -69,7 +69,7 @@
   }
   if year == none and "eventdate" in fields and fields.kind in ("inproceedings", "conference", "proceedings") { year = year-in(fields.eventdate) }
   (
-    people: if role == none { () } else { fields.at(role).map(person) },
+    people: if role == none { () } else { fields.at(role) },
     stand-in: if stand-in == none { "" } else { without-tex(fields.at(stand-in)) },
     year: year,
     title: without-tex(fields.at("title", default: "")),
@@ -84,7 +84,7 @@
     if keys != none and key not in keys { continue }
     let fields = entry-fields(file, key)
     for role in roles.filter(role => role in fields) {
-      fields.insert(role, split-at-top(fields.at(role), "\\s+and\\s+"))
+      fields.insert(role, split-at-top(fields.at(role), "\\s+and\\s+").map(person))
     }
     works.insert(key, work(fields))
   }
@@ -97,33 +97,68 @@
   str(value)
 }
 
+/// `value` as an array, because YAML can leave out the brackets around one value.
+#let as-array(value) = if type(value) == array { value } else { (value,) }
+
+/// A person in YAML: "van der Berg, Jan" or a dictionary.
+#let yaml-person(value) = {
+  if type(value) == dictionary {
+    return person-from(value.at("prefix", default: ""), value.name, value.at("given-name", default: ""))
+  }
+  let parts = value.split(",").map(part => part.trim())
+  let (prefix, surname) = split-surname(parts.first())
+  person-from(prefix, surname, if parts.len() > 1 { parts.last() } else { "" })
+}
+
+/// The kinds of works that can contain a work of a certain kind, in the order in
+/// which Typst looks for them. Other kinds have no container.
+#let containers = (
+  article: ("book", "proceedings", "conference", "periodical", "newspaper", "blog", "reference", "web"),
+  anthos: ("book", "anthology", "reference", "report"),
+  chapter: ("book", "anthology", "reference", "report"),
+  case: ("book", "anthology", "reference", "report"),
+  report: ("book", "anthology"),
+  web: ("web",),
+  post: ("thread", "blog", "web"),
+  thread: ("thread", "web", "blog"),
+)
+
+/// The kind of a parent in YAML that doesn't name its kind.
+#let default-parents = (article: "periodical", chapter: "book", anthos: "anthology", web: "web", post: "post")
+
+/// The value of `name` in an entry or else in its parents.
+#let inherited(entry, name) = {
+  if name in entry { return entry.at(name) }
+  as-array(entry.at("parent", default: ())).map(parent => inherited(parent, name)).find(value => value != none)
+}
+
 /// The works in a bibliography file in the YAML format of Typst, by key. Only
 /// those in `keys` if it is given.
 #let read-yaml(source, keys) = {
   let works = (:)
   for (key, entry) in yaml(source) {
     if keys != none and key not in keys { continue }
-    let as-array(value) = if type(value) == array { value } else { (value,) }
-    let fields = (:)
-    for name in ("title", "date", "organization", "publisher").filter(name => name in entry) {
-      fields.insert(name, yaml-text(entry.at(name)))
-    }
-    for role in roles.filter(role => role in entry) {
-      fields.insert(role, as-array(entry.at(role)))
-    }
-    for group in as-array(entry.at("affiliated", default: ())) {
-      if group.role == "translator" { fields.translator = as-array(group.names) }
-    }
-    if "parent" in entry {
-      let parent = as-array(entry.parent).first()
-      if "title" in parent { fields.container = yaml-text(parent.title) }
-      if "date" not in fields and "date" in parent { fields.date = yaml-text(parent.date) }
-    }
-    for role in roles.filter(role => role in fields) {
-      fields.insert(role, fields.at(role).map(name => {
-        if type(name) != dictionary { return name }
-        name.at("prefix", default: "") + " " + name.name + "," + name.at("given-name", default: "")
-      }))
+    let kind = lower(entry.at("type", default: "misc"))
+    let parents = as-array(entry.at("parent", default: ()))
+    let kind-of(parent) = lower(parent.at("type", default: default-parents.at(kind, default: "misc")))
+    let container = containers.at(kind, default: ()).map(kind => parents.find(parent => kind-of(parent) == kind)).find(it => it != none)
+    if container == none { container = (:) }
+    let translators = as-array(entry.at("affiliated", default: ())).filter(group => group.role == "translator")
+    let people = (
+      author: entry.at("author", default: ()),
+      editor: entry.at("editor", default: container.at("editor", default: ())),
+      translator: translators.map(group => as-array(group.names)).flatten(),
+    )
+    let fields = (
+      title: entry.at("title", default: none),
+      container: container.at("title", default: none),
+      organization: entry.at("organization", default: none),
+      publisher: inherited(entry, "publisher"),
+      date: inherited(entry, "date"),
+    )
+    let fields = fields.pairs().filter(((_, value)) => value != none).map(((name, value)) => (name, yaml-text(value))).to-dict()
+    for (role, names) in people.pairs().filter(((_, names)) => names != ()) {
+      fields.insert(role, as-array(names).map(yaml-person))
     }
     works.insert(key, work(fields))
   }
