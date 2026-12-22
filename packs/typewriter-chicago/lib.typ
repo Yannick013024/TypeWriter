@@ -177,6 +177,9 @@
   let words = sys.inputs.at("wordcount", default: count-words(body))
   let body = with-ibid(body, works)
   title-page(title, subtitle, author, student-number, words, cite-in-order(works))
+  // Next to another citation it would leave "(; Okely 1983)". The title page
+  // already cites these works for the bibliography
+  show cite.where(form: none): it => if str(it.key) not in works { it }
   show quote.where(block: false): inline-quote
   show quote.where(block: true): quotation => block(
     above: 8.7pt + 20.7pt,
