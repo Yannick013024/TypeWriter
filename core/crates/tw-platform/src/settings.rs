@@ -270,6 +270,8 @@ fn read(dir: &Path) -> Result<DocumentMut, SettingsError> {
 fn write(dir: &Path, contents: &str) -> Result<(), SettingsError> {
     let path = dir.join(FILE_NAME);
     let temporary = dir.join(TEMPORARY_FILE_NAME);
+    // A failed write can leave a file behind that is read-only
+    let _ = fs::remove_file(&temporary);
     let result = fs::create_dir_all(dir)
         .and_then(|()| File::create(&temporary))
         .and_then(|mut file| {
