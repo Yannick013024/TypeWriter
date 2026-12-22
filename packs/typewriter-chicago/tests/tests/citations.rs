@@ -169,3 +169,13 @@ fn an_article_in_a_printed_journal() {
         pdf.markup
     );
 }
+
+const KOSSINETS: &str = "@article{kossinets, author = {Kossinets, Gueorgi and Watts, Duncan J.},
+  date = {2009}, title = {Origins of Homophily}, journaltitle = {American Journal of Sociology},
+  volume = {115}, number = {2}, pages = {405--450}, doi = {10.1086/599247},
+  url = {https://example.org/599247}, urldate = {2010-02-28}}";
+
+#[test]
+fn the_issue_of_a_journal_follows_the_volume() {
+    cite(KOSSINETS, "@kossinets").assert_contains("American Journal of Sociology 115(2): 405–50.");
+}
