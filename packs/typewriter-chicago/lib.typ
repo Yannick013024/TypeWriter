@@ -2,7 +2,7 @@
 
 #let variants = ("short-essay", "thesis")
 
-#let title-page(title) = page(title)
+#let title-page(title) = page(align(center + horizon, text(20pt, title)))
 
 /// The template. Use it with `#show: chicago.with(…)`.
 #let chicago(variant: "short-essay", title: none, author: none, ..arguments, body) = {
