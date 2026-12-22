@@ -108,7 +108,14 @@
         <text term="accessed" text-case="capitalize-first"/>
         <date variable="accessed" form="text"/>
       </group>
-      <text variable="DOI" prefix="doi:"/>
+      <choose>
+        <if variable="DOI">
+          <text variable="DOI" prefix="doi:"/>
+        </if>
+        <else>
+          <text variable="URL"/>
+        </else>
+      </choose>
     </group>
   </macro>
   <macro name="edition">
