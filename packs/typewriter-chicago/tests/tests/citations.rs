@@ -139,3 +139,13 @@ fn a_chapter_names_its_book() {
     );
     assert!(pdf.markup.contains("<i>Anthropology"), "{}", pdf.markup);
 }
+
+#[test]
+fn a_question_mark_replaces_the_full_stop_of_a_title() {
+    let entry = "@incollection{why, author = {Moss, Kim}, date = {2010}, title = {Why Walk?},
+      booktitle = {Moving}, publisher = {Sage}, location = {London}}";
+
+    cite(entry, "@why").assert_contains("Moss, Kim. 2010. “Why Walk?” In Moving. London: Sage.");
+    let book = entry.replace("incollection", "book");
+    cite(&book, "@why").assert_contains("Moss, Kim. 2010. Why Walk? London: Sage.");
+}
