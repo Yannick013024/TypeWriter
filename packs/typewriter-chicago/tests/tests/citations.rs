@@ -557,3 +557,27 @@ fn a_review_can_do_without_a_title() {
          Journal of Latin American Studies 22(2): 403–5.",
     );
 }
+
+#[test]
+fn letters_ignore_braces_accents_and_capitals_like_the_bibliography() {
+    let pdf = cite(
+        "@book{z, author = {Vos, Ina}, date = {2001}, title = {Zebra}}
+         @book{e, author = {Vos, Ina}, date = {2001}, title = {Één dorp}}
+         @book{m, author = {Vos, Ina}, date = {2001}, title = {molens}}
+         @book{a, author = {Vos, Ina}, date = {2001}, title = {{Amsterdam} en zijn dorpen}}
+         @book{o, author = {Vos, Ina}, date = {2001}, title = {{\\\"O}rebro}}",
+        "@z, @e, @m, @a, @o",
+    );
+
+    assert_eq!(
+        entries(&pdf),
+        [
+            "Vos, Ina. 2001a. Amsterdam en zijn dorpen.",
+            "———. 2001b. Één dorp.",
+            "———. 2001c. molens.",
+            "———. 2001d. Örebro.",
+            "———. 2001e. Zebra.",
+        ]
+    );
+    pdf.assert_contains("(Vos 2001e), (Vos 2001b), (Vos 2001c), (Vos 2001a), (Vos 2001d)");
+}
