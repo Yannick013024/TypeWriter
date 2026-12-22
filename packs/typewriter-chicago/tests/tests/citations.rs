@@ -361,9 +361,13 @@ fn initials_only_for_different_people_that_are_named() {
 
 /// The bibliography, without the space of its line breaks.
 fn entries(pdf: &Pdf) -> Vec<String> {
+    entries_after(pdf, "Bibliography")
+}
+
+fn entries_after(pdf: &Pdf, heading: &str) -> Vec<String> {
     let lines = (2..=pdf.pages.len()).flat_map(|page| pdf.body(page));
     let mut entries: Vec<String> = Vec::new();
-    for line in lines.skip_while(|line| line.text != "Bibliography").skip(1) {
+    for line in lines.skip_while(|line| line.text != heading).skip(1) {
         if line.left < 73.0 {
             entries.push(line.text.clone());
         } else if let Some(entry) = entries.last_mut() {
@@ -1252,4 +1256,44 @@ fn quotation_marks_of_tex_and_short_years_are_curly() {
     pdf.assert_contains("‘“Real” Life’.");
     // In TeX this is a space where a line can't end
     assert!(!pdf.contains("~"), "{}", pdf.text());
+}
+
+#[test]
+fn and_others_becomes_et_al() {
+    let file = "@book{one, author = {Smith, John and others}, title = {Aa}, date = {2001}}
+      @book{two, author = {Smith, John and Kok, An and others}, title = {Bb}, date = {2001}}
+      @book{four, author = {Smith, John and Bos, An and Cole, B. and Dunn, C.}, title = {Cc}, date = {2001}}
+      @book{alone, author = {Smith, John}, title = {Dd}, date = {2001}}
+      @book{others, editor = {Smith, John and others}, title = {Ee}, date = {2001}}
+      @incollection{chapter, author = {Vos, Ina}, editor = {O'Brien, Kim and others}, pages = {3-4},
+        booktitle = {Women and others}, title = {Ff}, date = {2001}}";
+
+    for (arguments, and, heading) in [
+        ("lang: \"en\"", "and", "Bibliography"),
+        ("", "en", "Bibliografie"),
+    ] {
+        let pdf = cite_with(
+            arguments,
+            file,
+            "@one, @two, @four, @alone, @others. @chapter",
+        );
+
+        pdf.assert_contains(
+            "(Smith et al. 2001b), (Smith, Kok, et al. 2001), (Smith et al. 2001a), (Smith 2001), \
+             (Smith et al. 2001c). (Vos 2001)",
+        );
+        let entries = entries_after(&pdf, heading);
+        assert_eq!(entries[0], "Smith, John. 2001. Dd.");
+        assert!(
+            entries[1].contains(&format!("{and} C. Dunn. 2001a.")),
+            "{entries:#?}"
+        );
+        assert_eq!(entries[2], "Smith, John, et al. 2001b. Aa.");
+        assert!(entries[3].starts_with("———, "), "{entries:#?}");
+        assert_eq!(entries[4], "Smith, John, An Kok, et al. 2001. Bb.");
+        assert!(
+            entries[5].contains("Kim O’Brien et al., 3–4."),
+            "{entries:#?}"
+        );
+    }
 }
