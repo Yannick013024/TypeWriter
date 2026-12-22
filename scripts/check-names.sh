@@ -14,12 +14,26 @@ if [[ ! -s $names ]]; then
   exit 2
 fi
 
-if git grep --ignore-case --line-number --fixed-strings -f "$names" -- ':!spec'; then
+# Also stops when git itself fails, so that a problem never looks like a pass
+if ! files="$(git ls-files -- ':!spec')"; then
+  echo "git could not list the files." >&2
+  exit 2
+fi
+
+if grep --ignore-case --fixed-strings -f "$names" <<<"$files"; then
   found=1
 fi
-if git ls-files -- ':!spec' | grep --ignore-case --fixed-strings -f "$names"; then
-  found=1
-fi
+
+status=0
+git grep --ignore-case --line-number --fixed-strings -f "$names" -- ':!spec' || status=$?
+case $status in
+  0) found=1 ;;
+  1) ;; # nothing found
+  *)
+    echo "git could not search the files." >&2
+    exit 2
+    ;;
+esac
 
 if [[ $found -eq 1 ]]; then
   echo "Forbidden names found in the files above." >&2
