@@ -16,7 +16,7 @@
   </macro>
   <macro name="author-short">
     <names variable="author">
-      <name form="short" and="text"/>
+      <name form="short" and="text" et-al-min="4" et-al-use-first="1"/>
     </names>
   </macro>
   <macro name="year">
