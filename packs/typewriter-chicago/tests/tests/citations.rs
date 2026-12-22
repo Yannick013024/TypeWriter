@@ -940,3 +940,24 @@ fn a_work_without_a_year_has_no_empty_places() {
         ]
     );
 }
+
+#[test]
+fn a_bib_file_is_read_like_typst_reads_it() {
+    // All by the same author from the same year, so every one needs a letter
+    let file = "Notes with \"one mark outside the entries.
+      @comment{jabref-meta: \"x;}
+      % @book{no, title = {Not this one}}
+      @string{moss = \"Moss, \" # {Kim}}
+      @article{joined, month = \"10~\" # jan, author = {Moss, Kim}, title = {E}, date = {2001}}
+      @book{comment, % author = {Smit, Els}, \"a mark
+        author = {Moss, Kim}, % another
+        title = {D}, date = {2001} % the last
+      } @book{sameline, author = moss, title = \"C {\\\"o} @book{x\", year = 2001}
+      @BOOK{ capitals , AUTHOR = \"Moss, Kim\" , TITLE = {B, with = signs}, Year = \"2001\" , }
+      @misc{at, author = {Moss, Kim}, date = {2001}, title = {A
+@book{inside, title = {No}}}}";
+
+    let pdf = cite(file, "@at, @capitals, @sameline, @comment, @joined.");
+
+    pdf.assert_contains("(Moss 2001a), (Moss 2001b), (Moss 2001c), (Moss 2001d), (Moss 2001e).");
+}
