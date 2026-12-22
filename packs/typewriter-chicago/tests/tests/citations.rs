@@ -1492,3 +1492,18 @@ fn a_series_and_a_collection_give_the_name_that_typst_prints() {
 
     pdf.assert_contains("(Studies 2001a), (Studies 2001b), (Raad 2001a), (Raad 2001b)");
 }
+
+#[test]
+fn the_title_of_an_issue_is_the_title_of_proceedings() {
+    let file = "@proceedings{a, title = {Zuid}, issuetitle = {Akkers}, date = {2001}}
+      @book{b, title = {Boeren}, date = {2001}}
+      @proceedings{c, title = {Dorpen}, issuetitle = {}, date = {2001}}";
+
+    let pdf = cite(file, "@a, @b, @c");
+
+    let titles: Vec<_> = entries(&pdf)
+        .iter()
+        .map(|entry| entry.replace(" 2001.", ""))
+        .collect();
+    assert_eq!(titles, ["Akkers.", "Boeren.", "Dorpen."]);
+}
