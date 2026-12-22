@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chicago author-date style (17th edition) for the TypeWriter Chicago pack.
+     Written for this project. The template adds what CSL can't express: "ibid."
+     and the order of the letters after a year. -->
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" default-locale="en-US" page-range-format="chicago">
+  <info>
+    <title>TypeWriter Chicago (author-date)</title>
+    <id>https://github.com/Yannick013024/TypeWriter/chicago-author-date</id>
+    <updated>2026-12-22T00:00:00+00:00</updated>
+  </info>
+
+  <!-- The numeric form of a date is used for a day without the year -->
+  <locale xml:lang="en">
+    <date form="numeric">
+      <date-part name="month" suffix=" "/>
+      <date-part name="day"/>
+    </date>
+    <terms>
+      <term name="presented at">Paper presented at</term>
+    </terms>
+  </locale>
+  <locale xml:lang="nl">
+    <date form="numeric">
+      <date-part name="day" suffix=" "/>
+      <date-part name="month"/>
+    </date>
+    <terms>
+      <term name="et-al">et al.</term>
+      <term name="accessed">geraadpleegd op</term>
+      <term name="presented at">Paper gepresenteerd op</term>
+    </terms>
+  </locale>
+
+  <macro name="author">
+    <names variable="author">
+      <name and="text" name-as-sort-order="first" delimiter-precedes-last="always"/>
+      <label form="short" prefix=", "/>
+      <substitute>
+        <names variable="editor"/>
+        <names variable="translator"/>
+        <text variable="container-title" font-style="italic"/>
+        <text variable="publisher"/>
+        <text variable="title"/>
+      </substitute>
+    </names>
+  </macro>
+  <!-- "Jenkins, Richard" comes before "Jenkins, Richard, Abel, Kim" -->
+  <macro name="author-to-sort">
+    <names variable="author">
+      <name name-as-sort-order="all"/>
+      <substitute>
+        <names variable="editor"/>
+        <names variable="translator"/>
+        <text variable="container-title"/>
+        <text variable="publisher"/>
+        <text variable="title"/>
+      </substitute>
+    </names>
+  </macro>
+  <macro name="author-short">
+    <names variable="author">
+      <!-- The short form would lose a prefix such as "de". So the style marks
+           the parts of a name and the template prints what is needed -->
+      <name and="text" et-al-min="4" et-al-use-first="1" initialize-with=".">
+        <name-part name="given" prefix="&#xE000;" suffix="&#xE001;"/>
+        <name-part name="family" prefix="&#xE002;" suffix="&#xE003;"/>
+      </name>
+      <substitute>
+        <names variable="editor"/>
+        <names variable="translator"/>
+        <text variable="container-title" font-style="italic"/>
+        <text variable="publisher"/>
+        <text variable="title"/>
+      </substitute>
+    </names>
+  </macro>
+  <macro name="year">
+    <date variable="issued">
+      <date-part name="year"/>
+    </date>
+    <text variable="year-suffix"/>
+  </macro>
+  <!-- A work that stands on its own, such as a book -->
+  <macro name="own-title">
+    <choose>
+      <if type="book">
+        <group font-style="italic">
+          <text variable="title" suffix="."/>
+        </group>
+      </if>
+    </choose>
+  </macro>
+  <!-- A work that is part of something else. The full stop comes before the
+       quotation mark -->
+  <macro name="title-in-container">
+    <choose>
+      <if type="book" match="none">
+        <text variable="title" prefix="“" suffix=".”"/>
+      </if>
+    </choose>
+  </macro>
+  <!-- What the work is part of, and who else worked on it -->
+  <macro name="container">
+    <choose>
+      <if type="chapter">
+        <group delimiter=", ">
+          <group delimiter=" ">
+            <text term="in" text-case="capitalize-first"/>
+            <text variable="container-title" font-style="italic"/>
+          </group>
+          <names variable="editor translator" delimiter=", ">
+            <label form="verb" suffix=" "/>
+            <name and="text"/>
+          </names>
+          <text variable="page"/>
+        </group>
+      </if>
+      <else-if type="article-journal" variable="volume" match="all">
+        <group delimiter=" ">
+          <text variable="container-title" font-style="italic"/>
+          <choose>
+            <if variable="issue">
+              <group delimiter=": ">
+                <group>
+                  <text variable="volume"/>
+                  <text variable="issue" prefix="(" suffix=")"/>
+                </group>
+                <text variable="page"/>
+              </group>
+            </if>
+            <else>
+              <group delimiter=":">
+                <text variable="volume"/>
+                <text variable="page"/>
+              </group>
+            </else>
+          </choose>
+        </group>
+      </else-if>
+      <else-if type="article-journal article-newspaper article-magazine" match="any">
+        <group delimiter=", ">
+          <text variable="container-title" font-style="italic"/>
+          <date variable="issued" form="numeric"/>
+        </group>
+      </else-if>
+      <else-if type="paper-conference">
+        <group delimiter=", ">
+          <group delimiter=" ">
+            <text term="presented at"/>
+            <text variable="event-title"/>
+          </group>
+          <text variable="event-place"/>
+          <date variable="event-date" form="numeric"/>
+        </group>
+      </else-if>
+      <else-if type="thesis">
+        <group delimiter=", ">
+          <text variable="genre"/>
+          <text variable="authority"/>
+        </group>
+      </else-if>
+      <else>
+        <names variable="editor translator" delimiter=". ">
+          <label form="verb" text-case="capitalize-first" suffix=" "/>
+          <name and="text"/>
+        </names>
+      </else>
+    </choose>
+  </macro>
+  <macro name="online">
+    <group delimiter=". ">
+      <group delimiter=" ">
+        <text term="accessed" text-case="capitalize-first"/>
+        <date variable="accessed" form="text"/>
+      </group>
+      <choose>
+        <if variable="DOI">
+          <text variable="DOI" prefix="doi:"/>
+        </if>
+        <else>
+          <text variable="URL"/>
+        </else>
+      </choose>
+    </group>
+  </macro>
+  <macro name="edition">
+    <group delimiter=" ">
+      <number variable="edition" form="ordinal"/>
+      <text term="edition" form="short" strip-periods="true"/>
+    </group>
+  </macro>
+  <macro name="publisher">
+    <group delimiter=": ">
+      <text variable="publisher-place"/>
+      <text variable="publisher"/>
+    </group>
+  </macro>
+
+  <citation disambiguate-add-year-suffix="true">
+    <layout delimiter="; ">
+      <group delimiter=", ">
+        <group delimiter=" ">
+          <text macro="author-short"/>
+          <text macro="year"/>
+        </group>
+        <text variable="locator" prefix="&#xE004;" suffix="&#xE005;"/>
+      </group>
+    </layout>
+  </citation>
+
+  <bibliography hanging-indent="true" subsequent-author-substitute="———">
+    <sort>
+      <key macro="author-to-sort"/>
+      <key macro="year"/>
+      <key variable="title"/>
+    </sort>
+    <layout>
+      <group delimiter=" ">
+        <group delimiter=". " suffix=".">
+          <text macro="author"/>
+          <text macro="year"/>
+        </group>
+        <text macro="own-title"/>
+        <text macro="title-in-container"/>
+        <group delimiter=". " suffix=".">
+          <text variable="note"/>
+          <text macro="container"/>
+          <text macro="edition"/>
+          <text macro="publisher"/>
+          <text macro="online"/>
+        </group>
+      </group>
+    </layout>
+  </bibliography>
+</style>
