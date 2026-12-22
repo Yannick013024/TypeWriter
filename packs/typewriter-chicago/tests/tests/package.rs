@@ -69,3 +69,10 @@ fn a_missing_title_is_an_error() {
 
     assert!(error.contains("the title is missing"), "{error}");
 }
+
+#[test]
+fn a_missing_author_is_an_error() {
+    let error = error_with(r#"title: "T""#);
+
+    assert!(error.contains("the author is missing"), "{error}");
+}
