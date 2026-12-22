@@ -36,6 +36,32 @@
     </terms>
   </locale>
 
+  <!-- What takes the place of the author of a newspaper article, a website or a
+       report. Any other work goes by its title -->
+  <macro name="name-of-periodical-or-website">
+    <choose>
+      <if type="article article-journal article-magazine article-newspaper webpage post post-weblog" match="any">
+        <text variable="container-title" prefix="&#xE00C;" suffix="&#xE00D;"/>
+      </if>
+    </choose>
+  </macro>
+  <macro name="name-of-organisation">
+    <choose>
+      <if type="report webpage post post-weblog" match="any">
+        <text variable="authority" prefix="&#xE00C;" suffix="&#xE00D;"/>
+      </if>
+    </choose>
+  </macro>
+  <macro name="title-as-name">
+    <choose>
+      <if type="book collection report entry-encyclopedia" match="any">
+        <text variable="title" prefix="&#xE00C;" suffix="&#xE00D;"/>
+      </if>
+      <else>
+        <text variable="title" prefix="“&#xE010;" suffix="&#xE011;”"/>
+      </else>
+    </choose>
+  </macro>
   <!-- The template replaces the names after the key by a 3-em dash if the entry
        before has the same. E00A ends the names, before and after a label -->
   <macro name="author">
@@ -46,10 +72,9 @@
       <substitute>
         <names variable="editor"/>
         <names variable="translator"/>
-        <text variable="container-title" prefix="&#xE00C;" suffix="&#xE00D;"/>
-        <text variable="authority" prefix="&#xE00C;" suffix="&#xE00D;"/>
-        <text variable="publisher" prefix="&#xE012;" suffix="&#xE013;"/>
-        <text variable="title" prefix="&#xE012;" suffix="&#xE013;"/>
+        <text macro="name-of-periodical-or-website"/>
+        <text macro="name-of-organisation"/>
+        <text macro="title-as-name"/>
       </substitute>
     </names>
     <text value="&#xE00A;"/>
@@ -65,10 +90,9 @@
       <substitute>
         <names variable="editor"/>
         <names variable="translator"/>
-        <text variable="container-title" prefix="&#xE00C;" suffix="&#xE00D;"/>
-        <text variable="authority" prefix="&#xE00C;" suffix="&#xE00D;"/>
-        <text variable="publisher" prefix="&#xE012;" suffix="&#xE013;"/>
-        <text variable="title" prefix="&#xE012;" suffix="&#xE013;"/>
+        <text macro="name-of-periodical-or-website"/>
+        <text macro="name-of-organisation"/>
+        <text macro="title-as-name"/>
       </substitute>
     </names>
   </macro>

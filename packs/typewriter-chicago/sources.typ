@@ -12,9 +12,6 @@
 /// The people that a citation can name; the first of these that a work has.
 #let roles = ("author", "editor", "translator")
 
-/// What a citation names if a work has none of these people.
-#let stand-ins = ("container", "organization", "publisher", "title")
-
 /// `value` as an array, because one value can stand without brackets.
 #let as-array(value) = if type(value) == array { value } else { (value,) }
 
@@ -61,11 +58,12 @@
 }
 
 /// A work with `people`, `others` for "and others" after them, `stand-in` for a
-/// work without people, `year` and `title`, from the fields of an entry.
+/// work without people, `year` and `title`, from the fields of an entry. The
+/// title is the stand-in if the fields have no other.
 #let work(fields) = {
   let fields = fields.pairs().filter(((_, value)) => value != () and (type(value) != str or value.trim() != "")).to-dict()
   let role = roles.find(role => role in fields)
-  let stand-in = stand-ins.find(name => name in fields)
+  let title = without-tex(fields.at("title", default: ""))
   let year = if "date" in fields {
     year-in(fields.date)
   } else if "year" in fields {
@@ -77,32 +75,31 @@
   (
     people: if others { people.slice(0, -1) } else { people },
     others: others,
-    stand-in: if stand-in == none { "" } else { without-tex(fields.at(stand-in)) },
+    stand-in: without-tex(fields.at("stand-in", default: title)),
+    by-title: "stand-in" not in fields,
     year: year,
-    title: without-tex(fields.at("title", default: "")),
+    title: title,
   )
 }
 
-/// The fields of an entry in a .bib file with only the names in `stand-ins` that
-/// belong to its kind, because Typst ignores the others.
-#let with-stand-ins(fields) = {
-  let (name, sources) = if fields.kind == "article" {
-    ("container", ("issuetitle", "journaltitle", "journal"))
-  } else if fields.kind in ("inbook", "incollection", "inproceedings", "conference") {
-    ("container", ("booktitle",))
-  } else if fields.kind in ("bookinbook", "suppbook", "suppperiodical", "suppcollection", "inreference") {
-    ("container", ())
-  } else if fields.kind in ("online", "electronic", "www") and "series" in fields {
-    ("container", ("series",))
+/// Kinds of entries in a .bib file that are never a website.
+#let printed-kinds = "book mvbook bookinbook inbook suppbook collection mvcollection incollection suppcollection reference mvreference inreference proceedings mvproceedings inproceedings conference periodical suppperiodical thesis mastersthesis phdthesis manual unpublished patent dataset".split(" ")
+
+/// The field of an entry in a .bib file that takes the place of missing people:
+/// the newspaper of an article, or the organisation behind a website or report.
+/// None if the work goes by its title.
+#let stand-in-field(fields) = {
+  let organisation = ("organization", "institution", "school")
+  let names = if fields.kind == "article" {
+    ("issuetitle", "journaltitle", "journal")
+  } else if fields.kind in ("online", "electronic", "www") {
+    ("series",) + organisation
+  } else if fields.kind in ("report", "techreport") or ("url" in fields and fields.kind not in printed-kinds) {
+    organisation
   } else {
-    ("organization", ("organization", "institution", "school"))
+    ()
   }
-  let found = sources.find(source => source in fields)
-  let value = if found != none { fields.at(found) }
-  if "organization" in fields { let _ = fields.remove("organization") }
-  if value != none { fields.insert(name, value) }
-  if "publisher" in fields { fields.publisher = split-at-top(fields.publisher, "\\s+and\\s+").join(", ") }
-  fields
+  names.find(name => fields.at(name, default: "").trim() != "")
 }
 
 /// The names of the fields with editors in an entry in a .bib file. Those with
@@ -120,7 +117,9 @@
     let fields = entry-fields(file, key)
     let people(name) = if name in fields { split-at-top(fields.at(name), "\\s+and\\s+").map(person) } else { () }
     fields += (author: people("author"), editor: editor-fields(fields).map(people).flatten(), translator: people("translator"))
-    works.insert(key, work(with-stand-ins(fields)))
+    let stand-in = stand-in-field(fields)
+    if stand-in != none { fields.stand-in = fields.at(stand-in) }
+    works.insert(key, work(fields))
   }
   works
 }
@@ -180,11 +179,15 @@
       editor: entry.at("editor", default: container.at("editor", default: ())),
       translator: translators.map(group => as-array(group.names)).flatten(),
     )
+    // The same stand-ins as for a .bib file
+    let kinds = (kind, ..parents.map(kind-of))
+    let is-website = kinds.any(kind => kind in ("web", "blog", "thread", "post")) or (kind == "misc" and "url" in entry)
+    let is-article = kind == "article" and "proceedings" not in kinds
+    let newspaper = if is-article or is-website { container.at("title", default: none) }
+    let organisation = if is-website or "report" in kinds { entry.at("organization", default: none) }
     let fields = (
       title: entry.at("title", default: none),
-      container: container.at("title", default: none),
-      organization: entry.at("organization", default: none),
-      publisher: inherited(entry, "publisher"),
+      stand-in: if newspaper != none { newspaper } else { organisation },
       date: inherited(entry, "date"),
     )
     let fields = fields.pairs().filter(((_, value)) => value != none).map(((name, value)) => (name, yaml-text(value))).to-dict()
@@ -236,14 +239,21 @@
 /// Whether a citation of `work` names only the first author.
 #let is-shortened(work) = work.people.len() + int(work.others) > 3
 
+/// `name` for sorting: without the article at the start of a title or the name of
+/// an organisation, as in the 17th edition.
+#let without-article(name) = fold(lower(name).replace(regex("^[^\p{L}\p{N}]*?(the|an?|de|het|een|['’`][tn])\s+"), ""))
+
 /// The place of a work in the bibliography: by surname without the prefix, with
 /// one author before that author with others, then by year and title.
 #let sort-key(work) = {
-  let people = work.people.map(one => fold(one.name) + "\u{2}" + fold(one.given))
+  let people = work.people.map(one => {
+    let name = if one.surname == one.name and one.given == "" { without-article(one.name) } else { fold(one.name) }
+    name + "\u{2}" + fold(one.given)
+  })
   if work.others { people.push("et al") }
-  let names = if people.len() > 0 { people.join("\u{1}") } else { fold(work.stand-in) + "\u{2}" }
+  let names = if people.len() > 0 { people.join("\u{1}") } else { without-article(work.stand-in) + "\u{2}" }
   let year = if work.year == none { "~" } else { work.year }
-  (names, year, fold(work.title)).join("\u{0}")
+  (names, year, without-article(work.title)).join("\u{0}")
 }
 
 /// The works in the bibliography of `body`, by key, in the order of the
@@ -264,7 +274,7 @@
   }
   for (key, work) in works {
     let entry = "the entry " + key + " in the bibliography file "
-    assert(work.people != () or work.stand-in != "", message: entry + "has no author, editor, publisher or title")
+    assert(work.people != () or work.stand-in != "", message: entry + "has no author, editor or title")
     assert(work.people.all(one => one.surname != ""), message: entry + "has an empty name")
   }
   let cited = cited-keys(body)
@@ -320,7 +330,7 @@
   let names(work) = {
     if work.people != () { return (work.others, work.people.map(one => (one.surname, one.given, one.suffix))) }
     // A title is printed again, because it isn't a name
-    if work.stand-in != work.title { (false, ((work.stand-in, "", ""),)) }
+    if not work.by-title { (false, ((work.stand-in, "", ""),)) }
   }
   let list = works.pairs().map(((key, work)) => (key, names(work)))
   list.zip(((none, none),) + list).filter(((here, before)) => here.last() != none and here.last() == before.last()).map(((here, _)) => here.first())

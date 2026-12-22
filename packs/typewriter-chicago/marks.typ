@@ -52,8 +52,12 @@
   let start = if key in repeated { "———" } else { curly(unmarked(names).replace(regex("(and|en) others$"), "et al.")) }
   // The label, such as ", red.", and the full stop after it
   let rest = label.join()
+  if names.starts-with("“" + marks.quoted.first()) and key not in repeated {
+    let title = curly(unmarked(names).trim(regex("[“”]"), repeat: false), nested: true)
+    return with-emphasis("“" + with-stop(title, rest) + "”")
+  }
   if rest == "." { rest = with-stop(start, ".").slice(start.len()) }
-  if is-italic { emph(start) + rest } else { with-emphasis(start + rest.replace("..", ".")) }
+  if is-italic { emph(with-emphasis(start)) + rest } else { with-emphasis(start + rest.replace("..", ".")) }
 }
 
 /// Prints words from the bibliography file, maybe with the full stop after them.
@@ -68,7 +72,13 @@
 #let words-beside-formula(found) = {
   let text = unmarked(found.text)
   let is-end = found.text.contains(regex(word-ends))
-  let words = if is-end and text.ends-with(".") { with-stop(curly(text.slice(0, -1)), ".") } else { curly(text) }
+  let words = if is-end and text.ends-with("”.") {
+    with-stop(curly(text.slice(0, -4)), ".") + "”"
+  } else if is-end and text.ends-with(".") {
+    with-stop(curly(text.slice(0, -1)), ".")
+  } else {
+    curly(text)
+  }
   if found.text.contains(regex("[" + marks.italic + "]")) { emph(words) } else { words }
 }
 
@@ -111,7 +121,7 @@
   // Of these rules a later one goes first, so this one gets what is left
   show regex(marked("key") + "|" + any-mark): none
   show regex(word-starts + no-mark): words-beside-formula
-  show regex(no-mark + word-ends + marks.label.first() + "*\.?"): words-beside-formula
+  show regex(no-mark + word-ends + "(”?" + marks.label.first() + "+)?\.?"): words-beside-formula
   // An empty day between a journal and the full stop counts as nothing
   let empty-day = marks.day.clusters().join("\s*")
   show regex(marked("italic") + "(, " + empty-day + ")?\.?"): found => emph(words-in-entry(found))

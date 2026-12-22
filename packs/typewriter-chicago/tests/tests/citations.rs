@@ -929,16 +929,16 @@ fn a_work_without_a_year_has_no_empty_places() {
 
     let pdf = cite(file, "@notes, @water, @leaflet.");
 
-    pdf.assert_contains("(Moss), (Moss 2001), (Leaflet).");
+    pdf.assert_contains("(Moss), (Moss 2001), (“Leaflet”).");
     assert!(
-        pdf.text().contains("(Moss), (Moss 2001), (Leaflet)."),
+        pdf.text().contains("(Moss), (Moss 2001), (“Leaflet”)."),
         "{}",
         pdf.text()
     );
     assert_eq!(
         entries(&pdf),
         [
-            "Leaflet. https://example.org/x.",
+            "“Leaflet.” https://example.org/x.",
             "Moss, Kim. 2001. Water.",
             "———. Notes.",
         ]
@@ -958,7 +958,7 @@ fn a_bib_file_is_read_like_typst_reads_it() {
         title = {D}, date = {2001} % the last
       } @book{sameline, author = moss, title = \"C {\\\"o} @book{x\", year = 2001}
       @BOOK{ capitals , AUTHOR = \"Moss, Kim\" , TITLE = {B, with = signs}, Year = \"2001\" , }
-      @misc{at, author = {Moss, Kim}, date = {2001}, title = {A
+      @misc{at, author = {Moss, Kim}, date = {2001}, title = {Ants
 @book{inside, title = {No}}}}";
 
     let pdf = cite(file, "@at, @capitals, @sameline, @comment, @joined.");
@@ -1175,9 +1175,9 @@ fn only_newspapers_websites_and_reports_go_by_another_name_than_their_title() {
             "Bridge.",
             "Cel.”",
             "Dorpen?”",
+            "Één Gat.”",
             "Eiland.”",
             "Farm.”",
-            "Één Gat.”",
         ]
         .map(|title| pdf.text().rfind(title).unwrap());
         assert!(places.is_sorted(), "{}", pdf.text());
@@ -1254,8 +1254,8 @@ fn a_formula_in_a_name_or_title_shows_no_key_and_keeps_the_style() {
     let pdf = cite(file, "@keya, @keyb, @keyc, @keyd, @keye, @keyf.");
 
     assert!(!pdf.contains("key"), "{}", pdf.text());
-    pdf.assert_contains("The 𝑎2 Rule. 2001.");
-    pdf.assert_contains("𝑥 or Not? 2002.");
+    pdf.assert_contains("“The 𝑎2 Rule.” 2001.");
+    pdf.assert_contains("“𝑥 or Not?” 2002.");
     pdf.assert_contains("The 𝑏 Book? P.");
     pdf.assert_contains("“Why 𝑐 ‘Works’?” https:");
     pdf.assert_contains("The 𝑒 Post. 2006. “T.” May 1.");
@@ -1391,7 +1391,9 @@ fn an_entry_takes_only_what_belongs_to_its_kind_from_another() {
 
     let pdf = cite(file, "@a, @b, @c, @d, @e, @parent");
 
-    pdf.assert_contains("(Bos 2001), (Aal 1990), (Aal 2001a), (Dunn 2001), (Ee 2001), (Aal 2001b)");
+    pdf.assert_contains(
+        "(Bos 2001), (Aal 1990), (Aal 2001a), (Dunn 2001), (“Ee” 2001), (Aal 2001b)",
+    );
     let entries = entries(&pdf);
     let starts = [
         "Aal, Els. 1990",
@@ -1399,7 +1401,7 @@ fn an_entry_takes_only_what_belongs_to_its_kind_from_another() {
         "———. 2001b",
         "Bos",
         "Dunn",
-        "Ee",
+        "“Ee",
     ];
     for (entry, start) in entries.iter().zip(starts) {
         assert!(entry.starts_with(start), "{start} in {entries:#?}");
@@ -1437,13 +1439,15 @@ fn the_same_printed_name_is_the_same_name() {
 }
 
 #[test]
-fn a_title_in_the_place_of_a_name_keeps_its_italics() {
+fn italics_in_a_title_that_takes_the_place_of_a_name_become_upright() {
     let file = "@book{a, title = {On \\emph{Water}}, date = {2001}}";
 
     let pdf = cite(file, "@a");
 
     pdf.assert_contains("On Water. 2001.");
-    assert_eq!(pdf.markup.matches("<i>Water").count(), 2, "{}", pdf.markup);
+    // The PDF has the italic and the upright part as separate pieces
+    assert_eq!(pdf.markup.matches("<i>On").count(), 2, "{}", pdf.markup);
+    assert!(!pdf.markup.contains("<i>Water"), "{}", pdf.markup);
 }
 
 #[test]
