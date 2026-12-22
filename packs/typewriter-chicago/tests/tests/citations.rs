@@ -1058,3 +1058,21 @@ fn a_date_gives_the_year_that_typst_prints() {
         entries(&pdf)
     );
 }
+
+#[test]
+fn what_an_entry_takes_from_another_decides_its_place_and_letter() {
+    let file = "@incollection{early, title = {Aa}, date = {1999}, crossref = {book}}
+      @incollection{late, title = {Bb}, xdata = {book}}
+      @collection{book, editor = {Pot, Jan}, title = {Cc}, date = {2001}, publisher = {Sage}}
+      @book{own, author = {Pot, Jan}, title = {Dd}, date = {2001}}
+      @inproceedings{paper, author = {Pot, Jan}, title = {Ee}, eventdate = {2001-05-06},
+        eventtitle = {the meeting}, venue = {Utrecht}}
+      @article{issue, title = {Ff}, crossref = {journal}}
+      @periodical{journal, title = {Potten}, editor = {Pot, Jan}, date = {2001}}";
+
+    let pdf = cite(file, "@early, @late, @book, @own, @paper, @issue");
+
+    pdf.assert_contains(
+        "(Pot 2001a), (Pot 2001b), (Pot 2001c), (Pot 2001d), (Pot 2001e), (Pot 2001f)",
+    );
+}
