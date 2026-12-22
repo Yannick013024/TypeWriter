@@ -47,17 +47,26 @@
     .dedup()
 )
 
+/// The year that Typst prints for a date such as "2001-05", "2001~" or "200X".
+/// From a period it takes the end. None if Typst doesn't understand the date.
+#let year-in(date) = {
+  let date = upper(date.trim()).replace(regex("[?~%]$"), "").replace(regex("^\d{2}(XX|\dX)$"), year => year.text.replace("X", "9"))
+  let ends = date.split("/").map(end => end.trim())
+  let closed = ends.filter(end => end not in ("", ".."))
+  let years = closed.map(end => end.match(regex("^(\d{4})(-(0[1-9]|1[0-2]|XX)(-(0[1-9]|[12]\d|3[01]|XX))?)?(T.*)?$")))
+  if ends.len() < 3 and years != () and none not in years { years.last().captures.first() }
+}
+
 /// A work with `people`, `stand-in` for a work without people, `year` and
 /// `title`, from the fields of an entry.
 #let work(fields) = {
   let role = roles.find(role => role in fields)
   let stand-in = stand-ins.find(name => name in fields)
-  let date = fields.at("date", default: fields.at("year", default: ""))
-  let year = date.match(regex("\d{4}"))
+  let year = fields.at("year", default: "").match(regex("^\s*(\d{4})"))
   (
     people: if role == none { () } else { fields.at(role).map(person) },
     stand-in: if stand-in == none { "" } else { without-tex(fields.at(stand-in)) },
-    year: if year != none { year.text },
+    year: if "date" in fields { year-in(fields.date) } else if year != none { year.captures.first() },
     title: without-tex(fields.at("title", default: "")),
   )
 }
