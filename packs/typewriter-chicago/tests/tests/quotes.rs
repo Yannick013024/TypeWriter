@@ -92,3 +92,20 @@ fn a_quotation_in_the_text_shows_its_source_after_the_marks() {
 
     pdf.assert_contains("Een ‘los woord’ (Moss 2011, 33). Twee (ibid., 34).");
 }
+
+#[test]
+fn a_year_as_the_source_of_a_quotation_gets_parentheses() {
+    let pdf = Project::new()
+        .file(
+            "references.bib",
+            "@book{moss, author = {Moss, Kim}, date = {2011}, title = {Water}}",
+        )
+        .render(
+            "",
+            "Moss: #quote(attribution: cite(<moss>, form: \"year\", supplement: [3]))[Een]. \
+             Dan: #quote(attribution: cite(<moss>, form: \"year\", supplement: [4]))[Twee].
+             #bibliography(read(\"references.bib\", encoding: none))",
+        );
+
+    pdf.assert_contains("Moss: ‘Een’ (2011, 3). Dan: ‘Twee’ (ibid., 4).");
+}
