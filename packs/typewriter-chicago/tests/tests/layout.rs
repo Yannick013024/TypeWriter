@@ -344,6 +344,11 @@ fn a_paragraph_after_a_quotation_or_illustration_is_indented() {
         "+ Punt",
         "$ a + b $",
         "#table[a]",
+        "#rect[a]",
+        "#align(center, table[a])",
+        "#grid[a]",
+        "#block[a]",
+        "#image(bytes(\"<svg xmlns='http://www.w3.org/2000/svg' width='9' height='9'/>\"))",
     ];
     let starts = [
         "Nieuw",
@@ -412,4 +417,16 @@ fn blocks_after_each_other_have_no_empty_paragraph_between_them() {
 
     assert_close(distance("\n\n"), distance("\n"));
     assert_close(distance("\n\n#metadata(1)\n\n"), distance("\n"));
+}
+
+#[test]
+fn the_indents_keep_labels_and_accept_a_setting_without_text_after_it() {
+    let pdf = render(
+        "",
+        "#show <groep>: it => [#it (groep)]\n#quote(block: true)[Citaat]\n\n\
+         #[Woorden in #emph[een] zin.] <groep>\n#set text(fill: red)",
+    );
+
+    assert_close(pdf.line("Woorden").left, 72.0 + 1.27 * CM);
+    pdf.assert_contains("Woorden in een zin. (groep)");
 }
