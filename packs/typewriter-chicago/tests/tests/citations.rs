@@ -1589,3 +1589,62 @@ fn a_name_that_stands_in_for_an_author_can_be_in_the_sentence() {
         assert_eq!(italic, count, "{name}: {}", pdf.markup);
     }
 }
+
+/// Exports from Google Scholar and Zotero have these fields too.
+#[test]
+fn articles_and_theses_leave_out_the_publisher_and_place() {
+    let rest = "publisher = {Wiley}, location = {Hoboken}, date = {1991-02-03}";
+    let file = format!(
+        "@article{{a, author = {{Aa, B.}}, title = {{Culture}}, journal = {{Etnofoor}}, volume = 18, number = 1,
+           pages = {{1--9}}, {rest}}}
+         @article{{b, author = {{Bb, B.}}, title = {{Births}}, journal = {{The Guardian}}, {rest}}}
+         @article{{c, author = {{Cc, B.}}, title = {{Issue}}, journal = {{Etnofoor}}, number = 2, {rest}}}
+         @phdthesis{{d, author = {{Dd, B.}}, title = {{Roads}}, school = {{Leiden University}},
+           address = {{Leiden}}, publisher = {{Sage}}, year = 1991}}
+         @thesis{{e, author = {{Ee, B.}}, title = {{Rails}}, type = {{Master's thesis}},
+           institution = {{Raad}}, location = {{Zeist}}, date = {{1991}}}}
+         @book{{f, author = {{Ff, B.}}, title = {{Book}}, {rest}}}"
+    );
+
+    let pdf = cite(&file, "@a @b @c @d @e @f");
+
+    let expected = [
+        "Aa, B. 1991. “Culture.” Etnofoor 18(1): 1–9.",
+        "Bb, B. 1991. “Births.” The Guardian, February 3.",
+        "Cc, B. 1991. “Issue.” Etnofoor, no. 2 (February 3).",
+        "Dd, B. 1991. “Roads.” Doctoral dissertation, Leiden University.",
+        "Ee, B. 1991. “Rails.” Master’s thesis, Raad.",
+        "Ff, B. 1991. Book. Hoboken: Wiley.",
+    ];
+    assert_eq!(entries(&pdf), expected);
+}
+
+#[test]
+fn articles_and_theses_in_a_yaml_file_leave_them_out_too() {
+    let rest = "date: 1991\n  publisher: { name: Wiley, location: Hoboken }";
+    let parent = "publisher: { name: Wiley, location: Hoboken }";
+    let file = format!(
+        "a:\n  type: article\n  author: 'Aa, B.'\n  title: Culture\n  {rest}
+  parent: {{ type: periodical, title: Etnofoor, volume: 18, {parent} }}
+b:\n  type: article\n  author: 'Bb, B.'\n  title: Births\n  {rest}
+  parent: {{ type: newspaper, title: The Guardian, {parent} }}
+c:\n  type: article\n  author: 'Cc, B.'\n  title: Alone\n  {rest}
+d:\n  type: thesis\n  author: 'Dd, B.'\n  title: Roads\n  genre: PhD diss.\n  organization: Raad\n  {rest}
+e:\n  type: thesis\n  author: 'Ee, B.'\n  title: Rails\n  genre: PhD diss.\n  {rest}\n"
+    );
+
+    let pdf = Project::new().file("references.yml", &file).render(
+        "lang: \"en\"",
+        "@a @b @c @d @e\n\n#bibliography(read(\"references.yml\", encoding: none))",
+    );
+
+    let expected = [
+        "Aa, B. 1991. “Culture.” Etnofoor 18.",
+        "Bb, B. 1991. “Births.” The Guardian.",
+        "Cc, B. 1991. “Alone.”",
+        "Dd, B. 1991. “Roads.” PhD diss., Raad.",
+        // Without another name the publisher is the university
+        "Ee, B. 1991. “Rails.” PhD diss., Wiley.",
+    ];
+    assert_eq!(entries(&pdf), expected);
+}
