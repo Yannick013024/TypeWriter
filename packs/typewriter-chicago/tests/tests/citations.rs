@@ -269,7 +269,7 @@ fn a_thesis_names_its_kind_and_university() {
 
 const ADELMAN: &str = "@inproceedings{adelman, author = {Adelman, Rachel}, date = {2009},
   title = {Such Stuff as Dreams Are Made On}, eventdate = {2009-11-21},
-  eventtitle = {annual meeting for the Society of Biblical Literature},
+  eventtitle = {the annual meeting for the Society of Biblical Literature},
   venue = {New Orleans, Louisiana}}";
 
 #[test]
@@ -282,4 +282,13 @@ fn a_conference_paper_names_the_conference() {
          annual meeting for the Society of Biblical Literature, New Orleans, Louisiana, \
          November 21.",
     );
+}
+
+#[test]
+fn a_dutch_conference_keeps_its_own_article() {
+    let entry = "@inproceedings{paper, author = {Voorbeeld, Sam}, date = {2012-05-03},
+      title = {Lopen}, eventtitle = {het jaarcongres}, venue = {Utrecht}}";
+
+    cite_with("", entry, "@paper")
+        .assert_contains("“Lopen.” Paper gepresenteerd op het jaarcongres, Utrecht.");
 }
