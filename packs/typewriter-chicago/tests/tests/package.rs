@@ -1,7 +1,7 @@
 //! The package itself: manifest, variants, starter documents and errors
 //! (R-002 and P1.3).
 
-use typewriter_chicago_tests::{Project, pack};
+use typewriter_chicago_tests::{Pdf, Project, pack};
 
 #[test]
 fn the_manifest_describes_the_package_and_its_variants() {
@@ -82,4 +82,46 @@ fn a_misspelled_argument_is_an_error() {
     let error = error_with(r#"title: "T", author: "A", subtitel: "S""#);
 
     assert!(error.contains("unexpected argument: subtitel"), "{error}");
+}
+
+/// Starts a project with `typst init`, as a user would.
+fn init() -> Project {
+    let project = Project::new();
+    let output = project.typst(&["init", "@local/typewriter-chicago:1.0.0", "essay"]);
+    let messages = String::from_utf8_lossy(&output.stderr);
+    assert!(output.status.success(), "{messages}");
+    project
+}
+
+/// Compiles a starter document, which may give no warnings.
+fn compile_starter(name: &str) -> Pdf {
+    let project = init();
+    let document = std::fs::read_to_string(project.path().join("essay").join(name)).unwrap();
+    std::fs::copy(
+        project.path().join("essay/references.bib"),
+        project.path().join("references.bib"),
+    )
+    .unwrap();
+    match project.try_compile(&document) {
+        Ok(path) => Pdf::read(&path),
+        Err(error) => panic!("{error}"),
+    }
+}
+
+#[test]
+fn the_starter_document_of_an_essay_compiles() {
+    let pdf = compile_starter("short-essay.typ");
+
+    pdf.assert_contains("Titel van je essay");
+    pdf.assert_contains("Bibliografie");
+    assert!(!pdf.contains("Inhoudsopgave"));
+}
+
+#[test]
+fn the_starter_document_of_a_thesis_compiles() {
+    let pdf = compile_starter("thesis.typ");
+
+    pdf.assert_contains("Titel van je scriptie");
+    pdf.assert_contains("Inhoudsopgave");
+    pdf.assert_contains("Bibliografie");
 }
