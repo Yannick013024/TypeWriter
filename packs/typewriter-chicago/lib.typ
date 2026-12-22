@@ -34,6 +34,22 @@
   marks.last()
 }
 
+/// Whether the pages of a citation contain a hyphen, as in `@key[12-14]`.
+#let has-hyphen(citation) = {
+  let pages = citation.supplement
+  pages not in (none, auto) and pages.has("text") and pages.text.contains("-")
+}
+
+/// Prints a citation with a dash between page numbers.
+#let citation-in-text(citation) = {
+  if has-hyphen(citation) {
+    let pages = citation.supplement.text.replace("-", "–")
+    cite(citation.key, form: citation.form, style: citation.style, supplement: pages)
+  } else {
+    citation
+  }
+}
+
 /// Leaves out the indent of a paragraph at the top of a page.
 ///
 /// The paragraph must keep its number of lines. With one line less it could fit
@@ -86,6 +102,10 @@
     below: 8.7pt + 20.7pt,
     pad(x: 1.27cm, quotation.body),
   )
+  set bibliography(style: read("chicago-author-date.csl", encoding: none))
+  show cite: citation-in-text
+  // Apostrophes in a bibliography file are straight
+  show bibliography: it => { show "'": "’"; it }
   show par: flush-at-page-top
   if variant == "thesis" { thesis(body) } else { body }
 }
