@@ -106,6 +106,8 @@
   show cite: citation-in-text
   // Apostrophes in a bibliography file are straight
   show bibliography: it => { show "'": "’"; it }
+  // Our style always puts a full stop after a title
+  show bibliography: it => { show regex("[?!]\."): end => end.text.first(); it }
   show par: flush-at-page-top
   if variant == "thesis" { thesis(body) } else { body }
 }

@@ -41,7 +41,9 @@
   <macro name="own-title">
     <choose>
       <if type="book">
-        <text variable="title" font-style="italic"/>
+        <group font-style="italic">
+          <text variable="title" suffix="."/>
+        </group>
       </if>
     </choose>
   </macro>
@@ -109,8 +111,8 @@
         <group delimiter=". " suffix=".">
           <text macro="author"/>
           <text macro="year"/>
-          <text macro="own-title"/>
         </group>
+        <text macro="own-title"/>
         <text macro="title-in-container"/>
         <group delimiter=". " suffix=".">
           <text macro="container"/>
