@@ -289,3 +289,12 @@ fn a_paragraph_at_the_top_of_a_page_is_not_indented() {
     assert!(pdf.pages.len() >= 30, "{} pages", pdf.pages.len());
     assert!(check_page_tops(&pdf) > 3);
 }
+
+/// In these texts a paragraph gets a line shorter without its indent. It would
+/// then fit on the page before, get its indent back, and so on.
+#[test]
+fn a_paragraph_does_not_jump_between_two_pages() {
+    for seed in [30, 60, 90] {
+        check_page_tops(&long_thesis(seed));
+    }
+}
