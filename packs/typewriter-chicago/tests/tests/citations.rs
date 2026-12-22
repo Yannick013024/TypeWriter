@@ -1662,3 +1662,30 @@ b:\n  type: book\n  author: 'Pot, An'\n  title: Bb\n  date: 2011\n";
 
     pdf.assert_contains("(Pot), (Pot 2011)");
 }
+
+#[test]
+fn an_organisation_is_sorted_by_all_of_its_name() {
+    let file = "@book{a, author = {{Van Dale Uitgevers}}, title = {Tt}, date = {2001}}
+      @book{b, author = {Moss, Kim}, title = {Tt}, date = {2001}}
+      @book{c, author = {Zee, Els}, title = {Tt}, date = {2001}}";
+
+    let pdf = cite(file, "@a @b @c");
+
+    let expected = [
+        "Moss, Kim. 2001. Tt.",
+        "Van Dale Uitgevers. 2001. Tt.",
+        "Zee, Els. 2001. Tt.",
+    ];
+    assert_eq!(entries(&pdf), expected);
+}
+
+#[test]
+fn a_percent_sign_in_a_value_does_not_hide_the_rest_of_the_line() {
+    let file = "@book{a, author = {Moss, Kim}, title = {Half, 50% {of} it}, date = {2001}} \
+        @book{b, author = {Moss, Kim}, title = {Best}, date = {2001}}";
+
+    let pdf = cite(file, "@a, @b");
+
+    pdf.assert_contains("(Moss 2001b), (Moss 2001a)");
+    pdf.assert_contains("Half, 50% of it.");
+}

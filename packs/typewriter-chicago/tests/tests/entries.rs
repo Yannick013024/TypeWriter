@@ -57,8 +57,14 @@ fn bib() -> (String, usize) {
     for kind in KINDS {
         for names in NAMES {
             let date = DATES[(count * 5 + count / 7) % DATES.len()];
+            // Every kind gets a publisher and a place, as in the exports of search engines
+            let place = if names.contains("publisher") {
+                "location = {Leiden}"
+            } else {
+                "location = {Leiden}, publisher = {Brill}"
+            };
             file += &format!(
-                "@{kind}{{key{count}, {names}, title = {{Work{count}x}}, % {{ a comment\n {date},
+                "@{kind}{{key{count}, {names}, title = {{Work{count}x}}, % {{ a comment\n {date}, {place},
                   journaltitle = {{Etnofoor}}, booktitle = {{Zuid}}, institution = {{Raad}}}} "
             );
             count += 1;
@@ -101,6 +107,9 @@ fn yaml() -> (String, usize) {
             file += &format!(
                 "key{count}:\n  type: {kind}\n  {names}\n  title: Work{count}x\n  {date}\n"
             );
+            if !names.contains("publisher") {
+                file += "  publisher: { name: Brill, location: Leiden }\n";
+            }
             count += 1;
         }
     }
@@ -122,6 +131,12 @@ fn check(name: &str, (file, count): (String, usize), language: &str) {
     let mut body = "#set page(width: 300cm, height: 300cm)\n".to_string();
     for number in 0..count {
         body += &format!("Cite{} @key{}\n\n", count - 1 - number, count - 1 - number);
+    }
+    for number in (0..count).rev() {
+        body += &format!("Prose{number} #cite(<key{number}>, form: \"prose\")\n\n");
+    }
+    for number in (0..count).rev() {
+        body += &format!("Name{number} #cite(<key{number}>, form: \"author\")\n\n");
     }
     body += &format!("#bibliography(read(\"{name}\", encoding: none))");
     let pdf = Project::new()
@@ -145,9 +160,26 @@ fn check(name: &str, (file, count): (String, usize), language: &str) {
         let line = lines.iter().find(|line| line.starts_with(&start)).unwrap();
         line[start.len()..].trim_end_matches(')').to_string()
     };
+    let is_citation = |line: &str| {
+        ["Cite", "Prose", "Name"]
+            .iter()
+            .any(|start| line.starts_with(start))
+    };
     let entries = lines
         .iter()
-        .filter(|line| !line.starts_with("Cite") && line.contains("Work"));
+        .filter(|line| !is_citation(line) && line.contains("Work"));
+    // Only articles and theses leave out the publisher and the place
+    let leaves_out_publisher = |number: usize| {
+        let before = file.split(&format!("Work{number}x")).next().unwrap();
+        let start = if name.ends_with("bib") {
+            "@"
+        } else {
+            "
+  type: "
+        };
+        let kind = before.rsplit(start).next().unwrap();
+        (kind.starts_with("article") && !kind.contains("proceedings")) || kind.starts_with("thesis")
+    };
     let mut seen = HashSet::new();
     let mut heading = String::new();
     let mut before = (String::new(), String::new(), 0, String::new());
@@ -161,7 +193,8 @@ fn check(name: &str, (file, count): (String, usize), language: &str) {
             .split('x')
             .next()
             .unwrap();
-        let citation = citation(number.parse().unwrap());
+        let number: usize = number.parse().unwrap();
+        let citation = citation(number);
         assert!(seen.insert(citation.clone()), "({citation}) is not unique");
 
         // The year in the text is the one in the bibliography
@@ -173,6 +206,20 @@ fn check(name: &str, (file, count): (String, usize), language: &str) {
             assert_ne!(start, heading, "no dash for {entry}");
             heading = start.to_string();
         }
+        // The same names and year in a sentence
+        for form in [
+            format!("Prose{number} {names} ({year})"),
+            format!("Name{number} {names}"),
+        ] {
+            assert!(lines.contains(&form), "no {form:?} in {text}");
+        }
+        let has_publisher = entry.contains("Leiden") || entry.contains("Sage");
+        assert_eq!(
+            has_publisher,
+            !leaves_out_publisher(number),
+            "publisher of {entry}"
+        );
+
         // The first name in the text is the one in the bibliography
         let surname = plain(heading.split([',', '.']).next().unwrap());
         assert!(plain(names).contains(&surname), "{citation} for {heading}");
