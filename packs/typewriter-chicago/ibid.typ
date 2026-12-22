@@ -51,9 +51,13 @@
   })
 }
 
+/// A hyphen between numbers, which becomes a dash: "12–14".
+#let page-range = regex("\d-\d")
+#let with-dash(range) = range.text.replace("-", "–")
+
 #let ibid(citation) = {
   let pages = citation.at("supplement", default: auto)
-  if pages in (none, auto) [(ibid.)] else [(ibid., #{ show "-": "–"; pages })]
+  if pages in (none, auto) [(ibid.)] else [(ibid., #{ show page-range: with-dash; pages })]
 }
 
 /// Elements that can be made again with other parts.

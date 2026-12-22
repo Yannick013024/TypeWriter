@@ -1,6 +1,6 @@
 // TypeWriter Chicago: essays and theses in the Chicago author-date style.
 
-#import "ibid.typ": with-ibid
+#import "ibid.typ": page-range, with-dash, with-ibid
 #import "word-count.typ": count-words, plain
 #import "sources.typ": cited-keys, cited-works, shared-surnames
 
@@ -56,7 +56,7 @@
 #let marked-pages = regex("\u{E004}[^\u{E005}]*\u{E005}")
 
 /// Prints marked pages with a dash: "12–14" for `@key[12-14]`.
-#let pages-in-citation(marked) = marked.text.slice(3, -3).replace("-", "–")
+#let pages-in-citation(marked) = { show page-range: with-dash; marked.text.slice(3, -3) }
 
 /// Cites `works` invisibly in the order of their titles. Typst gives the letters
 /// after a year (1983a, 1983b) in the order in which works are first cited.
