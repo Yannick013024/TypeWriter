@@ -758,3 +758,20 @@ fn a_report_names_its_institution() {
     cite(entry, "@who")
         .assert_contains("Moss, Kim. 2001. Water. Geneva: World Health Organization.");
 }
+
+#[test]
+fn a_conference_paper_names_the_book_it_is_in() {
+    let pdf = cite(
+        "@inproceedings{paper, author = {Moss, Kim}, date = {2001}, title = {Water},
+          booktitle = {Proceedings of the Rivers Meeting}, editor = {Aal, Els}, pages = {12--20},
+          publisher = {Sage}, location = {London}}
+         @inproceedings{both, author = {Smit, Kim}, date = {2002}, title = {Vuur},
+          booktitle = {Fires}, eventtitle = {the annual meeting}, venue = {Utrecht}}",
+        "@paper @both",
+    );
+
+    pdf.assert_contains(
+        "“Water.” In Proceedings of the Rivers Meeting, edited by Els Aal, 12–20. London: Sage.",
+    );
+    pdf.assert_contains("“Vuur.” Paper presented at the annual meeting, Utrecht. In Fires.");
+}
