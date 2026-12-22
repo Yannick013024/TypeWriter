@@ -23,3 +23,14 @@ fn the_title_is_larger_than_the_text() {
     let text = size(pdf.line("De tekst begint hier."));
     assert!(title > text + 2.0, "title {title}, text {text}");
 }
+
+#[test]
+fn the_title_is_bold() {
+    let pdf = render("", "Tekst.");
+
+    assert!(
+        pdf.markup.contains("<b>Reizen en regels</b>"),
+        "{}",
+        pdf.markup
+    );
+}
