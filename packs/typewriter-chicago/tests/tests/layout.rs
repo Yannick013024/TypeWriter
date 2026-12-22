@@ -430,3 +430,14 @@ fn the_indents_keep_labels_and_accept_a_setting_without_text_after_it() {
     assert_close(pdf.line("Woorden").left, 72.0 + 1.27 * CM);
     pdf.assert_contains("Woorden in een zin. (groep)");
 }
+
+#[test]
+fn extra_space_after_a_quotation_keeps_the_indent() {
+    let pdf = render(
+        "",
+        "#quote(block: true)[Citaat]\n\n#v(1cm)\n\nNieuw.\n\n#v(1cm)\n\nVolgende.",
+    );
+
+    assert_close(pdf.line("Nieuw.").left, 72.0 + 1.27 * CM);
+    assert_close(pdf.line("Volgende.").left, 72.0 + 1.27 * CM);
+}
