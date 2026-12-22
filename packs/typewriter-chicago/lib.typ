@@ -130,7 +130,7 @@
 }
 
 /// The template. Use it with `#show: chicago.with(…)`.
-#let chicago(lang: "nl", variant: "short-essay", title: none, subtitle: none, author: none, student-number: none, justify: false, ..arguments, body) = {
+#let chicago(lang: "nl", variant: "short-essay", title: none, subtitle: none, author: none, student-number: none, justify: false, body) = {
   assert(
     variant in variants,
     message: "unknown variant " + repr(variant) + ": use " + variants.map(repr).join(" or "),
