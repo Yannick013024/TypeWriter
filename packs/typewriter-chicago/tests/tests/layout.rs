@@ -223,3 +223,13 @@ fn section_headings_of_a_thesis_are_bold_and_subsections_italic() {
     assert!(pdf.markup.contains("Aanleiding</b>"), "{}", pdf.markup);
     assert!(pdf.markup.contains("<i>Detail</i>"), "{}", pdf.markup);
 }
+
+#[test]
+fn a_thesis_has_a_table_of_contents_after_the_title_page() {
+    let pdf = render("variant: \"thesis\"", CHAPTERS);
+
+    let contents = pdf.body(2);
+    assert_eq!(contents[0].text, "Inhoudsopgave");
+    assert!(contents[1].text.starts_with("1 Inleiding"), "{contents:?}");
+    assert!(contents[1].text.ends_with('3'), "{contents:?}");
+}
