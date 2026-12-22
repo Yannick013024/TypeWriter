@@ -24,15 +24,29 @@
 }
 
 /// Leaves out the indent of a paragraph at the top of a page.
+///
+/// The paragraph must keep its number of lines. With one line less it could fit
+/// on the page before, where it would get its indent back and need that line
+/// again, without end. If needed it is therefore made slightly narrower.
 #let flush-at-page-top(paragraph) = {
   let y = paragraph.location().position().y
   // In the first pass of the layout every position is still 0
   let at-top = y > 0pt and y < margin + 1pt
-  if at-top and paragraph.first-line-indent.amount > 0pt {
-    par(first-line-indent: 0pt, paragraph.body)
-  } else {
-    paragraph
+  let indent = paragraph.first-line-indent
+  // `all` is set only by the measurement below
+  if not at-top or indent.amount == 0pt or indent.all { return paragraph }
+
+  let height(narrower, content) = {
+    let width = page.width - 2 * margin - narrower
+    measure(block(width: width, { show footnote: super[1]; content })).height
   }
+  let indented = par(first-line-indent: (amount: indent.amount, all: true), paragraph.body)
+  let flush = par(first-line-indent: 0pt, paragraph.body)
+  let narrower = 0pt
+  while narrower < indent.amount and height(narrower, flush) < height(0pt, indented) {
+    narrower += 2pt
+  }
+  if narrower == 0pt { flush } else { pad(right: narrower, flush) }
 }
 
 /// The template. Use it with `#show: chicago.with(…)`.
