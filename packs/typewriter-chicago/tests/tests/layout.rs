@@ -243,3 +243,14 @@ fn every_chapter_starts_on_a_new_page() {
     assert_eq!(pdf.body(3)[0].text, "1 Inleiding");
     assert_eq!(pdf.body(4)[0].text, "2 Methode");
 }
+
+#[test]
+fn the_language_changes_the_words_of_the_template() {
+    let pdf = render(
+        "variant: \"thesis\", lang: \"en\", student-number: \"s0000000\"",
+        CHAPTERS,
+    );
+
+    assert_eq!(pdf.body(2)[0].text, "Contents");
+    assert_eq!(pdf.line("s0000000").text, "Student number: s0000000");
+}
