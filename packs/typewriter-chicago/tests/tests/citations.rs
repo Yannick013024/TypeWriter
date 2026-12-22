@@ -535,3 +535,25 @@ fn a_title_with_its_own_full_stop_gets_no_second_one() {
 
     cite(entry, "@etc").assert_contains("“Paths etc.” In Moving.");
 }
+
+#[test]
+fn the_bibliography_lists_only_cited_works() {
+    let pdf = cite(KONING, "@moss and @jansen");
+
+    assert_eq!(
+        entries(&pdf),
+        ["Jansen, Kim. 2010. Vuur.", "Moss, Kim. 2011. Water."]
+    );
+}
+
+#[test]
+fn a_review_can_do_without_a_title() {
+    let entry = "@article{thorp, author = {Thorp, Rosemary}, date = {1990},
+      note = {Review of \\emph{The Other Path}, by Hernando de Soto}, volume = {22},
+      journaltitle = {Journal of Latin American Studies}, number = {2}, pages = {403--405}}";
+
+    cite(entry, "@thorp").assert_contains(
+        "Thorp, Rosemary. 1990. Review of The Other Path, by Hernando de Soto. \
+         Journal of Latin American Studies 22(2): 403–5.",
+    );
+}
