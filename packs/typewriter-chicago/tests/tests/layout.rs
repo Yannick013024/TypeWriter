@@ -1,6 +1,6 @@
 //! Page layout of both variants (P1.3).
 
-use typewriter_chicago_tests::{Line, assert_close, render};
+use typewriter_chicago_tests::{Line, render};
 
 #[test]
 fn the_title_is_alone_on_the_first_page() {
@@ -60,4 +60,11 @@ fn the_title_page_shows_the_student_number() {
     let pdf = render(r#"student-number: "s0000000""#, "Tekst.");
 
     assert_eq!(pdf.line("Studentnummer: s0000000").page, 1);
+}
+
+#[test]
+fn a_missing_student_number_leaves_out_its_line() {
+    let pdf = render("", "Tekst.");
+
+    assert!(!pdf.text().contains("Studentnummer"), "{}", pdf.text());
 }
