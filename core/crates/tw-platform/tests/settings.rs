@@ -3,7 +3,10 @@
 mod support;
 
 use std::collections::BTreeMap;
-use std::fs;
+use std::fs::{self, Permissions};
+use std::os::unix::fs::PermissionsExt;
+use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
+use std::path::Path;
 
 use support::TempDir;
 use tw_platform::settings::{
@@ -204,4 +207,57 @@ fn a_file_from_a_newer_version_is_read_but_never_overwritten() {
         "{result:?}"
     );
     assert_eq!(fs::read_to_string(&path).unwrap(), NEWER);
+}
+
+/// Runs `test` while the permissions of `path` are `mode`.
+fn with_permissions(path: &Path, mode: u32, test: impl FnOnce()) {
+    let before = fs::metadata(path).unwrap().permissions();
+    fs::set_permissions(path, Permissions::from_mode(mode)).unwrap();
+    let result = catch_unwind(AssertUnwindSafe(test));
+    fs::set_permissions(path, before).unwrap();
+    if let Err(panic) = result {
+        resume_unwind(panic);
+    }
+}
+
+#[test]
+fn a_read_only_directory_gives_defaults_with_a_problem() {
+    let dir = TempDir::new();
+
+    with_permissions(dir.path(), 0o555, || {
+        let loaded = settings::load(dir.path());
+
+        assert_eq!(loaded.settings, Settings::default());
+        let problem = loaded.problem.expect("a problem").to_string();
+        assert!(problem.contains("settings.toml"), "{problem}");
+    });
+}
+
+#[test]
+fn an_unreadable_file_gives_defaults_and_is_left_alone() {
+    let dir = TempDir::new();
+    let path = dir.path().join("settings.toml");
+    fs::write(&path, CUSTOM_FILE).unwrap();
+
+    with_permissions(&path, 0o000, || {
+        let loaded = settings::load(dir.path());
+
+        assert_eq!(loaded.settings, Settings::default());
+        assert!(loaded.problem.is_some());
+    });
+    assert_eq!(fs::read_to_string(&path).unwrap(), CUSTOM_FILE);
+}
+
+#[test]
+fn saving_in_a_read_only_directory_is_an_error() {
+    let dir = TempDir::new();
+    let path = dir.path().join("settings.toml");
+    fs::write(&path, CUSTOM_FILE).unwrap();
+
+    with_permissions(dir.path(), 0o555, || {
+        let result = settings::update(dir.path(), |settings| settings.theme = Theme::Light);
+
+        assert!(result.is_err());
+    });
+    assert_eq!(fs::read_to_string(&path).unwrap(), CUSTOM_FILE);
 }
