@@ -7,11 +7,11 @@ import 'package:typewriter/src/rust/frb_generated.dart';
 /// [dataBase] replaces the system's folder for app data, for tests.
 Future<core.AppStart> startCore({String? dataBase}) async {
   await RustLib.init();
-  return core.startApp(dataBase: dataBase);
+  return await core.startApp(dataBase: dataBase);
 }
 
 class TypeWriterApp extends StatefulWidget {
-  const TypeWriterApp({this.start = startCore, super.key});
+  const new({this.start = startCore, super.key});
 
   /// Starts the core. Tests replace it to imitate a failure.
   final Future<core.AppStart> Function() start;
@@ -54,7 +54,7 @@ class _TypeWriterAppState extends State<TypeWriterApp> {
 }
 
 class _ErrorText extends StatelessWidget {
-  const _ErrorText(this.message);
+  const new(this.message);
 
   final String message;
 
