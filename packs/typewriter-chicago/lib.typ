@@ -117,7 +117,7 @@
   let credit = if copied-from != none [#translate(nl: "Uit", en: "In"): #copied-from] else if source != none [#translate(nl: "Bron", en: "Source"): #source]
   if credit != none { credit = without-parentheses(credit) }
   let is-box = kind == "box"
-  let is-figure = not is-box and body.func() != table
+  let is-figure = not is-box and kind != table and body.func() != table
   if is-box { body = rect(width: 100%, inset: 8.7pt, align(left, body)) }
   figure(
     if is-figure or credit == none { body } else { body + credit },
@@ -155,6 +155,7 @@
     below: 8.7pt + 20.7pt,
     pad(x: 1.27cm, quotation.body),
   )
+  show figure: set block(above: 8.7pt + 20.7pt, below: 8.7pt + 20.7pt)
   show figure.where(kind: table).or(figure.where(kind: "box")): set figure.caption(position: top)
   set bibliography(style: bytes(chicago-style))
   show marked-pages: pages-in-citation
