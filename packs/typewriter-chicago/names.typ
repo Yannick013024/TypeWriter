@@ -9,7 +9,7 @@
 )
 
 /// A person. `name` is the surname without its prefix, for sorting.
-#let person-from(prefix, surname, given) = {
+#let person-from(prefix, surname, given, suffix: "") = {
   let words = surname.split(" ")
   // Without another name it is an organisation, which keeps its article
   let counts = if prefix == "" and given == "" { () } else { range(1, words.len()).rev() }
@@ -18,6 +18,7 @@
     surname: (prefix, surname).filter(part => part != "").join(" ", default: ""),
     name: words.slice(if count == none { 0 } else { count }).join(" "),
     given: given,
+    suffix: suffix,
     initials: given.matches(regex("(?:^|[\s-])(\p{Lu})")).map(found => found.captures.first() + ".").join(default: ""),
   )
 }
@@ -46,11 +47,12 @@
   let parts = split-at-top(text.trim(), ",")
   if parts.first().contains(regex("^\s*[\w-]+\s*=")) {
     let named = parts.map(part => part.split("=").map(without-tex)).map(part => (part.first(), part.last())).to-dict()
-    return person-from(named.at("prefix", default: ""), named.at("family", default: ""), named.at("given", default: ""))
+    return person-from(named.at("prefix", default: ""), named.at("family", default: ""), named.at("given", default: ""), suffix: named.at("suffix", default: ""))
   }
   if parts.len() > 1 {
     let (prefix, surname) = split-surname(parts.first())
-    return person-from(prefix, surname, without-tex(parts.slice(calc.min(2, parts.len() - 1)).join(",")))
+    if parts.len() == 2 { return person-from(prefix, surname, without-tex(parts.last())) }
+    return person-from(prefix, surname, without-tex(parts.slice(2).join(",")), suffix: without-tex(parts.at(1)))
   }
   // Here words in braces count as words with a capital
   let words = split-at-top(text.trim(), "\\s+")

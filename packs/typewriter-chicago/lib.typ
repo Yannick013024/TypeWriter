@@ -97,12 +97,14 @@
 }
 
 /// The day of an article as our style marks it, with the punctuation around it.
-#let marked-day = regex("(, | \\()?\u{E014}[^\u{E015}]*\u{E015}\\)?")
+#let marked-day = regex("(, | \\(| )?\u{E014}[^\u{E015}]*\u{E015}\\)?(\.|, )?")
 
-/// Prints the day, or nothing if only the year is known.
+/// Prints the day, or nothing if only the year is known. Then the full stop or
+/// comma after it stays only if there is something else before it.
 #let day-in-entry(marked) = {
   let (before, day, after) = marked.text.split(regex("[\u{E014}\u{E015}]"))
-  if day.trim() != "" { before + day.trim() + after }
+  if day.trim() != "" { return before + day.trim() + after }
+  if before in ("", " ") { after.replace(regex("[.,]"), "") } else { after.trim(")") }
 }
 
 /// The key of a work, which our style prints after the year.
@@ -127,14 +129,18 @@
 /// The words "and others" after marked names, which .bib files have for "et al.".
 #let marked-others = regex("(and|en) [\u{E002}\u{E012}]others[\u{E003}\u{E013}]\.?")
 
-/// Prints the surname of a marked name, with a capital: "De Koning". A surname in
+/// Prints the surname of a marked name without its suffix, such as "Jr.", and with
+/// a capital: "De Koning". A surname in
 /// `shared` gets the initials: "A. de Koning".
-#let name-in-citation(shared, marked) = {
+#let name-in-citation(shared, suffixes, marked) = {
   let parts = marked.text.split(regex("[\u{E000}-\u{E003}]"))
   let given = if parts.len() > 3 { parts.at(1) } else { "" }
   let prefix = given.split(".").last().trim()
   let initials = given.slice(0, given.len() - prefix.len()).trim()
-  let surname = (prefix, parts.at(-2)).filter(part => part != "").join(" ")
+  let family = parts.at(-2)
+  let suffix = suffixes.find(suffix => family.ends-with(" " + suffix))
+  if suffix != none { family = family.slice(0, -suffix.len() - 1) }
+  let surname = (prefix, family).filter(part => part != "").join(" ")
   if surname in shared {
     initials + " " + curly(surname)
   } else if prefix != "" {
@@ -225,7 +231,8 @@
   // This form of a citation has no key
   show cite.where(form: "year"): it => it + letters.at(str(it.key), default: "")
   show marked-pages: pages-in-citation
-  show marked-name: name-in-citation.with(shared-surnames(works))
+  let suffixes = works.values().map(work => work.people.map(one => one.suffix)).flatten().filter(it => it != "")
+  show marked-name: name-in-citation.with(shared-surnames(works), suffixes)
   show marked-others: "et al."
   if variant == "thesis" { thesis(body) } else { body }
 }

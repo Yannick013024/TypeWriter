@@ -125,11 +125,11 @@
 /// A person in YAML: "van der Berg, Jan" or a dictionary.
 #let yaml-person(value) = {
   if type(value) == dictionary {
-    return person-from(value.at("prefix", default: ""), value.name, value.at("given-name", default: ""))
+    return person-from(value.at("prefix", default: ""), value.name, value.at("given-name", default: ""), suffix: value.at("suffix", default: ""))
   }
   let parts = value.split(",").map(part => part.trim())
   let (prefix, surname) = split-surname(parts.first())
-  person-from(prefix, surname, if parts.len() > 1 { parts.last() } else { "" })
+  person-from(prefix, surname, if parts.len() > 1 { parts.last() } else { "" }, suffix: if parts.len() > 2 { parts.at(1) } else { "" })
 }
 
 /// The kinds of works that can contain a work of a certain kind, in the order in
@@ -305,7 +305,7 @@
 #let repeated(works) = {
   let names = works.pairs().map(((key, work)) => (
     key: key,
-    names: if work.people == () and work.stand-in == work.title { key } else if work.people == () { work.stand-in } else { (work.others, work.people.map(one => (one.surname, one.given))) },
+    names: if work.people == () and work.stand-in == work.title { key } else if work.people == () { work.stand-in } else { (work.others, work.people.map(one => (one.surname, one.given, one.suffix))) },
   ))
   names.zip((none,) + names).filter(((here, before)) => before != none and here.names == before.names).map(((here, _)) => here.key)
 }
