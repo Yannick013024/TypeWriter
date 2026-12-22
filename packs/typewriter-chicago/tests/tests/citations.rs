@@ -693,3 +693,17 @@ fn quotation_marks_and_apostrophes_in_an_entry_are_curly() {
     pdf.assert_contains("’t Hert en de jaren ’80.");
     pdf.assert_contains("L’Express. 2004. “Nieuws.”");
 }
+
+#[test]
+fn dots_and_apostrophes_stay_in_titles_and_urls() {
+    let pdf = cite(
+        "@online{wait, author = {Moss, Kim}, date = {2001}, title = {Wait...},
+           url = {https://example.org/a..b/it's?q=\"x\"}}
+         @book{dots, author = {Moss, Kim}, date = {2002}, title = {And ... Then?!}}",
+        "@wait, @dots",
+    );
+
+    pdf.assert_contains("“Wait...” https://example.org/a..b/it's?q=");
+    pdf.assert_contains("2002. And ... Then?!");
+    assert!(!pdf.contains("Then?!."), "{}", pdf.text());
+}
