@@ -63,4 +63,9 @@ git -C "$repo" add --all
 echo "damaged" >"$repo/.git/index"
 expect "fails when git fails" 2 "git"
 
+new_repo
+git -C "$repo" add --all
+chmod 000 "$repo/spec/forbidden-names.txt"
+expect "fails when the list of names can't be read" 2 "could not search"
+
 exit $((failures > 0))
