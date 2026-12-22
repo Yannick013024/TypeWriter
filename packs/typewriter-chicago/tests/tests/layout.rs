@@ -179,3 +179,11 @@ fn a_blank_line_precedes_a_heading_and_none_follows() {
     // The box of a bold letter is slightly different, so allow half a point
     assert!((heading - before - 2.0 * 20.7).abs() < 0.5);
 }
+
+#[test]
+fn headings_are_bold_and_headings_of_subsections_italic() {
+    let pdf = render("", "= Sectie\n\nEen.\n\n== Onderdeel\n\nTwee.");
+
+    assert!(pdf.markup.contains("<b>Sectie</b>"), "{}", pdf.markup);
+    assert!(pdf.markup.contains("<i>Onderdeel</i>"), "{}", pdf.markup);
+}
