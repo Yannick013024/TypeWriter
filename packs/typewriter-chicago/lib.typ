@@ -79,12 +79,13 @@
 /// on the page before, where it would get its indent back and need that line
 /// again, without end. If needed it is therefore made slightly narrower.
 #let flush-at-page-top(paragraph) = {
+  let indent = paragraph.first-line-indent
+  // `all` is set only by the measurement below. Asking for the position of such
+  // a paragraph would cost extra passes of the layout
+  if indent.amount == 0pt or indent.all { return paragraph }
   let y = paragraph.location().position().y
   // In the first pass of the layout every position is still 0
-  let at-top = y > 0pt and y < margin + 1pt
-  let indent = paragraph.first-line-indent
-  // `all` is set only by the measurement below
-  if not at-top or indent.amount == 0pt or indent.all { return paragraph }
+  if y == 0pt or y > margin + 1pt { return paragraph }
 
   let height(narrower, content) = {
     let width = page.width - 2 * margin - narrower
