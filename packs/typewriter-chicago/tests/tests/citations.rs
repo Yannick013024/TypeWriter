@@ -221,3 +221,14 @@ fn dates_follow_the_language() {
 
     pdf.assert_contains("De Gelderlander, 29 april. Geraadpleegd op 2 mei 2014. https:");
 }
+
+#[test]
+fn a_work_without_an_author_goes_by_the_name_of_its_newspaper() {
+    let entry = "@article{guardian, date = {2016-08-25}, title = {High Birth Rates},
+      journaltitle = {The Guardian}}";
+
+    let pdf = cite(entry, "@guardian");
+
+    pdf.assert_contains("(The Guardian 2016)");
+    pdf.assert_contains("The Guardian. 2016. “High Birth Rates.” August 25.");
+}
