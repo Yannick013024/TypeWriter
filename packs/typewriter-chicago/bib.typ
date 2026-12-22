@@ -1,5 +1,8 @@
 // Reads the entries of a .bib file by the same rules as Typst.
 
+/// The start of `text`, to show where an error is.
+#let start-of(text) = text.match(regex("^\s*(.{0,40})")).captures.first()
+
 /// The text of every entry in a .bib file, such as "book{key, title = {…}".
 #let split-entries(file) = {
   let entries = ()
@@ -56,7 +59,7 @@
   // Gives what `pattern` finds at the start of the rest
   let find(rest, pattern) = {
     let found = rest.match(regex("^(?:" + pattern + ")"))
-    assert(found != none, message: "can't read " + entry + " in the bibliography file, from here: " + rest.slice(0, calc.min(40, rest.len())).trim())
+    assert(found != none, message: "can't read the entry " + entry + " in the bibliography file, from here: " + start-of(rest))
     found
   }
   let gap = "(?:\s|%[^\n]*)*"
@@ -89,12 +92,12 @@
   let entries = (:)
   let strings = (:)
   for entry in split-entries(file) {
-    let head = entry.match(regex("^([^\s{]+)\s*\{\s*(?:([^\s,}]+)\s*,)?"))
-    if head == none { continue }
+    let head = entry.match(regex("^(\w+)\s*\{\s*(?:([^\s,}]+)\s*,)?"))
+    assert(head != none, message: "can't read this entry in the bibliography file: @" + start-of(entry))
     let (kind, key) = head.captures
     let kind = lower(kind)
     if kind == "string" {
-      strings += read-fields(entry.slice(entry.position("{") + 1), strings, "@string")
+      strings += read-fields(entry.slice(entry.position("{") + 1), strings, "@" + kind)
     } else if kind != "preamble" and key != none {
       entries.insert(key, (kind: kind, text: entry.slice(head.end)))
     }

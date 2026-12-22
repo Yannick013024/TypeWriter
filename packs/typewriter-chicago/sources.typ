@@ -168,7 +168,7 @@
         message: "the template must read the bibliography itself: use bibliography(read(\"" + name + "\", encoding: none))",
       )
       // YAML has no "@book{"
-      works += if str(source).contains(regex("@[^\s{]+\s*\{")) { read-bib(str(source), keys) } else { read-yaml(source, keys) }
+      works += if str(source).contains(regex("@\w+\s*[{\"]")) { read-bib(str(source), keys) } else { read-yaml(source, keys) }
     }
   }
   let cited = cited-keys(body)
