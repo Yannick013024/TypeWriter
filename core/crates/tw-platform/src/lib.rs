@@ -12,7 +12,12 @@ const APP_ID: &str = "io.github.Yannick013024.TypeWriter";
 
 /// The directory where the app keeps its own data.
 ///
-/// Returns `None` when the system has no home directory.
-pub fn data_dir(_base: Option<&Path>) -> Option<PathBuf> {
-    Some(BaseDirs::new()?.data_dir().join(APP_ID))
+/// `base` replaces the system's folder for app data, so that tests never touch
+/// the real one. Returns `None` when the system has no home directory.
+pub fn data_dir(base: Option<&Path>) -> Option<PathBuf> {
+    let base = match base {
+        Some(base) => base.to_path_buf(),
+        None => BaseDirs::new()?.data_dir().to_path_buf(),
+    };
+    Some(base.join(APP_ID))
 }
