@@ -188,3 +188,14 @@ fn an_online_article_has_an_access_date_and_a_doi() {
     pdf.assert_contains("405–50. Accessed February 28, 2010. doi:10.1086/599247.");
     assert!(!pdf.contains("example.org"), "{}", pdf.text());
 }
+
+const STOLBERG: &str = "@article{stolberg, author = {Stolberg, Sheryl Gay and Pear, Robert},
+  date = {2010-02-27}, title = {Wary Centrists Posing Challenge}, journaltitle = {New York Times},
+  url = {https://example.org/health.html}, urldate = {2010-02-28}}";
+
+#[test]
+fn an_online_article_without_a_doi_has_a_url() {
+    let pdf = cite(STOLBERG, "@stolberg");
+
+    pdf.assert_contains("Accessed February 28, 2010. https://example.org/health.html.");
+}
