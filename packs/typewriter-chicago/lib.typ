@@ -3,11 +3,13 @@
 #let variants = ("short-essay", "thesis")
 
 /// The template. Use it with `#show: chicago.with(…)`.
-#let chicago(variant: "short-essay", title: none, ..arguments, body) = {
+#let chicago(variant: "short-essay", title: none, author: none, ..arguments, body) = {
   assert(
     variant in variants,
     message: "unknown variant " + repr(variant) + ": use " + variants.map(repr).join(" or "),
   )
-  assert(title not in (none, "", []), message: "the title is missing: add title: [Your title]")
+  let empty = (none, "", [])
+  assert(title not in empty, message: "the title is missing: add title: [Your title]")
+  assert(author not in empty, message: "the author is missing: add author: [Your name]")
   body
 }
