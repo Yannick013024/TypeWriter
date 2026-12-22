@@ -233,3 +233,13 @@ fn a_thesis_has_a_table_of_contents_after_the_title_page() {
     assert!(contents[1].text.starts_with("1 Inleiding"), "{contents:?}");
     assert!(contents[1].text.ends_with('3'), "{contents:?}");
 }
+
+#[test]
+fn every_chapter_starts_on_a_new_page() {
+    let pdf = render("variant: \"thesis\"", CHAPTERS);
+
+    // Title page, contents and two chapters, without empty pages
+    assert_eq!(pdf.pages.len(), 4);
+    assert_eq!(pdf.body(3)[0].text, "1 Inleiding");
+    assert_eq!(pdf.body(4)[0].text, "2 Methode");
+}
