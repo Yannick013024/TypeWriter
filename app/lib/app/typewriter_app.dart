@@ -21,6 +21,30 @@ class TypeWriterApp extends StatefulWidget {
 }
 
 class _TypeWriterAppState extends State<TypeWriterApp> {
+  late final Future<core.AppStart> _start = widget.start();
+
   @override
-  Widget build(BuildContext context) => const MaterialApp(home: Scaffold());
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'TypeWriter',
+      home: Scaffold(
+        body: Center(
+          child: FutureBuilder(
+            future: _start,
+            builder: (context, snapshot) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'TypeWriter',
+                  style: Theme.of(context).textTheme.headlineLarge,
+                ),
+                if (snapshot.data case final start?)
+                  Text('Version ${start.version}'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
