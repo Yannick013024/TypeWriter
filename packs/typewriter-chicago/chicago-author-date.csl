@@ -79,7 +79,7 @@
   <!-- A work that stands on its own, such as a book -->
   <macro name="own-title">
     <choose>
-      <if type="book">
+      <if type="book collection report entry-encyclopedia" match="any">
         <text variable="title" prefix="&#xE00C;" suffix="&#xE00D;."/>
       </if>
     </choose>
@@ -88,7 +88,7 @@
        quotation mark -->
   <macro name="title-in-container">
     <choose>
-      <if type="book" match="none">
+      <if type="book collection report entry-encyclopedia" match="none">
         <text variable="title" prefix="“&#xE010;" suffix="&#xE011;.”"/>
       </if>
     </choose>
@@ -213,7 +213,7 @@
         <text macro="title-in-container"/>
         <group delimiter=". " suffix=".">
           <choose>
-            <if type="book" match="none">
+            <if type="book collection report entry-encyclopedia" match="none">
               <text variable="note" prefix="&#xE012;" suffix="&#xE013;"/>
             </if>
           </choose>
@@ -221,7 +221,7 @@
           <text macro="edition"/>
           <text macro="publisher"/>
           <choose>
-            <if type="book">
+            <if type="book collection report entry-encyclopedia" match="any">
               <text variable="note" prefix="&#xE012;" suffix="&#xE013;"/>
             </if>
           </choose>
