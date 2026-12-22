@@ -47,6 +47,26 @@
   works
 }
 
+/// The entries of a bibliography file in the YAML format of Typst, by key.
+#let read-yaml(source) = {
+  let works = yaml(source)
+  for (key, work) in works.pairs() {
+    let title = work.at("title", default: "")
+    works.at(key).title = if type(title) == dictionary { title.value } else { str(title) }
+  }
+  works
+}
+
+/// The entries of a bibliography file, by key. In YAML no entry starts with "@".
+#let read-source(source) = {
+  let text = str(source)
+  if text.contains(regex("(?m)^\s*@")) {
+    read-bib(text, ("author", "editor", "translator", "title"))
+  } else {
+    read-yaml(source)
+  }
+}
+
 /// Splits "de Koning, Anne" or "Anne de Koning" into surname and initials.
 #let split-name(name) = {
   let name = name.trim()
@@ -71,7 +91,7 @@
 /// The people that a citation of `work` names.
 #let cited-people(work) = {
   let people = work.at("author", default: work.at("editor", default: work.at("translator", default: none)))
-  if people == none { return () }
+  if type(people) != str { return () }
   let people = people.split(regex("\s+and\s+")).map(split-name)
   if people.len() > 3 { people.slice(0, 1) } else { people }
 }
@@ -84,7 +104,7 @@
   for list in elements(body).filter(it => it.func() == bibliography) {
     let sources = if type(list.sources) == array { list.sources } else { (list.sources,) }
     for source in sources.filter(source => type(source) == bytes) {
-      works += read-bib(str(source), ("author", "editor", "translator", "title"))
+      works += read-source(source)
     }
   }
   works.pairs().filter(((key, _)) => key in cited).to-dict()
