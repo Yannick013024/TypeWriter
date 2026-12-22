@@ -638,3 +638,13 @@ fn many_groups_of_works_get_letters() {
         assert!(entry.ends_with(year), "{entry}");
     }
 }
+
+#[test]
+fn a_year_on_its_own_has_its_letter() {
+    let pdf = cite(
+        OKELY,
+        "Okely (#cite(<market>, form: \"year\"), 80) en @gypsies.",
+    );
+
+    pdf.assert_contains("Okely (1983b, 80) en (Okely 1983a).");
+}
