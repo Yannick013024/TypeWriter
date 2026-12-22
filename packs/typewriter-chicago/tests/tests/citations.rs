@@ -842,3 +842,50 @@ fn a_newspaper_is_in_italics_in_the_text_and_in_the_bibliography() {
         pdf.markup
     );
 }
+
+#[test]
+fn articles_chapters_and_websites_from_a_yaml_file() {
+    let pdf = cite_yaml(
+        "article:
+  type: article
+  title: The Market
+  author: 'Weinstein, Joshua I.'
+  date: 2009
+  page-range: 439-458
+  parent: { type: periodical, title: Classical Philology, volume: 104 }
+news:
+  type: article
+  title: Births
+  date: 2016-08-25
+  parent: { type: newspaper, title: The Guardian }
+chapter:
+  type: chapter
+  title: Seeing Red
+  author: 'Kelly, John D.'
+  date: 2010
+  page-range: 67-83
+  parent:
+    type: anthology
+    title: Anthropology
+    editor: 'Walton, Jeremy'
+    publisher: { name: Sage, location: London }
+site:
+  type: web
+  title: Water
+  author: 'Moss, Kim'
+  date: 2001
+  url: { value: 'https://example.org/water', date: 2010-02-28 }
+",
+        "@article[440], @news, @chapter[77], @site",
+    );
+
+    pdf.assert_contains(
+        "(Weinstein 2009, 440), (The Guardian 2016), (Kelly 2010, 77), (Moss 2001)",
+    );
+    pdf.assert_contains("“The Market.” Classical Philology 104:439–58.");
+    pdf.assert_contains("The Guardian. 2016. “Births.” August 25.");
+    pdf.assert_contains(
+        "“Seeing Red.” In Anthropology, edited by Jeremy Walton, 67–83. London: Sage.",
+    );
+    pdf.assert_contains("“Water.” Accessed February 28, 2010. https://example.org/water.");
+}
