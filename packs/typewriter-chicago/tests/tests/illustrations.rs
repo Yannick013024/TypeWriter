@@ -1,6 +1,6 @@
 //! Tables, boxes, figures and their source lines (P1.3).
 
-use typewriter_chicago_tests::{Pdf, render};
+use typewriter_chicago_tests::{Pdf, Project, render};
 
 /// The vertical position of the line that starts with `text`.
 #[track_caller]
@@ -61,4 +61,25 @@ fn a_source_line_is_below_the_illustration_or_the_title_of_a_figure() {
     let pdf = render("lang: \"en\"", body);
     pdf.assert_contains("Source: eigen telling");
     pdf.assert_contains("In: Atlas");
+}
+
+#[test]
+fn a_citation_in_a_source_line_is_complete_and_has_no_parentheses() {
+    let pdf = Project::new()
+        .file(
+            "references.bib",
+            "@book{b, author = {Moss, Kim}, date = {2011}, title = {Water}}
+             @book{a, author = {Moss, Kim}, date = {2011}, title = {Vuur}}",
+        )
+        .render(
+            "",
+            "Tekst @b. #illustration(table[Cel], title: [Een], copied-from: [@b[Tabel 4.2, 103]])
+             #illustration(rect[Kaart], title: [Twee], source: [@b en @a])
+             Meer @a.
+             #bibliography(read(\"references.bib\", encoding: none))",
+        );
+
+    pdf.assert_contains("Tekst (Moss 2011b).");
+    pdf.assert_contains("Uit: Moss 2011b, Tabel 4.2, 103");
+    pdf.assert_contains("Bron: Moss 2011b en Moss 2011a");
 }
