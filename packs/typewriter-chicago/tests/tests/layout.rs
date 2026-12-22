@@ -1,6 +1,6 @@
 //! Page layout of both variants (P1.3).
 
-use typewriter_chicago_tests::{Line, Pdf, assert_close, render};
+use typewriter_chicago_tests::{Line, Pdf, Project, assert_close, render};
 
 #[test]
 fn the_title_is_alone_on_the_first_page() {
@@ -299,5 +299,43 @@ fn a_paragraph_at_the_top_of_a_page_is_not_indented() {
 fn a_paragraph_does_not_jump_between_two_pages() {
     for seed in [30, 60, 90] {
         check_page_tops(&long_thesis(seed));
+    }
+}
+
+/// Typst repeats the layout at most five times. If that is not enough, it warns
+/// and the result can be wrong; `render` fails on that warning. Texts of about
+/// 38 pages with everything that needs more than one pass.
+#[test]
+fn a_long_thesis_has_a_stable_layout() {
+    for seed in [29, 83, 219] {
+        let body = format!(
+            "#for chapter in range(6) [
+               = Hoofdstuk
+               #for i in range(24) [
+                 #let number = (i + chapter * 26 + 1) * ({seed} * 7919 + i * 104729)
+                 Alinea #lorem(20 + calc.rem(calc.rem(number, 9973), 90))
+                 #if calc.rem(i, 3) == 0 [@anne[12-14]]
+                 #if calc.rem(i, 9) == 4 [#footnote[#lorem(12) @martijn[3].]]
+                 #if calc.rem(i, 7) == 3 [#quote[kort #quote[in] citaat] @moss @jansen]
+                 #parbreak()
+                 #if calc.rem(i, 11) == 5 [#quote(block: true)[#lorem(50) @moss]]
+                 #if calc.rem(i, 13) == 6 [
+                   #illustration(table(columns: 2)[a][b][c][d], title: [Tabel], source: [@moss])
+                 ]
+               ]
+             ]
+             #bibliography(read(\"references.bib\", encoding: none))"
+        );
+        let pdf = Project::new()
+            .file(
+                "references.bib",
+                "@book{anne, author = {de Koning, Anne}, date = {2013}, title = {Dorpen}}
+                 @book{martijn, author = {de Koning, Martijn}, date = {2012}, title = {Steden}}
+                 @book{moss, author = {Moss, Kim}, date = {2011}, title = {Water}}
+                 @book{jansen, author = {Jansen, Kim}, date = {2010}, title = {Vuur}}",
+            )
+            .render("variant: \"thesis\"", &body);
+
+        assert!(pdf.pages.len() >= 30, "{} pages", pdf.pages.len());
     }
 }
