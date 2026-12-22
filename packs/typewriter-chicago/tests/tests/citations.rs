@@ -795,3 +795,50 @@ fn a_website_without_an_author_goes_by_its_organisation() {
         pdf.markup
     );
 }
+
+#[test]
+fn a_name_with_an_accent_in_tex_gets_initials() {
+    let pdf = cite(
+        "@book{anna, author = {M{\\\"u}ller, Anna}, date = {2001}, title = {A}}
+         @book{bert, author = {M\\\"{u}ller, Bert}, date = {2002}, title = {B}}
+         @book{cas, author = {Müller, Cas}, date = {2003}, title = {C}}",
+        "@anna, @bert, @cas",
+    );
+
+    pdf.assert_contains("(A. Müller 2001), (B. Müller 2002), (C. Müller 2003)");
+}
+
+#[test]
+fn initials_look_at_three_authors_and_at_shorter_initials() {
+    let pdf = cite(
+        "@book{three, author = {Aal, Els and Bos, Els and Moss, Kim}, date = {2001}, title = {A}}
+         @book{moss, author = {Moss, Dana}, date = {2002}, title = {B}}
+         @book{long, author = {Smit, Kim Lou}, date = {2003}, title = {C}}
+         @book{short, author = {Smit, K.}, date = {2004}, title = {D}}",
+        "@three, @moss, @long, @short",
+    );
+
+    pdf.assert_contains("(Aal, Bos, and K. Moss 2001), (D. Moss 2002), (Smit 2003), (Smit 2004)");
+}
+
+#[test]
+fn a_newspaper_is_in_italics_in_the_text_and_in_the_bibliography() {
+    let file =
+        "@article{guardian, date = {2016-08-25}, title = {Births}, journaltitle = {The Guardian}}
+      @article{pear, author = {Pear, Robert}, date = {2010-02-27}, title = {Votes},
+        journaltitle = {New York Times}}";
+
+    let pdf = cite(file, "@guardian, @pear");
+
+    assert_eq!(
+        pdf.markup.matches("<i>The Guardian</i>").count(),
+        2,
+        "{}",
+        pdf.markup
+    );
+    assert!(
+        pdf.markup.contains("<i>New York Times</i>"),
+        "{}",
+        pdf.markup
+    );
+}
