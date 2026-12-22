@@ -17,3 +17,12 @@ fn a_table_has_its_title_above_it() {
 
     assert!(top(&pdf, "Tabel 1: Reizen per jaar") < top(&pdf, "Cel"));
 }
+
+#[test]
+fn a_box_is_an_illustration_of_its_own_kind() {
+    let body = "#illustration(kind: \"box\", title: [Werkwijze])[Inhoud]";
+
+    let pdf = render("", body);
+    assert!(top(&pdf, "Kader 1: Werkwijze") < top(&pdf, "Inhoud"));
+    render("lang: \"en\"", body).assert_contains("Box 1: Werkwijze");
+}
