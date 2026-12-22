@@ -673,3 +673,23 @@ fn repeated_editors_and_translators_become_one_dash() {
     english.assert_contains("and Kim Ee, eds. 1990. Tc. ———, eds. 1995. Td.");
     english.assert_contains("and Klaas Gg, trans. 1990. Te. ———, trans. 1995. Tf.");
 }
+
+#[test]
+fn quotation_marks_and_apostrophes_in_an_entry_are_curly() {
+    let pdf = cite(
+        "@book{obrien, author = {O'Brien, Kim}, date = {2001}, title = {'Real' Life in \"Town\"},
+           publisher = {L'Atelier}}
+         @article{such, author = {Moss, Kim}, date = {2002}, volume = {3}, pages = {1--2},
+           title = {'Such Stuff' and ``Dreams'' in \"God's\" Town}, journaltitle = {L'Homme}}
+         @book{hart, author = {'t Hart, Jan}, date = {2003}, title = {'t Hert en de jaren '80}}
+         @article{express, date = {2004-05-01}, title = {Nieuws}, journaltitle = {L'Express}}",
+        "@obrien, @such, @hart, @express",
+    );
+
+    pdf.assert_contains("(O’Brien 2001), (Moss 2002), (’t Hart 2003), (L’Express 2004)");
+    pdf.assert_contains("O’Brien, Kim. 2001. ‘Real’ Life in “Town”. L’Atelier.");
+    // Inside the quotation marks of a title there are single ones
+    pdf.assert_contains("“‘Such Stuff’ and ‘Dreams’ in ‘God’s’ Town.” L’Homme 3:1–2.");
+    pdf.assert_contains("’t Hert en de jaren ’80.");
+    pdf.assert_contains("L’Express. 2004. “Nieuws.”");
+}
