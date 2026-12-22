@@ -53,7 +53,7 @@
   // The label, such as ", red.", and the full stop after it
   let rest = label.join()
   if rest == "." { rest = with-stop(start, ".").slice(start.len()) }
-  if is-italic { emph(start) + rest } else { start + rest.replace(regex("\.\.$"), ".") }
+  if is-italic { emph(start) + rest } else { with-emphasis((start + rest).replace(regex("\.\.$"), ".")) }
 }
 
 /// Prints words from the bibliography file, maybe with the full stop after them.
@@ -93,7 +93,7 @@
   let suffix = suffixes.find(suffix => family.ends-with(" " + suffix))
   if suffix != none { family = family.slice(0, -suffix.len() - 1) }
   let surname = (prefix, family).filter(part => part != "").join(" ")
-  if surname in shared {
+  if lower(surname) in shared and initials != "" {
     initials + " " + curly(surname)
   } else if prefix != "" {
     curly(upper(surname.first()) + surname.slice(surname.first().len()))

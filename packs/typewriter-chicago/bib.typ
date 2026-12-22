@@ -105,6 +105,27 @@
   (entries: entries, strings: strings)
 }
 
+/// What an entry can take from another one, by its kind, as far as the template
+/// needs it. This is the list of Typst, which gives other kinds the last line.
+#let taken-fields = (
+  ("article suppperiodical", "author editor translator journaltitle issuetitle date"),
+  ("book mvbook", "author editor translator publisher date"),
+  ("booklet", "author editor"),
+  ("inbook bookinbook suppbook incollection suppcollection inreference", "author editor translator publisher booktitle date"),
+  ("inproceedings conference", "author editor organization publisher booktitle date"),
+  ("manual", "author editor organization publisher"),
+  ("misc software", "author editor organization"),
+  ("online electronic www", "author editor organization date"),
+  ("dataset", "author editor organization publisher date"),
+  ("mastersthesis phdthesis", "author school date"),
+  ("thesis report techreport", "author institution date"),
+  ("patent", "author date"),
+  ("unpublished", "author"),
+  ("proceedings mvproceedings", "editor organization publisher date"),
+  ("periodical", "editor issuetitle date"),
+  ("", "editor translator publisher date"),
+).map(((kinds, fields)) => (kinds: kinds.split(" "), fields: fields.split(" ")))
+
 /// The fields of the entry `key` in what `read-entries` gives, with its `kind`.
 /// What it lacks comes from the entries that it names as `crossref` or `xdata`.
 #let entry-fields(file, key) = {
@@ -116,11 +137,16 @@
     if given.kind in ("book", "collection", "periodical", "proceedings", "reference") and "title" in given {
       given = (journaltitle: given.title, booktitle: given.title) + given
     }
-    for name in ("title", "note", "kind") { let _ = given.remove(name, default: none) }
-    // In most kinds of entries Typst prefers the date of the other
-    if ("date" in given or "year" in given) and kind not in ("booklet", "manual", "misc", "unpublished") {
+    for (name, other-name) in (("journaltitle", "journal"), ("institution", "school"), ("school", "institution")) {
+      if name not in given and other-name in given { given.insert(name, given.at(other-name)) }
+    }
+    let taken = taken-fields.find(line => kind in line.kinds or line.kinds == ("",)).fields
+    // Typst prefers the date of the other
+    if "date" in taken and ("date" in given or "year" in given) {
+      taken.push("year")
       for name in ("date", "year") { let _ = fields.remove(name, default: none) }
     }
+    given = given.pairs().filter(((name, _)) => name in taken).to-dict()
     fields = given + fields
   }
   fields + (kind: kind)

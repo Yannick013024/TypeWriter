@@ -86,10 +86,12 @@
 /// The fields of an entry in a .bib file with only the names in `stand-ins` that
 /// belong to its kind, because Typst ignores the others.
 #let with-stand-ins(fields) = {
-  let (name, sources) = if fields.kind in ("article", "suppperiodical") {
+  let (name, sources) = if fields.kind == "article" {
     ("container", ("issuetitle", "journaltitle", "journal"))
   } else if fields.kind in ("inbook", "incollection", "inproceedings", "conference") {
     ("container", ("booktitle",))
+  } else if fields.kind in ("bookinbook", "suppbook", "suppperiodical", "suppcollection", "inreference") {
+    ("container", ())
   } else {
     ("organization", ("organization", "institution", "school"))
   }
@@ -208,7 +210,7 @@
     let full = without-empty(entries)
     return if full == entries { source } else { bytes(yaml.encode(full)) }
   }
-  let empty = regex("(?i)([,\s])(?:(?:author|editor|translator|date)\s*=\s*(?:\{\s*\}|\"\s*\")\s*,?\s*)+")
+  let empty = regex("(?i)([,\s])(?:(?:author|editor|translator|date)\s*=\s*(?:\{\s*\}|\"\s*\")\s*,?\s*(?:%[^\n]*\s*)?)+")
   let letter = regex("\\{\\\\(?:[`'^~=.\"]\\s*\\{?\\p{L}\\}?|[urHvdck]\\s*\\{\\p{L}\\}|(?:o|O|l|L|ae|AE|oe|OE|aa|AA))\\}")
   bytes(str(source).replace(empty, found => found.captures.first()).replace(letter, found => without-tex(found.text)))
 }
@@ -232,7 +234,7 @@
 #let sort-key(work) = {
   let people = work.people.map(one => fold(one.name) + "\u{2}" + fold(one.given))
   if work.others { people.push("et al") }
-  let names = if people.len() > 0 { people.join("\u{1}") } else { fold(work.stand-in) }
+  let names = if people.len() > 0 { people.join("\u{1}") } else { fold(work.stand-in) + "\u{2}" }
   let year = if work.year == none { "~" } else { work.year }
   (names, year, fold(work.title)).join("\u{0}")
 }
@@ -269,17 +271,18 @@
 /// The people that a citation of `work` names.
 #let cited-people(work) = if is-shortened(work) { work.people.slice(0, 1) } else { work.people }
 
-/// The surnames that more than one cited person has.
+/// The surnames that more than one cited person has, in small letters, because a
+/// prefix gets a capital in a citation.
 #let shared-surnames(works) = {
   let people = works.values().filter(work => work.cited).map(cited-people).flatten()
   people
     .filter(one => people.any(other => (
-      one.surname == other.surname
+      lower(one.surname) == lower(other.surname)
         and "" not in (one.initials, other.initials)
         and not one.initials.starts-with(other.initials)
         and not other.initials.starts-with(one.initials)
     )))
-    .map(person => person.surname)
+    .map(person => lower(person.surname))
     .dedup()
 }
 
@@ -290,8 +293,12 @@
   let shared = shared-surnames(works)
   let groups = (:)
   for (key, work) in works.pairs().filter(((_, work)) => work.year != none) {
-    let names = cited-people(work).map(one => if one.surname in shared { one.initials + one.surname } else { one.surname })
-    let citation = repr((names, work.others or is-shortened(work), if names == () { work.stand-in }, work.year))
+    let names = cited-people(work).map(one => {
+      let surname = lower(one.surname)
+      if surname in shared { one.initials + " " + surname } else { surname }
+    })
+    if names == () { names = (lower(work.stand-in),) }
+    let citation = repr((names, work.others or is-shortened(work), work.year))
     groups.insert(citation, groups.at(citation, default: ()) + (key,))
   }
   let letters = (:)
@@ -301,11 +308,13 @@
   letters
 }
 
-/// The keys of works with the same people as the work before in the bibliography.
+/// The keys of works with the same names as the work before in the bibliography.
 #let repeated(works) = {
-  let names = works.pairs().map(((key, work)) => (
-    key: key,
-    names: if work.people == () and work.stand-in == work.title { key } else if work.people == () { work.stand-in } else { (work.others, work.people.map(one => (one.surname, one.given, one.suffix))) },
-  ))
-  names.zip((none,) + names).filter(((here, before)) => before != none and here.names == before.names).map(((here, _)) => here.key)
+  let names(work) = {
+    if work.people != () { return (work.others, work.people.map(one => (one.surname, one.given, one.suffix))) }
+    // A title is printed again, because it isn't a name
+    if work.stand-in != work.title { (false, ((work.stand-in, "", ""),)) }
+  }
+  let list = works.pairs().map(((key, work)) => (key, names(work)))
+  list.zip(((none, none),) + list).filter(((here, before)) => here.last() != none and here.last() == before.last()).map(((here, _)) => here.first())
 }
