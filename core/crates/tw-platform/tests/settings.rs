@@ -291,3 +291,21 @@ fn reading_never_changes_the_file() {
 
     assert_eq!(fs::read_to_string(&path).unwrap(), unusual);
 }
+
+#[test]
+fn a_comment_above_a_changed_setting_survives() {
+    let dir = TempDir::new();
+    let path = dir.path().join("settings.toml");
+    let before =
+        "# I like dark\ntheme = \"light\"\n\n[shortcuts]\n# export\n\"file.export\" = \"A\"\n";
+    fs::write(&path, before).unwrap();
+
+    settings::update(dir.path(), |settings| {
+        settings.theme = Theme::Dark;
+        settings.shortcuts.insert("file.export".into(), "B".into());
+    })
+    .unwrap();
+
+    let after = before.replace("light", "dark").replace("\"A\"", "\"B\"");
+    assert_eq!(fs::read_to_string(&path).unwrap(), after);
+}
