@@ -648,3 +648,28 @@ fn a_year_on_its_own_has_its_letter() {
 
     pdf.assert_contains("Okely (1983b, 80) en (Okely 1983a).");
 }
+
+#[test]
+fn repeated_editors_and_translators_become_one_dash() {
+    let entry = |key: &str, role: &str, names: &str, year: u32| {
+        format!("@book{{{key}, {role} = {{{names}}}, date = {{{year}}}, title = {{T{key}}}}}\n")
+    };
+    let two = "Aa, Piet and Bb, Klaas";
+    let three = "Cc, Piet and Dd, Klaas and Ee, Kim";
+    let four = "Ff, Piet and Gg, Klaas";
+    let file = entry("a", "editor", two, 1990)
+        + &entry("b", "editor", two, 1995)
+        + &entry("c", "editor", three, 1990)
+        + &entry("d", "editor", three, 1995)
+        + &entry("e", "translator", four, 1990)
+        + &entry("f", "translator", four, 1995);
+
+    let dutch = cite_with("", &file, "@a, @b, @c, @d, @e, @f");
+    dutch.assert_contains("Aa, Piet, en Klaas Bb, red. 1990. Ta. ———, red. 1995. Tb.");
+    dutch.assert_contains("en Kim Ee, red. 1990. Tc. ———, red. 1995. Td.");
+    dutch.assert_contains("en Klaas Gg, vert. 1990. Te. ———, vert. 1995. Tf.");
+    let english = cite(&file, "@a, @b, @c, @d, @e, @f");
+    english.assert_contains("Aa, Piet, and Klaas Bb, eds. 1990. Ta. ———, eds. 1995. Tb.");
+    english.assert_contains("and Kim Ee, eds. 1990. Tc. ———, eds. 1995. Td.");
+    english.assert_contains("and Klaas Gg, trans. 1990. Te. ———, trans. 1995. Tf.");
+}
