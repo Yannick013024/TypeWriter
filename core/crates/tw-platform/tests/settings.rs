@@ -309,3 +309,16 @@ fn a_comment_above_a_changed_setting_survives() {
     let after = before.replace("light", "dark").replace("\"A\"", "\"B\"");
     assert_eq!(fs::read_to_string(&path).unwrap(), after);
 }
+
+#[test]
+fn a_write_keeps_the_file_permissions() {
+    let dir = TempDir::new();
+    let path = dir.path().join("settings.toml");
+    fs::write(&path, CUSTOM_FILE).unwrap();
+    fs::set_permissions(&path, Permissions::from_mode(0o600)).unwrap();
+
+    settings::update(dir.path(), |settings| settings.theme = Theme::Light).unwrap();
+
+    let mode = fs::metadata(&path).unwrap().permissions().mode() & 0o777;
+    assert_eq!(format!("{mode:o}"), "600");
+}
