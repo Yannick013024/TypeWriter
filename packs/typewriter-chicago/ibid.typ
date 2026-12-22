@@ -20,7 +20,7 @@
   let list = ()
   let adjacent = false
   for it in elements(body, whole: (ref, cite)) {
-    if it.func() in (sequence, space) { continue }
+    if it.func() in (sequence, space) or it.at("form", default: "normal") == none { continue }
     let key = citation-key(it, works)
     if key != none {
       if adjacent { list.last().alone = false }
