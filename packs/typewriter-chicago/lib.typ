@@ -36,8 +36,10 @@
   let source = quotation.attribution
   if source == none { return }
   if type(source) == label { return [ #cite(source)] }
-  // A citation has parentheses of its own, also after it became "(ibid.)"
-  let complete = cited-keys(source).len() > 0 or plain(source).trim().starts-with("(")
+  // A citation has parentheses of its own, also after it became "(ibid.)", but a
+  // year has none
+  let is-year = source.func() == cite and source.at("form", default: none) == "year"
+  let complete = (cited-keys(source).len() > 0 and not is-year) or plain(source).trim().starts-with("(")
   if complete [ #source] else [ (#source)]
 }
 
