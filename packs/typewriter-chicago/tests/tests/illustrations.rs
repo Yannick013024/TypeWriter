@@ -104,3 +104,14 @@ fn a_table_inside_something_else_can_be_marked_as_a_table() {
 
     assert!(top(&pdf, "Tabel 1: Een") < top(&pdf, "Cel"));
 }
+
+#[test]
+fn a_source_line_directly_follows_the_table() {
+    let pdf = render(
+        "",
+        "#illustration(table[Cel], title: [Een], source: [Telling])",
+    );
+
+    let distance = top(&pdf, "Bron:") - top(&pdf, "Cel");
+    assert!(distance < 1.7 * 20.7, "{distance} pt");
+}
