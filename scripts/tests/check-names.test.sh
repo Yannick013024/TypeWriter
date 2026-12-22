@@ -34,4 +34,8 @@ new_repo
 echo "Made for Acmeville" >"$repo/notes.md"
 expect "finds a name in file contents" 1 "notes.md"
 
+new_repo
+echo "made for ACMEVILLE" >"$repo/notes.md"
+expect "ignores case" 1 "notes.md"
+
 exit $((failures > 0))
