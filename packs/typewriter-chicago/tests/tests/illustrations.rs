@@ -26,3 +26,25 @@ fn a_box_is_an_illustration_of_its_own_kind() {
     assert!(top(&pdf, "Kader 1: Werkwijze") < top(&pdf, "Inhoud"));
     render("lang: \"en\"", body).assert_contains("Box 1: Werkwijze");
 }
+
+#[test]
+fn a_figure_has_its_title_below_it_and_every_kind_its_own_numbers() {
+    let pdf = render(
+        "",
+        "#illustration(table[Cel], title: [Een])
+         #illustration(rect[Kaart], title: [Twee]) <kaart>
+         #illustration(rect[Grafiek], title: [Drie])
+         #illustration(kind: \"box\", title: [Vier])[Tekst]
+         Zie @kaart.",
+    );
+
+    assert!(top(&pdf, "Kaart") < top(&pdf, "Figuur 1: Twee"));
+    for title in [
+        "Tabel 1: Een",
+        "Figuur 2: Drie",
+        "Kader 1: Vier",
+        "Zie Figuur 1.",
+    ] {
+        pdf.assert_contains(title);
+    }
+}
