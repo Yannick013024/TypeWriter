@@ -775,3 +775,23 @@ fn a_conference_paper_names_the_book_it_is_in() {
     );
     pdf.assert_contains("“Vuur.” Paper presented at the annual meeting, Utrecht. In Fires.");
 }
+
+#[test]
+fn a_website_without_an_author_goes_by_its_organisation() {
+    let pdf = cite(
+        "@online{who, organization = {World Health Organization}, date = {2001}, title = {Water},
+          url = {https://example.org/water}}",
+        "@who",
+    );
+
+    pdf.assert_contains("(World Health Organization 2001)");
+    pdf.assert_contains("World Health Organization. 2001. “Water.” https:");
+    assert_eq!(
+        pdf.markup
+            .matches("<i>World Health Organization</i>")
+            .count(),
+        2,
+        "{}",
+        pdf.markup
+    );
+}
