@@ -9,6 +9,11 @@ cd "${1:-$(dirname "$0")/..}"
 names=spec/forbidden-names.txt
 found=0
 
+if [[ ! -s $names ]]; then
+  echo "$names is missing or empty." >&2
+  exit 2
+fi
+
 if git grep --ignore-case --line-number --fixed-strings -f "$names" -- ':!spec'; then
   found=1
 fi
