@@ -215,3 +215,9 @@ fn shortcuts(table: &dyn TableLike) -> BTreeMap<String, String> {
         .filter_map(|(command, shortcut)| Some((command.to_owned(), shortcut.as_str()?.to_owned())))
         .collect()
 }
+
+/// Changes settings and writes them to the app data directory `dir`.
+///
+/// The file is read again first, so changes that were made outside the app are
+/// kept.
+pub fn update(_dir: &Path, _change: impl FnOnce(&mut Settings)) {}

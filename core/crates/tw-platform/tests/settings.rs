@@ -91,3 +91,12 @@ fn an_invalid_value_falls_back_to_the_default_of_that_key() {
         assert_eq!(settings::load(dir.path()), Settings::default(), "{case}");
     }
 }
+
+#[test]
+fn every_key_survives_a_round_trip() {
+    let dir = TempDir::new();
+
+    settings::update(dir.path(), |settings| *settings = custom_settings());
+
+    assert_eq!(settings::load(dir.path()), custom_settings());
+}
