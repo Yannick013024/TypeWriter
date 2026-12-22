@@ -1,6 +1,6 @@
 //! Quotations in the text and block quotations (P1.3).
 
-use typewriter_chicago_tests::render;
+use typewriter_chicago_tests::{assert_close, render};
 
 #[test]
 fn a_quotation_has_single_marks_in_both_languages() {
@@ -19,4 +19,19 @@ fn quotations_inside_a_quotation_alternate() {
     let pdf = render("", "#quote[een #quote[twee #quote[drie]] vier]");
 
     assert_eq!(pdf.body(2)[0].text, "‘een “twee ‘drie’” vier’");
+}
+
+const BLOCK: &str = "Voor.\n\n#quote(block: true)[#lorem(40) #quote[los woord].]\n\nNa.";
+
+#[test]
+fn a_block_quotation_is_indented_on_both_sides() {
+    let pdf = render("justify: true", BLOCK);
+
+    let lines = pdf.body(2);
+    let quotation = &lines[1..lines.len() - 1];
+    assert!(quotation.len() > 2);
+    for line in quotation {
+        assert_close(line.left, 108.0);
+        assert!(line.right < 595.3 - 108.0 + 3.0, "{line:?}");
+    }
 }
