@@ -196,8 +196,8 @@
   }
 }
 
-/// A bibliography file without empty names and dates, which Typst doesn't take
-/// for missing ones.
+/// A bibliography file without what Typst misunderstands: empty names and dates,
+/// and accented letters in braces, such as "{\\'A}" at the start of a surname.
 #let clean(source) = {
   if type(source) != bytes { return source }
   if not is-bib(source) {
@@ -206,7 +206,8 @@
     return if full == entries { source } else { bytes(yaml.encode(full)) }
   }
   let empty = regex("(?i)([,\s])(?:(?:author|editor|translator|date)\s*=\s*(?:\{\s*\}|\"\s*\")\s*,?\s*)+")
-  bytes(str(source).replace(empty, found => found.captures.first()))
+  let letter = regex("\\{\\\\(?:[`'^~=.\"]\\s*\\{?\\p{L}\\}?|[urHvdck]\\s*\\{\\p{L}\\}|(?:o|O|l|L|ae|AE|oe|OE|aa|AA))\\}")
+  bytes(str(source).replace(empty, found => found.captures.first()).replace(letter, found => without-tex(found.text)))
 }
 
 /// `body` with clean files in its bibliographies.
