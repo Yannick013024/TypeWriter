@@ -35,3 +35,13 @@ fn a_block_quotation_is_indented_on_both_sides() {
         assert!(line.right < 595.3 - 108.0 + 3.0, "{line:?}");
     }
 }
+
+#[test]
+fn a_blank_line_surrounds_a_block_quotation() {
+    let pdf = render("", BLOCK);
+
+    let lines = pdf.body(2);
+    let last = lines.len() - 1;
+    assert_close(lines[1].bottom - lines[0].bottom, 2.0 * 20.7);
+    assert_close(lines[last].bottom - lines[last - 1].bottom, 2.0 * 20.7);
+}
