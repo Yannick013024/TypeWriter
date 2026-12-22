@@ -126,3 +126,18 @@ fn the_starter_document_of_a_thesis_compiles() {
     pdf.assert_contains("Inhoudsopgave");
     pdf.assert_contains("Bibliografie");
 }
+
+#[test]
+fn a_bibliography_by_file_name_is_an_error() {
+    let error = Project::new()
+        .file("references.bib", "@book{moss, title = {Water}}")
+        .try_compile(
+            "#import \"@local/typewriter-chicago:1.0.0\": chicago\n\
+             #show: chicago.with(title: [T], author: [A])\n\
+             @moss #bibliography(\"references.bib\")",
+        )
+        .expect_err("the document should not compile");
+
+    let advice = r#"use bibliography(read("references.bib", encoding: none))"#;
+    assert!(error.contains(advice), "{error}");
+}
