@@ -34,6 +34,9 @@
       <substitute>
         <names variable="editor"/>
         <names variable="translator"/>
+        <text variable="container-title" font-style="italic"/>
+        <text variable="publisher"/>
+        <text variable="title"/>
       </substitute>
     </names>
   </macro>
@@ -43,6 +46,9 @@
       <substitute>
         <names variable="editor"/>
         <names variable="translator"/>
+        <text variable="container-title" font-style="italic"/>
+        <text variable="publisher"/>
+        <text variable="title"/>
       </substitute>
     </names>
   </macro>
