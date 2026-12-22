@@ -1,0 +1,246 @@
+//! The order and layout of the bibliography, and the 3-em dash (P1.3).
+
+use typewriter_chicago_tests::samples::{KELLY, KONING, OKELY};
+use typewriter_chicago_tests::{assert_close, cite, cite_with};
+
+#[test]
+fn the_bibliography_ignores_a_surname_prefix_when_sorting() {
+    let pdf = cite(KONING, "@moss @anne @martijn @jansen");
+
+    assert_eq!(
+        pdf.entries(),
+        [
+            "Jansen, Kim. 2010. Vuur.",
+            "Koning, Anne de. 2013. Dorpen.",
+            "Koning, Martijn de. 2012. Steden.",
+            "Moss, Kim. 2011. Water.",
+        ]
+    );
+}
+
+const JENKINS: &str = "@book{both, author = {Jenkins, Richard and Abel, Kim}, date = {1990},
+  title = {Together}}
+@book{social, author = {Jenkins, Richard}, date = {2004}, title = {Social Identity}}
+@book{ethnicity, author = {Jenkins, Richard}, date = {1997}, title = {Rethinking Ethnicity}}
+@book{again, author = {Jenkins, Richard and Abel, Kim}, date = {1995}, title = {Again}}";
+
+#[test]
+fn a_repeated_author_becomes_a_long_dash() {
+    let pdf = cite(JENKINS, "@both @social @ethnicity @again");
+
+    assert_eq!(
+        pdf.entries(),
+        [
+            "Jenkins, Richard. 1997. Rethinking Ethnicity.",
+            "———. 2004. Social Identity.",
+            "Jenkins, Richard, and Kim Abel. 1990. Together.",
+            "———. 1995. Again.",
+        ]
+    );
+}
+
+const GROUPS: &str = "@book{a, author = {Aa, K. and Bb, A. and Cc, K.}, date = {2001}, title = {A}}
+@book{b, author = {Aa, K. and Bb, A. and Cc, K.}, date = {2002}, title = {B}}
+@book{c, author = {Aa, K. and Dd, A. and Ee, K.}, date = {2000}, title = {C}}
+@book{d, author = {Aa, K. and Ab, Z.}, date = {2003}, title = {D}}
+@book{e, translator = {Zz, K.}, date = {2001}, title = {E}}
+@book{f, translator = {Zz, K.}, date = {2002}, title = {F}}";
+
+#[test]
+fn groups_of_authors_are_sorted_by_surname_in_both_languages() {
+    let titles = |arguments| {
+        let pdf = cite_with(arguments, GROUPS, "@a @b @c @d @e @f");
+        let text = pdf
+            .body(2)
+            .iter()
+            .map(|line| line.text.as_str())
+            .collect::<Vec<_>>();
+        text.iter()
+            .filter_map(|line| line.split(". 200").nth(1))
+            .map(|rest| rest[3..4].to_string())
+            .collect::<String>()
+    };
+
+    assert_eq!(titles("lang: \"en\""), "DABCEF");
+    assert_eq!(titles(""), "DABCEF");
+}
+
+#[test]
+fn a_repeated_group_or_translator_becomes_one_dash() {
+    let pdf = cite_with("", GROUPS, "@a @b @e @f");
+
+    pdf.assert_contains("Aa, K., A. Bb, en K. Cc. 2001. A. ———. 2002. B.");
+    pdf.assert_contains("Zz, K., vert. 2001. E. ———, vert. 2002. F.");
+}
+
+#[test]
+fn entries_have_a_hanging_indent_and_the_line_distance_of_the_text() {
+    let pdf = cite(KELLY, "@kelly");
+
+    let lines = pdf.body(2);
+    let first = lines
+        .iter()
+        .position(|line| line.text.starts_with("Kelly, John"))
+        .unwrap();
+    assert_close(lines[first].left, 72.0);
+    for later in &lines[first + 1..] {
+        assert!(later.left > 72.0 + 12.0, "no hanging indent: {later:?}");
+    }
+    // Italics have a slightly different height
+    let distance = lines[first + 1].bottom - lines[first].bottom;
+    assert!((distance - 20.7).abs() < 0.5, "{distance} pt between lines");
+}
+
+#[test]
+fn repeated_editors_and_translators_become_one_dash() {
+    let entry = |key: &str, role: &str, names: &str, year: u32| {
+        format!("@book{{{key}, {role} = {{{names}}}, date = {{{year}}}, title = {{T{key}}}}}\n")
+    };
+    let two = "Aa, Piet and Bb, Klaas";
+    let three = "Cc, Piet and Dd, Klaas and Ee, Kim";
+    let four = "Ff, Piet and Gg, Klaas";
+    let file = entry("a", "editor", two, 1990)
+        + &entry("b", "editor", two, 1995)
+        + &entry("c", "editor", three, 1990)
+        + &entry("d", "editor", three, 1995)
+        + &entry("e", "translator", four, 1990)
+        + &entry("f", "translator", four, 1995);
+
+    let dutch = cite_with("", &file, "@a, @b, @c, @d, @e, @f");
+    dutch.assert_contains("Aa, Piet, en Klaas Bb, red. 1990. Ta. ———, red. 1995. Tb.");
+    dutch.assert_contains("en Kim Ee, red. 1990. Tc. ———, red. 1995. Td.");
+    dutch.assert_contains("en Klaas Gg, vert. 1990. Te. ———, vert. 1995. Tf.");
+    let english = cite(&file, "@a, @b, @c, @d, @e, @f");
+    english.assert_contains("Aa, Piet, and Klaas Bb, eds. 1990. Ta. ———, eds. 1995. Tb.");
+    english.assert_contains("and Kim Ee, eds. 1990. Tc. ———, eds. 1995. Td.");
+    english.assert_contains("and Klaas Gg, trans. 1990. Te. ———, trans. 1995. Tf.");
+}
+
+#[test]
+fn a_surname_prefix_with_a_capital_or_apostrophe_is_ignored_when_sorting() {
+    let names = [
+        "van 't Hof, Jan",
+        "De Boeck, Filip",
+        "Van Maanen, John",
+        "'t Hart, Maarten",
+        "in 't Veld, Roel",
+        "Le Guin, Ursula",
+        "Van der Geest, Sjaak",
+        "{Van den} {Berg}, Jan",
+        "van de {C}asteele, Jan",
+        "Van, Kim",
+        "Ursula de la Vega Ruiz",
+        "{De Wereld}",
+        "Adams, A.",
+        "Hall, B.",
+        "Hoek, C.",
+        "Zeeman, D.",
+    ];
+    let mut file = String::new();
+    let mut body = String::new();
+    for (index, name) in names.iter().enumerate() {
+        file +=
+            &format!("@book{{k{index}, author = {{{name}}}, title = {{T}}, date = {{2001}}}}\n");
+        body += &format!("@k{index}, ");
+    }
+
+    let pdf = cite(&file, &body);
+
+    // Typst puts the prefix after the first name
+    let expected = [
+        "Adams, A.",
+        "Berg, Jan Van den",
+        "Boeck, Filip De",
+        "Casteele, Jan van de",
+        "Geest, Sjaak Van der",
+        "Guin, Ursula Le",
+        "Hall, B.",
+        "Hart, Maarten ’t",
+        "Hoek, C.",
+        "Hof, Jan van ’t",
+        "Maanen, John Van",
+        "Van, Kim",
+        "Vega Ruiz, Ursula de la",
+        "Veld, Roel in ’t",
+        "De Wereld.",
+        "Zeeman, D.",
+    ];
+    let entries = pdf.entries();
+    assert_eq!(entries.len(), expected.len(), "{entries:#?}");
+    for (entry, name) in entries.iter().zip(expected) {
+        assert!(entry.starts_with(name), "{name} in {entries:#?}");
+    }
+}
+
+#[test]
+fn a_work_without_people_has_the_place_of_the_name_that_is_printed() {
+    // Typst ignores the fields that don't belong to the kind of entry
+    let file =
+        "@misc{title, title = {Molens}, booktitle = {Aa}, journaltitle = {Bb}, date = {2001}}
+      @article{special, title = {Cc}, journaltitle = {Etnofoor}, issuetitle = {Nieuwe Molens},
+        institution = {Aa}, date = {2001}}
+      @article{issue, title = {Dd}, journaltitle = {Molens}, organization = {Aa}, date = {2001}}
+      @report{report, title = {Aa}, institution = {Raad}, publisher = {Aa}, date = {2001}}
+      @online{site, title = {Aa}, organization = {Raad}, institution = {Aa}, date = {2001}}";
+
+    let pdf = cite(file, "@title, @special, @issue, @report, @site");
+
+    pdf.assert_contains("(“Molens” 2001b), (Nieuwe Molens 2001), (Molens 2001a), (Raad 2001a),");
+    let names: Vec<_> = pdf
+        .entries()
+        .iter()
+        .map(|entry| entry.split(" 2001").next().unwrap().to_string())
+        .collect();
+    assert_eq!(
+        names,
+        ["Molens.", "“Molens.”", "Nieuwe Molens.", "Raad.", "———."]
+    );
+}
+
+#[test]
+fn an_article_does_not_count_when_sorting_newspapers_organisations_and_titles() {
+    let file = "@article{a, title = {Tt}, journaltitle = {The Guardian}, date = {2001}}
+      @book{b, author = {{De Hoge Raad}}, title = {Tt}, date = {2001}}
+      @article{c, title = {Tt}, journaltitle = {Forum}, date = {2001}}
+      @book{d, author = {Moss, Kim}, title = {The Aim}, date = {2001}}
+      @book{e, author = {Moss, Kim}, title = {Boats}, date = {2001}}
+      @book{f, author = {Moss, Kim}, title = {``An Account''}, date = {2001}}";
+
+    let pdf = cite(file, "@a, @b, @c, @d, @e, @f");
+
+    pdf.assert_contains("(Moss 2001b), (Moss 2001c), (Moss 2001a)");
+    let starts: Vec<_> = pdf
+        .entries()
+        .iter()
+        .map(|entry| entry[..6].to_string())
+        .collect();
+    assert_eq!(starts[..4], ["Forum.", "The Gu", "De Hog", "Moss, "]);
+}
+
+#[test]
+fn a_full_citation_in_the_text_has_no_dash() {
+    let pdf = cite(
+        OKELY,
+        "@market #footnote[#cite(<gypsies>, form: \"full\")] #cite(<later>, form: \"full\")",
+    );
+
+    pdf.assert_contains("Okely, Judith. 1983a. Gypsies.");
+    pdf.assert_contains("Okely, Judith. 1996. Culture.");
+    assert_eq!(pdf.text().matches("———").count(), 2, "{}", pdf.text());
+}
+
+#[test]
+fn an_organisation_is_sorted_by_all_of_its_name() {
+    let file = "@book{a, author = {{Van Dale Uitgevers}}, title = {Tt}, date = {2001}}
+      @book{b, author = {Moss, Kim}, title = {Tt}, date = {2001}}
+      @book{c, author = {Zee, Els}, title = {Tt}, date = {2001}}";
+
+    let pdf = cite(file, "@a @b @c");
+
+    let expected = [
+        "Moss, Kim. 2001. Tt.",
+        "Van Dale Uitgevers. 2001. Tt.",
+        "Zee, Els. 2001. Tt.",
+    ];
+    assert_eq!(pdf.entries(), expected);
+}

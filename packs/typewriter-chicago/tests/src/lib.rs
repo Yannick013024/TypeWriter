@@ -1,6 +1,7 @@
 //! Helpers for the tests of the TypeWriter Chicago pack.
 
 mod pdf;
+pub mod samples;
 
 pub use pdf::{Line, Pdf, assert_close};
 
