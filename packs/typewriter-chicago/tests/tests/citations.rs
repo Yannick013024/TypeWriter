@@ -342,3 +342,19 @@ fn authors_with_the_same_surname_get_initials() {
 
     pdf.assert_contains("(A. de Koning 2013; M. de Koning 2012; Moss 2011)");
 }
+
+#[test]
+fn initials_only_for_different_people_that_are_named() {
+    let entries = "@book{a, author = {Kim de Koning}, date = {2001}, title = {A}}
+      @book{b, author = \"de Koning, K.\", date = 2002, title = {B}}
+      @book{c, author = {Lans, Dana and Cole, Eli and Dunn, Fay and de Koning, Anne},
+        date = {2003}, title = {C}}
+      @book{d, author = {de Koning, Zoe}, date = {2004}, title = {D}}
+      @book{e, editor = {Lans, Pim}, date = {2005}, title = {{E}} }";
+
+    // The same person twice, a hidden fourth author and a work that is not cited
+    cite(entries, "@a @b @c").assert_contains("(De Koning 2001; De Koning 2002; Lans et al. 2003)");
+    cite(entries, "@a @c @d @e").assert_contains(
+        "(K. de Koning 2001; D. Lans et al. 2003; Z. de Koning 2004; P. Lans 2005)",
+    );
+}
