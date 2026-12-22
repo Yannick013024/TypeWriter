@@ -1210,3 +1210,28 @@ fn a_formula_in_a_name_or_title_shows_no_key_and_keeps_the_style() {
         assert!(pdf.markup.contains(italic), "{italic}: {}", pdf.markup);
     }
 }
+
+#[test]
+fn a_full_citation_in_the_text_has_no_dash() {
+    let pdf = cite(
+        OKELY,
+        "@market #footnote[#cite(<gypsies>, form: \"full\")] #cite(<later>, form: \"full\")",
+    );
+
+    pdf.assert_contains("Okely, Judith. 1983a. Gypsies.");
+    pdf.assert_contains("Okely, Judith. 1996. Culture.");
+    assert_eq!(pdf.text().matches("———").count(), 2, "{}", pdf.text());
+}
+
+#[test]
+fn a_name_that_ends_with_a_full_stop_gets_no_second_one() {
+    let file = "@online{apple, organization = {Apple Inc.}, title = {T}, date = {2009}}
+      @article{who, title = {T}, journaltitle = {Who Cares?}, date = {2010}}
+      @book{penguin, title = {T}, publisher = {Penguin Ltd.}, date = {2011}}";
+
+    let pdf = cite(file, "@apple, @who, @penguin");
+
+    pdf.assert_contains("Apple Inc. 2009.");
+    pdf.assert_contains("Who Cares? 2010.");
+    pdf.assert_contains("Penguin Ltd. 2011.");
+}
