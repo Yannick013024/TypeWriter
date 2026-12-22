@@ -94,21 +94,24 @@
       </if>
     </choose>
   </macro>
+  <macro name="in-book">
+    <group delimiter=", ">
+      <group delimiter=" ">
+        <text term="in" text-case="capitalize-first"/>
+        <text variable="container-title" prefix="&#xE00C;" suffix="&#xE00D;"/>
+      </group>
+      <names variable="editor translator" delimiter=", ">
+        <label form="verb" suffix=" "/>
+        <name and="text"/>
+      </names>
+      <text variable="page"/>
+    </group>
+  </macro>
   <!-- What the work is part of, and who else worked on it -->
   <macro name="container">
     <choose>
       <if type="chapter">
-        <group delimiter=", ">
-          <group delimiter=" ">
-            <text term="in" text-case="capitalize-first"/>
-            <text variable="container-title" prefix="&#xE00C;" suffix="&#xE00D;"/>
-          </group>
-          <names variable="editor translator" delimiter=", ">
-            <label form="verb" suffix=" "/>
-            <name and="text"/>
-          </names>
-          <text variable="page"/>
-        </group>
+        <text macro="in-book"/>
       </if>
       <else-if type="article-journal" variable="volume" match="all">
         <group delimiter=" ">
@@ -166,13 +169,16 @@
         </choose>
       </else-if>
       <else-if type="paper-conference">
-        <group delimiter=", ">
-          <group delimiter=" ">
-            <text term="presented at"/>
-            <text variable="event-title" prefix="&#xE012;" suffix="&#xE013;"/>
+        <group delimiter=". ">
+          <group delimiter=", ">
+            <group delimiter=" ">
+              <text term="presented at"/>
+              <text variable="event-title" prefix="&#xE012;" suffix="&#xE013;"/>
+            </group>
+            <text variable="event-place" prefix="&#xE012;" suffix="&#xE013;"/>
+            <date variable="event-date" form="numeric"/>
           </group>
-          <text variable="event-place" prefix="&#xE012;" suffix="&#xE013;"/>
-          <date variable="event-date" form="numeric"/>
+          <text macro="in-book"/>
         </group>
       </else-if>
       <else-if type="thesis">
