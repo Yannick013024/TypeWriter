@@ -40,10 +40,30 @@ class _TypeWriterAppState extends State<TypeWriterApp> {
                 ),
                 if (snapshot.data case final start?)
                   Text('Version ${start.version}'),
+                if (snapshot.error case final error?)
+                  _ErrorText('TypeWriter could not start: $error'),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ErrorText extends StatelessWidget {
+  const _ErrorText(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: SelectableText(
+        message,
+        textAlign: TextAlign.center,
+        style: TextStyle(color: Theme.of(context).colorScheme.error),
       ),
     );
   }
