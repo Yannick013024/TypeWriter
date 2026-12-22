@@ -1323,3 +1323,70 @@ fn a_suffix_is_only_in_the_bibliography() {
     pdf.assert_contains("(M. L. King 1967), (A. King 1967), (Davis 1968)");
     pdf.assert_contains("King, Martin Luther, Jr. 1967. Aa.");
 }
+
+#[test]
+fn an_entry_takes_only_what_belongs_to_its_kind_from_another() {
+    let file = "@book{parent, author = {Aal, Els}, editor = {Bos, Els}, translator = {Cole, Els},
+        publisher = {Sage}, school = {Dorp}, title = {Parent}, date = {2001}}
+      @reference{a, title = {Aa}, crossref = {parent}, date = {1990}}
+      @misc{b, title = {Bb}, crossref = {parent}, date = {1990}}
+      @thesis{c, title = {Cc}, xdata = {none, parent}}
+      @patent{d, author = {Dunn, Els}, title = {Dd}, crossref = {parent}}
+      @suppbook{e, organization = {Zee}, title = {Ee}, date = {2001}}";
+
+    let pdf = cite(file, "@a, @b, @c, @d, @e, @parent");
+
+    pdf.assert_contains("(Bos 2001), (Aal 1990), (Aal 2001a), (Dunn 2001), (Ee 2001), (Aal 2001b)");
+    let entries = entries(&pdf);
+    let starts = [
+        "Aal, Els. 1990",
+        "———. 2001a",
+        "———. 2001b",
+        "Bos",
+        "Dunn",
+        "Ee",
+    ];
+    for (entry, start) in entries.iter().zip(starts) {
+        assert!(entry.starts_with(start), "{start} in {entries:#?}");
+    }
+}
+
+#[test]
+fn an_empty_field_can_have_comments_around_it() {
+    let file = "@book{a, % one
+        author = {}, % two
+        editor = {Pot, Jan}, title = {Aa}, % three
+        date = {} % four
+      }";
+
+    cite(file, "@a").assert_contains("(Pot)");
+}
+
+#[test]
+fn the_same_printed_name_is_the_same_name() {
+    let file = "@book{a, author = {{World Bank}}, title = {Aa}, date = {2001}}
+      @online{b, organization = {World Bank}, title = {Bb}, date = {2001}}
+      @book{c, publisher = {World Bank}, title = {Cc}, date = {2001}}
+      @book{d, author = {de Koning, Anne}, title = {Dd}, date = {2002}}
+      @book{e, author = {De Koning, Bo}, title = {Ee}, date = {2002}}
+      @book{f, author = {Moss, Kim}, title = {Ff}, date = {2003}}
+      @book{g, author = {Moss, Dana}, title = {Gg}, date = {2003}}
+      @book{h, author = {{Moss}}, title = {Hh}, date = {2003}}";
+
+    let pdf = cite(file, "@a, @b, @c, @d, @e, @f, @g, @h");
+
+    pdf.assert_contains("(World Bank 2001a), (World Bank 2001b), (World Bank 2001c),");
+    pdf.assert_contains("(A. de Koning 2002), (B. De Koning 2002),");
+    pdf.assert_contains("(K. Moss 2003), (D. Moss 2003), (Moss 2003)");
+    pdf.assert_contains("World Bank. 2001a. Aa. ———. 2001b. “Bb.” ———. 2001c. Cc.");
+}
+
+#[test]
+fn a_title_in_the_place_of_a_name_keeps_its_italics() {
+    let file = "@book{a, title = {On \\emph{Water}}, date = {2001}}";
+
+    let pdf = cite(file, "@a");
+
+    pdf.assert_contains("On Water. 2001.");
+    assert_eq!(pdf.markup.matches("<i>Water").count(), 2, "{}", pdf.markup);
+}
