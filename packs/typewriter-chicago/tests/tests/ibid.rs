@@ -38,3 +38,30 @@ fn next_to_another_citation_the_full_form_is_used() {
         "Een (Okely 1983). Twee (Okely 1983, 5; Moss 2011, 7). Drie (Moss 2011). Vier (ibid.).",
     );
 }
+
+#[test]
+fn citations_in_a_footnote_follow_the_text() {
+    let pdf = cite(
+        "",
+        "Een @okely[4]. Twee.#footnote[Zie @okely[5].] Drie @okely. Vier.#footnote[Zie @moss.] \\
+         Vijf @okely.",
+    );
+
+    pdf.assert_contains("Een (Okely 1983, 4).");
+    pdf.assert_contains("Drie (ibid.).");
+    pdf.assert_contains("Vijf (Okely 1983).");
+    pdf.assert_contains("Zie (ibid., 5).");
+    pdf.assert_contains("Zie (Moss 2011).");
+}
+
+#[test]
+fn citations_with_the_name_in_the_sentence_stay_complete() {
+    let pdf = cite(
+        "",
+        "#cite(<okely>, form: \"prose\", supplement: [3]). Twee @okely[4]. \
+         #cite(<okely>, form: \"prose\") en #cite(<moss>, form: \"author\") stelt \
+         #cite(<moss>, form: \"year\").",
+    );
+
+    pdf.assert_contains("Okely (1983, 3). Twee (ibid., 4). Okely (1983) en Moss stelt 2011.");
+}
