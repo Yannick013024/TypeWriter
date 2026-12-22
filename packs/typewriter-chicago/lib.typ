@@ -82,6 +82,20 @@
   with-emphasis(with-stop(curly(words, nested: nested), stop))
 }
 
+/// A formula splits marked words, because it isn't text. These are the parts
+/// before and after it.
+#let part-before = regex("[\u{E00C}\u{E010}\u{E012}][^\u{E000}-\u{E015}]+")
+#let part-after = regex("[^\u{E000}-\u{E015}]*[\u{E00D}\u{E011}\u{E013}]\u{E00A}*\.?")
+
+/// Prints a part of marked words, in italics if the mark says so.
+#let part-of-words(marked) = {
+  let text = marked.text.replace(regex("[\u{E000}-\u{E015}]"), "")
+  let words = text.trim(".", at: end, repeat: false)
+  let is-end = marked.text.contains(regex("[\u{E00D}\u{E011}\u{E013}]"))
+  let words = if is-end and text.ends-with(".") { with-stop(curly(words), ".") } else { curly(text) }
+  if marked.text.contains(regex("[\u{E00C}\u{E00D}]")) { emph(words) } else { words }
+}
+
 /// The day of an article as our style marks it, with the punctuation around it.
 #let marked-day = regex("(, | \\()?\u{E014}[^\u{E015}]*\u{E015}\\)?")
 
@@ -193,8 +207,10 @@
   }
   show figure.where(kind: table).or(figure.where(kind: "box")): set figure.caption(position: top)
   set bibliography(style: bytes(chicago-style))
-  // For marks that the rules below miss, because a formula splits the text
-  show regex("[\u{E000}-\u{E015}]"): none
+  // For what the rules below miss, because a formula splits the text
+  show regex("\u{E008}[^\u{E009}]*\u{E009}|[\u{E000}-\u{E015}]"): none
+  show part-before: part-of-words
+  show part-after: part-of-words
   show marked-italic: marked => emph(words-in-entry(marked))
   show marked-quoted: words-in-entry.with(nested: true)
   show marked-words: words-in-entry
