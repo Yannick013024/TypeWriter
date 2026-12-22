@@ -31,3 +31,12 @@ fn every_crate_has_a_readme() {
 
     assert_eq!(missing(readmes), Vec::<String>::new());
 }
+
+#[test]
+fn the_bridge_has_a_module_for_every_area() {
+    let modules = AREAS
+        .iter()
+        .map(|area| format!("tw-bridge/src/api/{area}.rs"));
+
+    assert_eq!(missing(modules), Vec::<String>::new());
+}
