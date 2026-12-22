@@ -70,3 +70,14 @@ fn words_in_a_grid_do_not_count() {
 
     assert_eq!(count(&pdf), 2);
 }
+
+#[test]
+fn the_words_in_a_box_count_but_not_its_title_and_source_line() {
+    let body = "Twee woorden.
+        #illustration(kind: \"box\", title: [Titel van drie], source: [Eigen werk van mij])[
+          Vier #strong[woor]den in kader.#footnote[Noot erbij.] #table[Cel met tekst]
+        ]
+        #illustration(kind: \"box\")[Nog drie woorden]";
+
+    assert_eq!(count(&render("", body)), 2 + 4 + 2 + 3);
+}
