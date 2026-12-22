@@ -22,4 +22,12 @@ void main() {
 
     expect(result.exitCode, 0, reason: '${result.stderr}');
   });
+
+  test('the logo uses no fonts and nothing from outside the file', () {
+    final svg = _logo.readAsStringSync();
+
+    for (final risk in ['<text', 'font', '<image', 'href', 'url(', '@import']) {
+      expect(svg, isNot(contains(risk)));
+    }
+  });
 }
