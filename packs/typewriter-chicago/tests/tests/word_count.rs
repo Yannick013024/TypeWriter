@@ -60,3 +60,13 @@ fn headings_and_footnotes_count_but_illustrations_and_citations_do_not() {
     // Heading 2, text 4, footnote 15, sentence 7, list 4
     assert_eq!(count(&pdf), 2 + 4 + 15 + 7 + 4);
 }
+
+#[test]
+fn words_in_a_grid_do_not_count() {
+    let pdf = render(
+        "",
+        "Twee woorden. #grid(columns: 2)[Links in een raster][Rechts]",
+    );
+
+    assert_eq!(count(&pdf), 2);
+}

@@ -307,3 +307,27 @@ fn a_heading_without_a_number_starts_at_the_margin() {
         .unwrap();
     assert_close(drie.left, 72.0);
 }
+
+#[test]
+fn the_text_prefers_times_new_roman_and_then_its_free_equivalents() {
+    render(
+        "",
+        "#context assert.eq(
+           text.font,
+           (\"times new roman\", \"tex gyre termes\", \"liberation serif\"),
+         )",
+    );
+}
+
+#[test]
+fn a_thesis_has_no_empty_pages_between_contents_and_chapters() {
+    let pdf = render(
+        "variant: \"thesis\"",
+        "#pagebreak()\n= Een\nTekst.\n#pagebreak()\n= Twee\nTekst.",
+    );
+
+    let starts: Vec<_> = (2..=pdf.pages.len())
+        .map(|page| pdf.body(page)[0].text.clone())
+        .collect();
+    assert_eq!(starts, ["Inhoudsopgave", "1 Een", "2 Twee"]);
+}

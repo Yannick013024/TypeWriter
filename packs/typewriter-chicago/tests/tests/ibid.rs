@@ -116,3 +116,15 @@ fn only_a_hyphen_between_numbers_becomes_a_dash() {
     pdf.assert_contains("(Okely 1983, 12–14, eind-noot 4, A-1)");
     pdf.assert_contains("(ibid., 15–16, eind-noot 5, A-2)");
 }
+
+#[test]
+fn ibid_works_inside_boxes_and_blocks() {
+    let pdf = cite(
+        "",
+        "Een @okely. #block[Twee @okely[1].] #box[Drie @okely[2].] #pad(x: 1cm)[Vier @okely[3].]",
+    );
+
+    for page in 1..=3 {
+        pdf.assert_contains(&format!("(ibid., {page})"));
+    }
+}
