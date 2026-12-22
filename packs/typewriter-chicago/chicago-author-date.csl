@@ -37,12 +37,46 @@
   <macro name="year">
     <date variable="issued" form="numeric" date-parts="year"/>
   </macro>
-  <!-- "Translated by Edith Grossman"; nothing if that person comes first -->
-  <macro name="contributors">
-    <names variable="editor translator" delimiter=". ">
-      <label form="verb" text-case="capitalize-first" suffix=" "/>
-      <name and="text"/>
-    </names>
+  <!-- A work that stands on its own, such as a book -->
+  <macro name="own-title">
+    <choose>
+      <if type="book">
+        <text variable="title" font-style="italic"/>
+      </if>
+    </choose>
+  </macro>
+  <!-- A work that is part of something else. The full stop comes before the
+       quotation mark -->
+  <macro name="title-in-container">
+    <choose>
+      <if type="book" match="none">
+        <text variable="title" prefix="“" suffix=".”"/>
+      </if>
+    </choose>
+  </macro>
+  <!-- What the work is part of, and who else worked on it -->
+  <macro name="container">
+    <choose>
+      <if type="chapter">
+        <group delimiter=", ">
+          <group delimiter=" ">
+            <text term="in" text-case="capitalize-first"/>
+            <text variable="container-title" font-style="italic"/>
+          </group>
+          <names variable="editor translator" delimiter=", ">
+            <label form="verb" suffix=" "/>
+            <name and="text"/>
+          </names>
+          <text variable="page"/>
+        </group>
+      </if>
+      <else>
+        <names variable="editor translator" delimiter=". ">
+          <label form="verb" text-case="capitalize-first" suffix=" "/>
+          <name and="text"/>
+        </names>
+      </else>
+    </choose>
   </macro>
   <macro name="edition">
     <group delimiter=" ">
@@ -70,14 +104,19 @@
   </citation>
 
   <bibliography hanging-indent="true">
-    <layout suffix=".">
-      <group delimiter=". ">
-        <text macro="author"/>
-        <text macro="year"/>
-        <text variable="title" font-style="italic"/>
-        <text macro="contributors"/>
-        <text macro="edition"/>
-        <text macro="publisher"/>
+    <layout>
+      <group delimiter=" ">
+        <group delimiter=". " suffix=".">
+          <text macro="author"/>
+          <text macro="year"/>
+          <text macro="own-title"/>
+        </group>
+        <text macro="title-in-container"/>
+        <group delimiter=". " suffix=".">
+          <text macro="container"/>
+          <text macro="edition"/>
+          <text macro="publisher"/>
+        </group>
       </group>
     </layout>
   </bibliography>
