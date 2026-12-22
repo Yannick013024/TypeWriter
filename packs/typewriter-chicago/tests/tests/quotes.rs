@@ -85,3 +85,10 @@ fn a_block_quotation_shows_its_source() {
     pdf.assert_contains("Nog een. (Okely 1983)");
     pdf.assert_contains("En een. (Kim Moss)");
 }
+
+#[test]
+fn a_quotation_in_the_text_shows_its_source_after_the_marks() {
+    let pdf = cite("Een #quote(attribution: [@moss[33]])[los woord]. Twee @moss[34].");
+
+    pdf.assert_contains("Een ‘los woord’ (Moss 2011, 33). Twee (ibid., 34).");
+}
