@@ -83,3 +83,24 @@ fn a_citation_in_a_source_line_is_complete_and_has_no_parentheses() {
     pdf.assert_contains("Uit: Moss 2011b, Tabel 4.2, 103");
     pdf.assert_contains("Bron: Moss 2011b en Moss 2011a");
 }
+
+#[test]
+fn a_blank_line_surrounds_an_illustration() {
+    let pdf = render(
+        "",
+        "Voor.\n\n#illustration(table[Cel], title: [Een], source: [Telling])\n\nNa.",
+    );
+
+    assert!((top(&pdf, "Tabel 1") - top(&pdf, "Voor.") - 2.0 * 20.7).abs() < 0.5);
+    assert!((top(&pdf, "Na.") - top(&pdf, "Bron:") - 2.0 * 20.7).abs() < 0.5);
+}
+
+#[test]
+fn a_table_inside_something_else_can_be_marked_as_a_table() {
+    let pdf = render(
+        "",
+        "#illustration(kind: table, title: [Een], pad(x: 1cm, table[Cel]))",
+    );
+
+    assert!(top(&pdf, "Tabel 1: Een") < top(&pdf, "Cel"));
+}
