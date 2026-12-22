@@ -203,7 +203,7 @@
           <text macro="author-short"/>
           <text macro="year"/>
         </group>
-        <text variable="locator"/>
+        <text variable="locator" prefix="&#xE004;" suffix="&#xE005;"/>
       </group>
     </layout>
   </citation>

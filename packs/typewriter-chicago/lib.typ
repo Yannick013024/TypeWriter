@@ -37,21 +37,11 @@
   marks.last()
 }
 
-/// Whether the pages of a citation contain a hyphen, as in `@key[12-14]`.
-#let has-hyphen(citation) = {
-  let pages = citation.supplement
-  pages not in (none, auto) and pages.has("text") and pages.text.contains("-")
-}
+/// The pages in a citation as our style marks them.
+#let marked-pages = regex("\u{E004}[^\u{E005}]*\u{E005}")
 
-/// Prints a citation with a dash between page numbers.
-#let citation-in-text(citation) = {
-  if has-hyphen(citation) {
-    let pages = citation.supplement.text.replace("-", "–")
-    cite(citation.key, form: citation.form, style: citation.style, supplement: pages)
-  } else {
-    citation
-  }
-}
+/// Prints marked pages with a dash: "12–14" for `@key[12-14]`.
+#let pages-in-citation(marked) = marked.text.slice(3, -3).replace("-", "–")
 
 /// Cites `works` invisibly in the order of their titles. Typst gives the letters
 /// after a year (1983a, 1983b) in the order in which works are first cited.
@@ -137,7 +127,7 @@
     pad(x: 1.27cm, quotation.body),
   )
   set bibliography(style: read("chicago-author-date.csl", encoding: none))
-  show cite: citation-in-text
+  show marked-pages: pages-in-citation
   show marked-name: name-in-citation.with(shared-surnames(works))
   // Apostrophes in a bibliography file are straight
   show bibliography: it => { show "'": "’"; it }
