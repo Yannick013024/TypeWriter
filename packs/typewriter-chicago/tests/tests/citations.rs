@@ -527,3 +527,11 @@ fn the_note_of_a_book_follows_the_publisher() {
 
     cite(entry, "@argonauts").assert_contains("Pacific. London: Routledge. (1922).");
 }
+
+#[test]
+fn a_title_with_its_own_full_stop_gets_no_second_one() {
+    let entry = "@incollection{etc, author = {Moss, Kim}, date = {2010}, title = {Paths etc.},
+      booktitle = {Moving}, publisher = {Sage}, location = {London}}";
+
+    cite(entry, "@etc").assert_contains("“Paths etc.” In Moving.");
+}
