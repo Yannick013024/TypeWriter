@@ -50,6 +50,18 @@
   }
 }
 
+/// A name in a citation as our style marks it: initials and prefix, then the
+/// surname, as in "[A. de] {Koning}" with invisible characters as brackets.
+#let marked-name = regex("(\u{E000}[^\u{E001}]*\u{E001}\s)?\u{E002}[^\u{E003}]*\u{E003}")
+
+/// Prints the surname of a marked name, with a capital: "De Koning".
+#let name-in-citation(marked) = {
+  let parts = marked.text.split(regex("[\u{E000}-\u{E003}]"))
+  let surname = parts.at(-2)
+  let prefix = if parts.len() > 3 { parts.at(1).split(".").last().trim() }
+  if prefix in (none, "") { surname } else { upper(prefix.first()) + prefix.slice(1) + " " + surname }
+}
+
 /// Leaves out the indent of a paragraph at the top of a page.
 ///
 /// The paragraph must keep its number of lines. With one line less it could fit
@@ -104,6 +116,7 @@
   )
   set bibliography(style: read("chicago-author-date.csl", encoding: none))
   show cite: citation-in-text
+  show marked-name: name-in-citation
   // Apostrophes in a bibliography file are straight
   show bibliography: it => { show "'": "’"; it }
   // Typst leaves this command in a note as it is

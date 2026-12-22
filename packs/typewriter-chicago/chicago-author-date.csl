@@ -46,7 +46,12 @@
   </macro>
   <macro name="author-short">
     <names variable="author">
-      <name form="short" and="text" et-al-min="4" et-al-use-first="1"/>
+      <!-- The short form would lose a prefix such as "de". So the style marks
+           the parts of a name and the template prints what is needed -->
+      <name and="text" et-al-min="4" et-al-use-first="1" initialize-with=".">
+        <name-part name="given" prefix="&#xE000;" suffix="&#xE001;"/>
+        <name-part name="family" prefix="&#xE002;" suffix="&#xE003;"/>
+      </name>
       <substitute>
         <names variable="editor"/>
         <names variable="translator"/>
