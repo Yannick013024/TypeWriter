@@ -1,36 +1,37 @@
 //! "Ibid." for a repeated citation (P1.3).
 
-use typewriter_chicago_tests::{Pdf, Project};
+use typewriter_chicago_tests::cite_with;
 
 const ENTRIES: &str = "@book{okely, author = {Okely, Judith}, date = {1983}, title = {Gypsies}}
 @book{moss, author = {Moss, Kim}, date = {2011}, title = {Water}}";
 
-/// Compiles `body` in Dutch with a bibliography.
-fn cite(arguments: &str, body: &str) -> Pdf {
-    let body = format!("{body}\n\n#bibliography(read(\"references.bib\", encoding: none))");
-    Project::new()
-        .file("references.bib", ENTRIES)
-        .render(arguments, &body)
-}
-
 #[test]
 fn a_repeated_citation_becomes_ibid() {
-    let pdf = cite("", "Een @okely[80-86]. Twee @okely[82-83]. Drie @okely.");
+    let pdf = cite_with(
+        "",
+        ENTRIES,
+        "Een @okely[80-86]. Twee @okely[82-83]. Drie @okely.",
+    );
 
     pdf.assert_contains("Een (Okely 1983, 80–86). Twee (ibid., 82–83). Drie (ibid.).");
 }
 
 #[test]
 fn another_work_in_between_gives_the_full_citation() {
-    let pdf = cite("", "Een @okely. Twee @moss. Drie @okely. Vier @okely.");
+    let pdf = cite_with(
+        "",
+        ENTRIES,
+        "Een @okely. Twee @moss. Drie @okely. Vier @okely.",
+    );
 
     pdf.assert_contains("Een (Okely 1983). Twee (Moss 2011). Drie (Okely 1983). Vier (ibid.).");
 }
 
 #[test]
 fn next_to_another_citation_the_full_form_is_used() {
-    let pdf = cite(
+    let pdf = cite_with(
         "",
+        ENTRIES,
         "Een @okely. Twee @okely[5] @moss[7]. Drie @moss. Vier @moss.",
     );
 
@@ -41,8 +42,9 @@ fn next_to_another_citation_the_full_form_is_used() {
 
 #[test]
 fn citations_in_a_footnote_follow_the_text() {
-    let pdf = cite(
+    let pdf = cite_with(
         "",
+        ENTRIES,
         "Een @okely[4]. Twee.#footnote[Zie @okely[5].] Drie @okely. Vier.#footnote[Zie @moss.] \\
          Vijf @okely.",
     );
@@ -56,8 +58,9 @@ fn citations_in_a_footnote_follow_the_text() {
 
 #[test]
 fn a_repeated_citation_with_the_name_in_the_sentence_becomes_ibid() {
-    let pdf = cite(
+    let pdf = cite_with(
         "",
+        ENTRIES,
         "#cite(<okely>, form: \"prose\", supplement: [80-86]). Twee @okely[82]. \
          #cite(<okely>, form: \"prose\", supplement: [84-85]) en #cite(<okely>, form: \"prose\"). \
          #cite(<moss>, form: \"prose\"). #cite(<okely>, form: \"prose\").",
@@ -81,7 +84,7 @@ fn a_year_keeps_its_pages_and_becomes_ibid_when_repeated() {
         year("82"),
     );
 
-    let pdf = cite("", &body);
+    let pdf = cite_with("", ENTRIES, &body);
 
     pdf.assert_contains("Okely zegt (1983, 80–86). Dan (ibid., 82). Dan (ibid., 3). In 1983 niet.");
     pdf.assert_contains("Bron: 1983, 7–8");
@@ -89,8 +92,9 @@ fn a_year_keeps_its_pages_and_becomes_ibid_when_repeated() {
 
 #[test]
 fn a_name_alone_is_not_a_citation_that_ibid_can_point_to() {
-    let pdf = cite(
+    let pdf = cite_with(
         "",
+        ENTRIES,
         "#cite(<okely>, form: \"author\") zegt @okely[1]. #cite(<okely>, form: \"author\") zegt \
          ook @okely[2]. #cite(<moss>, form: \"author\") niet @okely[3].",
     );
@@ -102,8 +106,9 @@ fn a_name_alone_is_not_a_citation_that_ibid_can_point_to() {
 
 #[test]
 fn ibid_works_inside_other_elements() {
-    let pdf = cite(
+    let pdf = cite_with(
         "variant: \"thesis\"",
+        ENTRIES,
         "= Een\nTekst @okely. _Schuin @okely[1]._ *Vet @okely[2].*\n
          #set text(fill: blue)\n\n- Punt @okely[3].\n\n+ Nummer @okely[4].\n\n\
          #quote(block: true)[Citaat @okely[5].]\n\n== Kop @okely[6] <kop>\n\nZie @kop.",
@@ -119,8 +124,9 @@ fn ibid_works_inside_other_elements() {
 /// would point to the wrong source.
 #[test]
 fn an_invisible_citation_breaks_the_chain() {
-    let pdf = cite(
+    let pdf = cite_with(
         "",
+        ENTRIES,
         "Een @okely[5]. (Smit in Moss 2011, 27)#cite(<moss>, form: none) Twee @okely[9]. \
          Drie @okely.",
     );
@@ -132,8 +138,9 @@ fn an_invisible_citation_breaks_the_chain() {
 
 #[test]
 fn after_text_that_the_template_cannot_read_a_citation_is_complete() {
-    let pdf = cite(
+    let pdf = cite_with(
         "",
+        ENTRIES,
         "Een @okely[5]. #context [Twee @moss[6].] Drie @okely[7]. Vier @okely.",
     );
 
@@ -142,8 +149,9 @@ fn after_text_that_the_template_cannot_read_a_citation_is_complete() {
 
 #[test]
 fn only_a_hyphen_between_numbers_becomes_a_dash() {
-    let pdf = cite(
+    let pdf = cite_with(
         "",
+        ENTRIES,
         "Een @okely[12-14, eind-noot 4, A-1]. Twee @okely[15-16, eind-noot 5, A-2].",
     );
 
@@ -153,8 +161,9 @@ fn only_a_hyphen_between_numbers_becomes_a_dash() {
 
 #[test]
 fn ibid_works_inside_boxes_and_blocks() {
-    let pdf = cite(
+    let pdf = cite_with(
         "",
+        ENTRIES,
         "Een @okely. #block[Twee @okely[1].] #box[Drie @okely[2].] #pad(x: 1cm)[Vier @okely[3].]",
     );
 
@@ -165,8 +174,9 @@ fn ibid_works_inside_boxes_and_blocks() {
 
 #[test]
 fn an_invisible_citation_leaves_no_trace_next_to_another() {
-    let pdf = cite(
+    let pdf = cite_with(
         "",
+        ENTRIES,
         "(Smit in Moss 2011, 27)#cite(<moss>, form: none) @okely[9]. Twee @okely.",
     );
 
@@ -176,8 +186,9 @@ fn an_invisible_citation_leaves_no_trace_next_to_another() {
 
 #[test]
 fn the_source_of_a_quotation_comes_after_the_citations_inside_it() {
-    let pdf = cite(
+    let pdf = cite_with(
         "",
+        ENTRIES,
         "#quote(attribution: <okely>)[Een @moss[1] a]. Twee @okely[2]. \
          #quote(attribution: <okely>)[Drie]. #quote(attribution: <moss>)[Vier @okely[4] b]. Vijf @moss.",
     );
@@ -188,8 +199,9 @@ fn the_source_of_a_quotation_comes_after_the_citations_inside_it() {
 
 #[test]
 fn after_a_layout_function_a_citation_is_complete() {
-    let pdf = cite(
+    let pdf = cite_with(
         "",
+        ENTRIES,
         "Een @okely[5]. #layout(_ => [Twee @moss[6].]) Drie @okely[7].",
     );
 
@@ -200,8 +212,9 @@ fn after_a_layout_function_a_citation_is_complete() {
 /// be about that one.
 #[test]
 fn an_invisible_citation_of_the_same_work_breaks_the_chain_too() {
-    let pdf = cite(
+    let pdf = cite_with(
         "",
+        ENTRIES,
         "(Smit in Moss 2011, 27)#cite(<moss>, form: none) Twee @moss[9]. Drie @moss.",
     );
 

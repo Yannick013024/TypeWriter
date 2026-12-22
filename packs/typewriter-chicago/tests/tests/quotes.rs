@@ -1,6 +1,6 @@
 //! Quotations in the text and block quotations (P1.3).
 
-use typewriter_chicago_tests::{Pdf, Project, assert_close, render};
+use typewriter_chicago_tests::{Project, assert_close, cite_with, render};
 
 #[test]
 fn a_quotation_has_single_marks_in_both_languages() {
@@ -65,16 +65,11 @@ fn quotations_are_upright() {
 const ENTRIES: &str = "@book{okely, author = {Okely, Judith}, date = {1983}, title = {Gypsies}}
 @book{moss, author = {Moss, Kim}, date = {2011}, title = {Water}}";
 
-fn cite(body: &str) -> Pdf {
-    let body = format!("{body}\n\n#bibliography(read(\"references.bib\", encoding: none))");
-    Project::new()
-        .file("references.bib", ENTRIES)
-        .render("", &body)
-}
-
 #[test]
 fn a_block_quotation_shows_its_source() {
-    let pdf = cite(
+    let pdf = cite_with(
+        "",
+        ENTRIES,
         "Een @okely[5].\n\n#quote(block: true, attribution: [@moss[33]])[Een lang citaat.]\n\n\
          Daarna @moss[34].\n\n#quote(block: true, attribution: <okely>)[Nog een.]\n\n\
          #quote(block: true, attribution: [Kim Moss])[En een.]",
@@ -88,7 +83,11 @@ fn a_block_quotation_shows_its_source() {
 
 #[test]
 fn a_quotation_in_the_text_shows_its_source_after_the_marks() {
-    let pdf = cite("Een #quote(attribution: [@moss[33]])[los woord]. Twee @moss[34].");
+    let pdf = cite_with(
+        "",
+        ENTRIES,
+        "Een #quote(attribution: [@moss[33]])[los woord]. Twee @moss[34].",
+    );
 
     pdf.assert_contains("Een ‘los woord’ (Moss 2011, 33). Twee (ibid., 34).");
 }

@@ -75,6 +75,27 @@ impl Pdf {
         );
     }
 
+    /// The entries of an English bibliography, without the space of its line
+    /// breaks.
+    pub fn entries(&self) -> Vec<String> {
+        self.entries_after("Bibliography")
+    }
+
+    /// The entries of the bibliography with this heading.
+    pub fn entries_after(&self, heading: &str) -> Vec<String> {
+        let lines = (2..=self.pages.len()).flat_map(|page| self.body(page));
+        let mut entries: Vec<String> = Vec::new();
+        for line in lines.skip_while(|line| line.text != heading).skip(1) {
+            if line.left < 73.0 {
+                entries.push(line.text.clone());
+            } else if let Some(entry) = entries.last_mut() {
+                entry.push(' ');
+                entry.push_str(&line.text);
+            }
+        }
+        entries
+    }
+
     /// All text, one line per line.
     pub fn text(&self) -> String {
         let lines: Vec<_> = self.lines.iter().map(|line| line.text.as_str()).collect();
@@ -165,4 +186,154 @@ fn unescape(text: &str) -> String {
         .replace("&apos;", "'")
         .replace("&#160;", " ")
         .replace("&amp;", "&")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A word as `pdftotext -bbox` prints it, 10 points high.
+    fn word(left: f64, right: f64, bottom: f64, text: &str) -> String {
+        let top = bottom - 10.0;
+        format!(
+            "    <word xMin=\"{left}\" yMin=\"{top}\" xMax=\"{right}\" yMax=\"{bottom}\">{text}</word>\n"
+        )
+    }
+
+    fn texts(xml: &str) -> Vec<String> {
+        let (_, lines) = parse_boxes(xml);
+        lines.into_iter().map(|line| line.text).collect()
+    }
+
+    const PAGE: &str = "  <page width=\"595.3\" height=\"841.9\">\n";
+
+    #[test]
+    fn words_next_to_each_other_form_one_line() {
+        let xml = [
+            PAGE,
+            &word(72.0, 90.0, 80.0, "Een"),
+            &word(93.0, 120.0, 80.0, "regel"),
+        ]
+        .concat();
+
+        let (pages, lines) = parse_boxes(&xml);
+
+        assert_eq!(pages, [(595.3, 841.9)]);
+        let line = Line {
+            page: 1,
+            left: 72.0,
+            right: 120.0,
+            top: 70.0,
+            bottom: 80.0,
+            text: "Een regel".into(),
+        };
+        assert_eq!(lines, [line]);
+    }
+
+    #[test]
+    fn a_word_further_down_starts_a_new_line() {
+        let xml = [
+            PAGE,
+            &word(72.0, 90.0, 80.0, "Een"),
+            &word(93.0, 120.0, 100.7, "Twee"),
+        ]
+        .concat();
+
+        assert_eq!(texts(&xml), ["Een", "Twee"]);
+    }
+
+    #[test]
+    fn a_word_to_the_left_starts_a_new_line() {
+        let xml = [
+            PAGE,
+            &word(300.0, 320.0, 80.0, "Een"),
+            &word(72.0, 90.0, 80.0, "Twee"),
+        ]
+        .concat();
+
+        assert_eq!(texts(&xml), ["Een", "Twee"]);
+    }
+
+    #[test]
+    fn a_line_ends_at_the_end_of_the_page() {
+        let xml = [
+            PAGE,
+            &word(72.0, 90.0, 80.0, "Een"),
+            PAGE,
+            &word(93.0, 120.0, 80.0, "Twee"),
+        ]
+        .concat();
+
+        let (pages, lines) = parse_boxes(&xml);
+
+        assert_eq!(pages.len(), 2);
+        let places: Vec<_> = lines.iter().map(|l| (l.page, l.text.as_str())).collect();
+        assert_eq!(places, [(1, "Een"), (2, "Twee")]);
+    }
+
+    #[test]
+    fn a_word_in_a_smaller_font_stays_on_its_line() {
+        let xml = [
+            PAGE,
+            &word(72.0, 90.0, 80.0, "Een"),
+            &word(93.0, 120.0, 78.5, "klein"),
+        ]
+        .concat();
+
+        assert_eq!(texts(&xml), ["Een klein"]);
+    }
+
+    #[test]
+    fn escaped_characters_are_read_once() {
+        let escaped = "&lt;b&gt; &amp;lt; &quot;a&quot; &#39;b&apos;";
+
+        assert_eq!(unescape(escaped), "<b> &lt; \"a\" 'b'");
+    }
+
+    #[test]
+    fn fonts_have_their_size_and_name() {
+        let xml = "<fontspec id=\"0\" size=\"12\" family=\"ABCDEF+TeXGyreTermes\" color=\"#000000\"/>\n\
+                   <fontspec id=\"1\" size=\"8\" family=\"LiberationSerif\" color=\"#000000\"/>\n\
+                   <text font=\"0\">a</text>\n<text font=\"1\">b</text>";
+
+        let named = name_fonts(xml);
+
+        assert!(
+            named.contains("<text font=\"12 TeXGyreTermes\">a</text>"),
+            "{named}"
+        );
+        assert!(
+            named.contains("<text font=\"8 LiberationSerif\">b</text>"),
+            "{named}"
+        );
+    }
+
+    #[test]
+    fn an_entry_continues_on_indented_lines_and_the_next_page() {
+        let line = |page, left, top, text: &str| Line {
+            page,
+            left,
+            right: 500.0,
+            top,
+            bottom: top + 10.0,
+            text: text.into(),
+        };
+        let pdf = Pdf {
+            pages: vec![(595.3, 841.9); 3],
+            lines: vec![
+                line(1, 72.0, 70.0, "Bibliography"),
+                line(2, 72.0, 70.0, "Tekst"),
+                line(2, 72.0, 100.0, "Bibliography"),
+                line(2, 72.0, 120.0, "Aa. 2001."),
+                line(2, 90.0, 140.0, "Een."),
+                line(2, 297.0, 780.0, "2"),
+                line(3, 90.0, 70.0, "Q: P."),
+                line(3, 72.0, 90.0, "Bb. 2002."),
+            ],
+            markup: String::new(),
+        };
+
+        assert_eq!(pdf.entries(), ["Aa. 2001. Een. Q: P.", "Bb. 2002."]);
+        assert!(pdf.entries_after("Bibliografie").is_empty());
+    }
 }
