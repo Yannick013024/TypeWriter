@@ -31,11 +31,11 @@ impl Pdf {
         Self {
             pages,
             lines,
-            markup: unescape(&poppler(
+            markup: name_fonts(&unescape(&poppler(
                 "pdftohtml",
                 &["-xml", "-i", "-zoom", "1", "-stdout"],
                 path,
-            )),
+            ))),
         }
     }
 
@@ -111,10 +111,27 @@ fn continues(line: &Line, word: &Line) -> bool {
     line.page == word.page && (line.bottom - word.bottom).abs() < 2.0 && word.left > line.right
 }
 
+/// Poppler numbers the fonts; this puts the size and the name in their place,
+/// such as `font="12 TeXGyreTermes"`.
+fn name_fonts(xml: &str) -> String {
+    let mut named = xml.to_owned();
+    for row in xml.lines().filter(|row| row.contains("<fontspec ")) {
+        let family = attribute(row, "family");
+        let name = family.split('+').next_back().unwrap();
+        let font = format!("font=\"{} {name}\"", attribute(row, "size"));
+        named = named.replace(&format!("font=\"{}\"", attribute(row, "id")), &font);
+    }
+    named
+}
+
 fn number(row: &str, name: &str) -> f64 {
+    attribute(row, name).parse().unwrap()
+}
+
+fn attribute<'a>(row: &'a str, name: &str) -> &'a str {
     let start = row.find(&format!("{name}=\"")).unwrap() + name.len() + 2;
     let end = start + row[start..].find('"').unwrap();
-    row[start..end].parse().unwrap()
+    &row[start..end]
 }
 
 fn unescape(text: &str) -> String {

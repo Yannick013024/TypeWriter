@@ -68,3 +68,12 @@ fn a_missing_student_number_leaves_out_its_line() {
 
     assert!(!pdf.text().contains("Studentnummer"), "{}", pdf.text());
 }
+
+#[test]
+fn the_text_uses_the_bundled_font_at_12_pt() {
+    let pdf = render("", "Tekst van het essay.");
+
+    let line = pdf.markup.lines().find(|line| line.contains("Tekst van"));
+    let line = line.unwrap();
+    assert!(line.contains(r#"font="12 TeXGyreTermes""#), "{line}");
+}
