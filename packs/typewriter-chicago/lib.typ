@@ -1,6 +1,7 @@
 // TypeWriter Chicago: essays and theses in the Chicago author-date style.
 
 #import "ibid.typ": pages-of, with-ibid, with-pages
+#import "indent.typ": with-indents
 #import "marks.typ": print-marked-parts
 #import "sources.typ": cited-keys, listed-works, with-clean-sources
 #import "word-count.typ": count-words, plain
@@ -110,7 +111,7 @@
   let body = with-clean-sources(body)
   let works = listed-works(body)
   let words = sys.inputs.at("wordcount", default: count-words(body))
-  let body = with-ibid(body, works)
+  let body = with-indents(with-ibid(body, works))
   title-page(title, subtitle, author, student-number, words, cite-in-order(works))
   // Next to another citation it would leave "(; Okely 1983)". The title page
   // already cites these works for the bibliography
