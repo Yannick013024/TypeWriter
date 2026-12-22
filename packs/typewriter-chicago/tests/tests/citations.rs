@@ -1689,3 +1689,17 @@ fn a_percent_sign_in_a_value_does_not_hide_the_rest_of_the_line() {
     pdf.assert_contains("(Moss 2001b), (Moss 2001a)");
     pdf.assert_contains("Half, 50% of it.");
 }
+
+#[test]
+fn a_name_in_the_sentence_stays_outside_the_parentheses_next_to_it() {
+    let file = "@article{paper, title = {Births}, journaltitle = {The Guardian}, date = {2016}}
+      @book{moss, author = {Moss, Kim}, title = {Water}, date = {2011}}";
+
+    let pdf = cite(
+        file,
+        "A @moss #cite(<paper>, form: \"prose\") @moss b. C @moss #cite(<paper>, form: \"author\") @moss d.",
+    );
+
+    pdf.assert_contains("A (Moss 2011) The Guardian (2016) (Moss 2011) b.");
+    pdf.assert_contains("C (Moss 2011) The Guardian (Moss 2011) d.");
+}
