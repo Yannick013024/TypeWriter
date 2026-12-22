@@ -57,3 +57,20 @@ fn two_authors_in_dutch() {
     pdf.assert_contains("(Ward en Burns 2007, 52)");
     pdf.assert_contains("Ward, Geoffrey C., en Ken Burns. 2007.");
 }
+
+const BARNES: &str = "@book{barnes,
+  author = {Barnes, Dana and Cole, Eli and Dunn, Fay and Eden, Gus}, date = {2010},
+  title = {Plastics}, publisher = {Sage}, location = {London},
+}
+@book{three,
+  author = {Barnes, Dana and Cole, Eli and Dunn, Fay}, date = {2011},
+  title = {Metals}, publisher = {Sage}, location = {London},
+}";
+
+#[test]
+fn four_authors_are_shortened_in_the_text_only() {
+    let pdf = cite(BARNES, "@barnes[4] and @three");
+
+    pdf.assert_contains("(Barnes et al. 2010, 4) and (Barnes, Cole, and Dunn 2011)");
+    pdf.assert_contains("Barnes, Dana, Eli Cole, Fay Dunn, and Gus Eden. 2010. Plastics");
+}
