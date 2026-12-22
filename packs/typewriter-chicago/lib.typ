@@ -149,7 +149,7 @@
   show heading.where(level: if variant == "thesis" { 3 } else { 2 }): set text(weight: "regular", style: "italic")
   show heading: set block(above: 8.7pt + 20.7pt, below: 8.7pt)
   let works = cited-works(body)
-  let words = count-words(body)
+  let words = sys.inputs.at("wordcount", default: count-words(body))
   let body = with-ibid(body, works)
   title-page(title, subtitle, author, student-number, words, cite-by-title(works))
   show quote.where(block: false): inline-quote
