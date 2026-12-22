@@ -53,8 +53,10 @@ import -window root "$screenshot"
 kill -0 "$app" # The app is still running
 
 # On Wayland the icon comes from the installed desktop file instead (P3.8)
-if [[ $display_server == x11 ]] &&
-  ! xprop -name TypeWriter -notype _NET_WM_ICON | grep --quiet "Icon (256 x 256)"; then
-  echo "The window has no icon" >&2
-  exit 1
+if [[ $display_server == x11 ]]; then
+  icon="$(xprop -name TypeWriter -notype _NET_WM_ICON)"
+  if [[ $icon != *"Icon (256 x 256)"* ]]; then
+    echo "The window has no icon: ${icon:0:200}" >&2
+    exit 1
+  fi
 fi
