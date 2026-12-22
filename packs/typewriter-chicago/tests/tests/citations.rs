@@ -409,3 +409,37 @@ fn a_repeated_author_becomes_a_long_dash() {
         ]
     );
 }
+
+const GROUPS: &str = "@book{a, author = {Aa, K. and Bb, A. and Cc, K.}, date = {2001}, title = {A}}
+@book{b, author = {Aa, K. and Bb, A. and Cc, K.}, date = {2002}, title = {B}}
+@book{c, author = {Aa, K. and Dd, A. and Ee, K.}, date = {2000}, title = {C}}
+@book{d, author = {Aa, K. and Ab, Z.}, date = {2003}, title = {D}}
+@book{e, translator = {Zz, K.}, date = {2001}, title = {E}}
+@book{f, translator = {Zz, K.}, date = {2002}, title = {F}}";
+
+#[test]
+fn groups_of_authors_are_sorted_by_surname_in_both_languages() {
+    let titles = |arguments| {
+        let pdf = cite_with(arguments, GROUPS, "@a @b @c @d @e @f");
+        let text = pdf
+            .body(2)
+            .iter()
+            .map(|line| line.text.as_str())
+            .collect::<Vec<_>>();
+        text.iter()
+            .filter_map(|line| line.split(". 200").nth(1))
+            .map(|rest| rest[3..4].to_string())
+            .collect::<String>()
+    };
+
+    assert_eq!(titles("lang: \"en\""), "DABCEF");
+    assert_eq!(titles(""), "DABCEF");
+}
+
+#[test]
+fn a_repeated_group_or_translator_becomes_one_dash() {
+    let pdf = cite_with("", GROUPS, "@a @b @e @f");
+
+    pdf.assert_contains("Aa, K., A. Bb, en K. Cc. 2001. A. ———. 2002. B.");
+    pdf.assert_contains("Zz, K., vert. 2001. E. ———, vert. 2002. F.");
+}
