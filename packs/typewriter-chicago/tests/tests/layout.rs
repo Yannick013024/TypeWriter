@@ -147,3 +147,10 @@ fn the_text_is_justified_only_on_request() {
         "{justified:?}"
     );
 }
+
+#[test]
+fn a_paragraph_after_another_is_indented() {
+    let pdf = render("", PARAGRAPHS);
+
+    assert_close(pdf.line("Slot.").left, 72.0 + 1.27 * CM);
+}
