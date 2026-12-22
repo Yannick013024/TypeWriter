@@ -70,6 +70,21 @@ int _largestDifference(Uint8List a, Uint8List b) {
   return largest;
 }
 
+/// Draws an SVG of the branding folder again, as `build-icons.sh` does.
+Uint8List _render(String logo, int size) {
+  final result = Process.runSync(
+    'typst',
+    [
+      'compile', '--ppi', '72', '--format', 'png', //
+      '--input', 'logo=$logo', '--input', 'size=$size', 'icon.typ', '-',
+    ],
+    workingDirectory: '../branding',
+    stdoutEncoding: null,
+  );
+  expect(result.exitCode, 0, reason: '${result.stderr}');
+  return Uint8List.fromList(result.stdout as List<int>);
+}
+
 void main() {
   test('Linux has a PNG icon of every size', () {
     for (final size in [16, 24, 32, 48, 64, 128, 256, 512]) {
@@ -125,6 +140,32 @@ void main() {
     }
     for (final (x, y) in [(96, 512), (512, 927), (140, 140), (883, 883)]) {
       expect(opacity(x, y), 0, reason: 'outside at $x, $y');
+    }
+  });
+
+  test('every PNG icon shows the current logo', () async {
+    const macOS = 'macos/Runner/Assets.xcassets/AppIcon.appiconset';
+    final icons = [
+      for (final size in [16, 24, 32, 48, 64, 128, 256, 512])
+        (
+          '../branding/hicolor/${size}x$size/apps/$_appId.png',
+          'logo.svg',
+          size,
+        ),
+      for (final size in [16, 32, 64, 128, 256, 512, 1024])
+        ('$macOS/app_icon_$size.png', 'logo-macos.svg', size),
+    ];
+
+    for (final (path, logo, size) in icons) {
+      final difference = _largestDifference(
+        await _pixels(File(path).readAsBytesSync()),
+        await _pixels(_render(logo, size)),
+      );
+      expect(
+        difference,
+        lessThanOrEqualTo(2),
+        reason: '$path is outdated: run branding/build-icons.sh',
+      );
     }
   });
 }

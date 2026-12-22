@@ -23,11 +23,15 @@ void main() {
     expect(result.exitCode, 0, reason: '${result.stderr}');
   });
 
-  test('the logo uses no fonts and nothing from outside the file', () {
-    final svg = _logo.readAsStringSync();
+  for (final name in ['logo.svg', 'logo-macos.svg']) {
+    test('$name uses no fonts and nothing from outside the file', () {
+      final svg = File('../branding/$name').readAsStringSync();
 
-    for (final risk in ['<text', 'font', '<image', 'href', 'url(', '@import']) {
-      expect(svg, isNot(contains(risk)));
-    }
-  });
+      for (final risk in ['<text', 'font', '<image', 'href', '@import']) {
+        expect(svg, isNot(contains(risk)));
+      }
+      // url(#…) points to a part of the file itself
+      expect(svg, isNot(contains(RegExp(r'url\((?!#)'))));
+    });
+  }
 }
