@@ -1,6 +1,6 @@
 //! Tables, boxes, figures and their source lines (P1.3).
 
-use typewriter_chicago_tests::{Pdf, Project, render};
+use typewriter_chicago_tests::{Pdf, render};
 
 /// The vertical position of the line that starts with `text`.
 #[track_caller]

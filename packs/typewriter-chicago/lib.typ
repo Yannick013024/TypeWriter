@@ -100,6 +100,9 @@
   if narrower == 0pt { flush } else { pad(right: narrower, flush) }
 }
 
+/// A table or another illustration with a title above or below it.
+#let illustration(body, title: none) = figure(body, caption: title)
+
 /// The template. Use it with `#show: chicago.with(…)`.
 #let chicago(lang: "nl", variant: "short-essay", title: none, subtitle: none, author: none, student-number: none, justify: false, ..arguments, body) = {
   assert(
@@ -128,6 +131,7 @@
     below: 8.7pt + 20.7pt,
     pad(x: 1.27cm, quotation.body),
   )
+  show figure.where(kind: table): set figure.caption(position: top)
   set bibliography(style: read("chicago-author-date.csl", encoding: none))
   show marked-pages: pages-in-citation
   show marked-name: name-in-citation.with(shared-surnames(works))
