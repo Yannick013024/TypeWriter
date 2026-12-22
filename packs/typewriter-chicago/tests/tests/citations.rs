@@ -961,3 +961,59 @@ fn a_bib_file_is_read_like_typst_reads_it() {
 
     pdf.assert_contains("(Moss 2001a), (Moss 2001b), (Moss 2001c), (Moss 2001d), (Moss 2001e).");
 }
+
+#[test]
+fn a_surname_prefix_with_a_capital_or_apostrophe_is_ignored_when_sorting() {
+    let names = [
+        "van 't Hof, Jan",
+        "De Boeck, Filip",
+        "Van Maanen, John",
+        "'t Hart, Maarten",
+        "in 't Veld, Roel",
+        "Le Guin, Ursula",
+        "Van der Geest, Sjaak",
+        "{Van den} {Berg}, Jan",
+        "van de {C}asteele, Jan",
+        "Van, Kim",
+        "Ursula de la Vega Ruiz",
+        "{De Wereld}",
+        "Adams, A.",
+        "Hall, B.",
+        "Hoek, C.",
+        "Zeeman, D.",
+    ];
+    let mut file = String::new();
+    let mut body = String::new();
+    for (index, name) in names.iter().enumerate() {
+        file +=
+            &format!("@book{{k{index}, author = {{{name}}}, title = {{T}}, date = {{2001}}}}\n");
+        body += &format!("@k{index}, ");
+    }
+
+    let pdf = cite(&file, &body);
+
+    // Typst puts the prefix after the first name. An organisation keeps its article
+    let expected = [
+        "Adams, A.",
+        "Berg, Jan Van den",
+        "Boeck, Filip De",
+        "Casteele, Jan van de",
+        "De Wereld.",
+        "Geest, Sjaak Van der",
+        "Guin, Ursula Le",
+        "Hall, B.",
+        "Hart, Maarten ’t",
+        "Hoek, C.",
+        "Hof, Jan van ’t",
+        "Maanen, John Van",
+        "Van, Kim",
+        "Vega Ruiz, Ursula de la",
+        "Veld, Roel in ’t",
+        "Zeeman, D.",
+    ];
+    let entries = entries(&pdf);
+    assert_eq!(entries.len(), expected.len(), "{entries:#?}");
+    for (entry, name) in entries.iter().zip(expected) {
+        assert!(entry.starts_with(name), "{name} in {entries:#?}");
+    }
+}
