@@ -42,4 +42,18 @@ void main() {
       'On surface': (light.onSurface, dark.onSurface),
     });
   });
+
+  for (final (background, text) in [
+    ('Primary', 'On primary'),
+    ('Surface', 'On surface'),
+  ]) {
+    test('$text is readable on ${background.toLowerCase()}', () {
+      final colours = _documentedColours();
+      final (lightBackground, darkBackground) = colours[background]!;
+      final (lightText, darkText) = colours[text]!;
+
+      expect(_contrast(lightBackground, lightText), greaterThanOrEqualTo(4.5));
+      expect(_contrast(darkBackground, darkText), greaterThanOrEqualTo(4.5));
+    });
+  }
 }
