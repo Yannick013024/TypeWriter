@@ -232,3 +232,23 @@ fn a_work_without_an_author_goes_by_the_name_of_its_newspaper() {
     pdf.assert_contains("(The Guardian 2016)");
     pdf.assert_contains("The Guardian. 2016. “High Birth Rates.” August 25.");
 }
+
+const KAMP: &str = "@article{kamp, author = {Kamp, David}, date = {2006-04-23},
+  title = {Deconstructing Dinner}, journaltitle = {New York Times},
+  note = {Review of \\emph{The Omnivore's Dilemma}, by Michael Pollan}}";
+
+#[test]
+fn a_review_names_the_reviewed_work() {
+    let pdf = cite(KAMP, "@kamp");
+
+    pdf.assert_contains("(Kamp 2006)");
+    pdf.assert_contains(
+        "Kamp, David. 2006. “Deconstructing Dinner.” Review of The Omnivore’s Dilemma, \
+         by Michael Pollan. New York Times, April 23.",
+    );
+    assert!(
+        pdf.markup.contains("<i>The Omnivore’s Dilemma</i>"),
+        "{}",
+        pdf.markup
+    );
+}
