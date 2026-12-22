@@ -1,16 +1,18 @@
 // Punctuation in the values of a bibliography file.
 
-/// `text` with curly quotation marks and apostrophes. With `nested`, double
-/// marks become single, because the text itself is between double marks.
+/// `text` with curly quotation marks and apostrophes, also from marks as in TeX.
+/// With `nested`, double marks become single, because the text itself is between
+/// double marks.
 #let curly(text, nested: false) = {
-  let opened(mark) = found => found.captures.first() + mark
   let text = text
-    .replace("``", "“")
+    .replace("~", "\u{A0}")
+    .replace(regex("``|`"), mark => if mark.text == "`" { "‘" } else { "“" })
+    .replace("'''", "’”")
     .replace("''", "”")
-    // Dutch words that start with an apostrophe, and years
-    .replace(regex("(^|[\s(“‘])'(t|s|n|k|m|r|\d\d)\b"), found => found.captures.join("’"))
-    .replace(regex("(^|[\s(\[/–—'])\""), opened("“"))
-    .replace(regex("(^|[\s(\[/–—“])'"), opened("‘"))
+    // Dutch words that start with an apostrophe, and years such as '80 and '80s
+    .replace(regex("(^|[\s(“‘])'(t|s|n|k|m|r|\d\ds?)\b"), found => found.captures.join("’"))
+    .replace(regex("(^|[\s(\[/–—])('?)\""), found => found.captures.join() + "“")
+    .replace(regex("(^|[\s(\[/–—“])'"), found => found.captures.first() + "‘")
     .replace("\"", "”")
     .replace("'", "’")
   if nested { text.replace("“", "‘").replace("”", "’") } else { text }
