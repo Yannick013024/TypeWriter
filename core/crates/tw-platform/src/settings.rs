@@ -48,6 +48,15 @@ pub struct Settings {
     pub shortcuts: BTreeMap<String, String>,
 }
 
+/// The result of [`load`]. The app can always start with these settings.
+#[derive(Debug)]
+pub struct Loaded {
+    /// The settings from the file, or the defaults.
+    pub settings: Settings,
+    /// What went wrong, to show to the user.
+    pub problem: Option<SettingsError>,
+}
+
 /// Why the settings could not be read or saved.
 #[derive(Debug, thiserror::Error)]
 pub enum SettingsError {
@@ -185,8 +194,11 @@ impl SeedColor {
 
 /// Reads the settings from the app data directory `dir`, and creates the file
 /// on first launch.
-pub fn load(dir: &Path) -> Settings {
-    parse(&read(dir))
+pub fn load(dir: &Path) -> Loaded {
+    Loaded {
+        settings: parse(&read(dir)),
+        problem: None,
+    }
 }
 
 /// Changes settings and writes them to the app data directory `dir`.

@@ -67,7 +67,7 @@ fn every_key_is_read() {
     let dir = TempDir::new();
     fs::write(dir.path().join("settings.toml"), CUSTOM_FILE).unwrap();
 
-    assert_eq!(settings::load(dir.path()), custom_settings());
+    assert_eq!(settings::load(dir.path()).settings, custom_settings());
 }
 
 #[test]
@@ -90,7 +90,11 @@ fn an_invalid_value_falls_back_to_the_default_of_that_key() {
         let dir = TempDir::new();
         fs::write(dir.path().join("settings.toml"), case).unwrap();
 
-        assert_eq!(settings::load(dir.path()), Settings::default(), "{case}");
+        assert_eq!(
+            settings::load(dir.path()).settings,
+            Settings::default(),
+            "{case}"
+        );
     }
 }
 
@@ -100,7 +104,7 @@ fn every_key_survives_a_round_trip() {
 
     settings::update(dir.path(), |settings| *settings = custom_settings()).unwrap();
 
-    assert_eq!(settings::load(dir.path()), custom_settings());
+    assert_eq!(settings::load(dir.path()).settings, custom_settings());
 }
 
 #[test]
@@ -163,7 +167,7 @@ fn a_file_that_is_not_toml_is_set_aside() {
         let path = dir.path().join("settings.toml");
         fs::write(&path, damaged).unwrap();
 
-        assert_eq!(settings::load(dir.path()), Settings::default());
+        assert_eq!(settings::load(dir.path()).settings, Settings::default());
         let set_aside = fs::read(dir.path().join("settings.toml.invalid")).unwrap();
         assert_eq!(set_aside, damaged);
         assert_eq!(fs::read_to_string(&path).unwrap(), DEFAULT_FILE);
@@ -192,7 +196,7 @@ fn a_file_from_a_newer_version_is_read_but_never_overwritten() {
     let path = dir.path().join("settings.toml");
     fs::write(&path, NEWER).unwrap();
 
-    assert_eq!(settings::load(dir.path()).theme, Theme::Dark);
+    assert_eq!(settings::load(dir.path()).settings.theme, Theme::Dark);
     let result = settings::update(dir.path(), |settings| settings.theme = Theme::Light);
 
     assert!(
