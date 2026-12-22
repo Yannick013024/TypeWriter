@@ -9,6 +9,13 @@
   if student-number != none [#parbreak() Studentnummer: #student-number]
 }))
 
+/// What a thesis has on top of an essay.
+#let thesis(body) = {
+  // Chapters and sections have numbers, subsections don't
+  set heading(numbering: (..numbers) => if numbers.pos().len() < 3 { numbering("1.1", ..numbers) })
+  body
+}
+
 /// The template. Use it with `#show: chicago.with(…)`.
 #let chicago(variant: "short-essay", title: none, subtitle: none, author: none, student-number: none, justify: false, ..arguments, body) = {
   assert(
@@ -28,5 +35,5 @@
   show heading.where(level: 2): set text(weight: "regular", style: "italic")
   show heading: set block(above: 8.7pt + 20.7pt, below: 8.7pt)
   title-page(title, subtitle, author, student-number)
-  body
+  if variant == "thesis" { thesis(body) } else { body }
 }
