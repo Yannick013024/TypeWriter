@@ -92,6 +92,8 @@
     ("container", ("booktitle",))
   } else if fields.kind in ("bookinbook", "suppbook", "suppperiodical", "suppcollection", "inreference") {
     ("container", ())
+  } else if fields.kind in ("online", "electronic", "www") and "series" in fields {
+    ("container", ("series",))
   } else {
     ("organization", ("organization", "institution", "school"))
   }

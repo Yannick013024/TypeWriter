@@ -134,8 +134,9 @@
   let others = fields.at("crossref", default: "") + "," + fields.at("xdata", default: "")
   for other in others.split(",").map(key => key.trim()).filter(key => key in file.entries) {
     let given = entry-fields(file, other)
-    if given.kind in ("book", "collection", "periodical", "proceedings", "reference") and "title" in given {
-      given = (journaltitle: given.title, booktitle: given.title) + given
+    if "title" in given and given.kind in ("book", "collection", "periodical", "proceedings", "reference") {
+      given.booktitle = given.title
+      if given.kind == "periodical" { given.journaltitle = given.title }
     }
     for (name, other-name) in (("journaltitle", "journal"), ("institution", "school"), ("school", "institution")) {
       if name not in given and other-name in given { given.insert(name, given.at(other-name)) }
