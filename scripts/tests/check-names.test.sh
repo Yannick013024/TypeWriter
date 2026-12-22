@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Tests for scripts/check-names.sh (R-003).
+# Each test runs the script on a temporary git repository with made-up names.
+set -uo pipefail
+
+script="$(cd "$(dirname "$0")/.." && pwd)/check-names.sh"
+failures=0
+
+# Creates a repository whose only forbidden name is "Acmeville".
+new_repo() {
+  repo="$(mktemp -d)"
+  git -C "$repo" init --quiet
+  mkdir "$repo/spec"
+  echo "Acmeville" >"$repo/spec/forbidden-names.txt"
+  echo "Nothing special here" >"$repo/README.md"
+}
+
+# Usage: expect DESCRIPTION EXIT_STATUS [TEXT_IN_OUTPUT]
+expect() {
+  git -C "$repo" add --all
+  local output status
+  output="$(bash "$script" "$repo" 2>&1)"
+  status=$?
+  if [[ $status -eq $2 && $output == *"${3:-}"* ]]; then
+    echo "PASS $1"
+  else
+    echo "FAIL $1: expected status $2 and output with '${3:-}', got status $status: $output"
+    failures=$((failures + 1))
+  fi
+  rm -rf "$repo"
+}
+
+new_repo
+echo "Made for Acmeville" >"$repo/notes.md"
+expect "finds a name in file contents" 1 "notes.md"
+
+exit $((failures > 0))
