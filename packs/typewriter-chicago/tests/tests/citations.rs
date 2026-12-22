@@ -1648,3 +1648,17 @@ e:\n  type: thesis\n  author: 'Ee, B.'\n  title: Rails\n  genre: PhD diss.\n  {r
     ];
     assert_eq!(entries(&pdf), expected);
 }
+
+#[test]
+fn a_date_comes_from_the_parent_but_not_from_the_parent_of_that() {
+    let file = "a:\n  type: chapter\n  author: 'Pot, An'\n  title: Aa\n  parent:
+    type: book\n    title: Zuid\n    parent: { type: book, title: Reeks, date: 2011 }
+b:\n  type: book\n  author: 'Pot, An'\n  title: Bb\n  date: 2011\n";
+
+    let pdf = Project::new().file("references.yml", file).render(
+        "lang: \"en\"",
+        "@a, @b\n\n#bibliography(read(\"references.yml\", encoding: none))",
+    );
+
+    pdf.assert_contains("(Pot), (Pot 2011)");
+}
