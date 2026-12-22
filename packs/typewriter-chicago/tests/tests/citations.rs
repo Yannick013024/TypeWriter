@@ -1297,3 +1297,29 @@ fn and_others_becomes_et_al() {
         );
     }
 }
+
+#[test]
+fn an_article_that_goes_by_its_journal_has_no_loose_full_stop() {
+    let file = "@article{year, title = {Aa}, journaltitle = {The Guardian}, date = {2001}}
+      @article{online, title = {Bb}, journaltitle = {The Guardian}, date = {2002},
+        url = {https://example.org}, urldate = {2003-01-02}}
+      @article{issue, title = {Cc}, journaltitle = {The Guardian}, number = {3}, date = {2003}}
+      @article{pages, title = {Dd}, journaltitle = {The Guardian}, pages = {4}, date = {2004}}";
+
+    let pdf = cite(file, "@year, @online, @issue, @pages");
+
+    pdf.assert_contains("2001. “Aa.” ———. 2002. “Bb.” Accessed January 2, 2003. https:");
+    pdf.assert_contains("2003. “Cc.” no. 3. ———. 2004. “Dd.” 4.");
+}
+
+#[test]
+fn a_suffix_is_only_in_the_bibliography() {
+    let file = "@book{a, author = {King, Jr., Martin Luther}, title = {Aa}, date = {1967}}
+      @book{b, author = {King, Ann}, title = {Bb}, date = {1967}}
+      @book{c, author = {Davis, III, Sammy}, title = {Cc}, date = {1968}}";
+
+    let pdf = cite(file, "@a, @b, @c");
+
+    pdf.assert_contains("(M. L. King 1967), (A. King 1967), (Davis 1968)");
+    pdf.assert_contains("King, Martin Luther, Jr. 1967. Aa.");
+}
