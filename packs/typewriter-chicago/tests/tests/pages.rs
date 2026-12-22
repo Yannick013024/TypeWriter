@@ -19,7 +19,7 @@ fn pixels(pdf: &Path) -> Vec<u8> {
     output.stdout
 }
 
-/// Fails if more than 1 in 20,000 pixels clearly differs from the approved pages.
+/// Fails if more than 1 in 100,000 pixels clearly differs from the approved pages.
 #[track_caller]
 fn check(name: &str) {
     let project = Project::new();
@@ -46,7 +46,7 @@ fn check(name: &str) {
         .filter(|(a, b)| a.abs_diff(**b) > 64)
         .count();
     assert!(
-        different * 20_000 <= new.len(),
+        different * 100_000 <= new.len(),
         "{name}: {different} pixels differ"
     );
 }
