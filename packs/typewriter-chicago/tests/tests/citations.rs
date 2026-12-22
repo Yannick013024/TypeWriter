@@ -179,3 +179,12 @@ const KOSSINETS: &str = "@article{kossinets, author = {Kossinets, Gueorgi and Wa
 fn the_issue_of_a_journal_follows_the_volume() {
     cite(KOSSINETS, "@kossinets").assert_contains("American Journal of Sociology 115(2): 405–50.");
 }
+
+#[test]
+fn an_online_article_has_an_access_date_and_a_doi() {
+    let pdf = cite(KOSSINETS, "@kossinets[411]");
+
+    pdf.assert_contains("(Kossinets and Watts 2009, 411)");
+    pdf.assert_contains("405–50. Accessed February 28, 2010. doi:10.1086/599247.");
+    assert!(!pdf.contains("example.org"), "{}", pdf.text());
+}
