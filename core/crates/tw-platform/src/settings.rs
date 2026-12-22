@@ -1,8 +1,8 @@
 //! The app settings, stored in `settings.toml`.
 
 use std::collections::BTreeMap;
-use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::{fs, iter};
 
 use toml_edit::{Array, DocumentMut, Item, Table, TableLike, Value};
 
@@ -198,13 +198,23 @@ fn read(dir: &Path) -> DocumentMut {
         {
             return document;
         }
-        fs::rename(&path, dir.join(INVALID_FILE_NAME)).unwrap();
+        fs::rename(&path, free_invalid_path(dir)).unwrap();
     }
     fs::create_dir_all(dir).unwrap();
     fs::write(&path, DEFAULT_FILE).unwrap();
     DEFAULT_FILE
         .parse()
         .expect("the default file is valid TOML")
+}
+
+/// The first name for a damaged file that is not in use: `settings.toml.invalid`,
+/// `settings.toml.invalid.1`, and so on.
+fn free_invalid_path(dir: &Path) -> PathBuf {
+    iter::once(INVALID_FILE_NAME.to_owned())
+        .chain((1..).map(|number| format!("{INVALID_FILE_NAME}.{number}")))
+        .map(|name| dir.join(name))
+        .find(|path| !path.exists())
+        .expect("the numbers do not run out")
 }
 
 /// Writes only the settings that differ, so that everything else in the file
