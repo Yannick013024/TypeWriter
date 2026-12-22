@@ -37,6 +37,13 @@
   <macro name="year">
     <date variable="issued" form="numeric" date-parts="year"/>
   </macro>
+  <!-- "Translated by Edith Grossman"; nothing if that person comes first -->
+  <macro name="contributors">
+    <names variable="editor translator" delimiter=". ">
+      <label form="verb" text-case="capitalize-first" suffix=" "/>
+      <name and="text"/>
+    </names>
+  </macro>
   <macro name="publisher">
     <group delimiter=": ">
       <text variable="publisher-place"/>
@@ -62,6 +69,7 @@
         <text macro="author"/>
         <text macro="year"/>
         <text variable="title" font-style="italic"/>
+        <text macro="contributors"/>
         <text macro="publisher"/>
       </group>
     </layout>
