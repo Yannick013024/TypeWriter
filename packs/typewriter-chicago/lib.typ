@@ -135,6 +135,8 @@
     show regex("\\\\emph\{[^}]*\}"): title => emph(title.text.slice(6, -1))
     it
   }
+  // For a repeated group of authors Typst prints "———, and ."
+  show bibliography: it => { show regex("———(, )+(and|en) \\."): "———."; it }
   // Our style always puts a full stop after a title
   show bibliography: it => { show regex("[?!]\."): end => end.text.first(); it }
   show par: flush-at-page-top

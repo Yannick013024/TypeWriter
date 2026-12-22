@@ -194,7 +194,7 @@
     </layout>
   </citation>
 
-  <bibliography hanging-indent="true">
+  <bibliography hanging-indent="true" subsequent-author-substitute="———">
     <sort>
       <key macro="author"/>
       <key macro="year"/>
