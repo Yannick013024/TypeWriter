@@ -1168,3 +1168,15 @@ c: { type: book, title: Cc, author: 'Pot, Jan', date: 2001 }",
     );
     yaml.assert_contains("(Pot 2001a), (Bb 2001), (Pot 2001b)");
 }
+
+#[test]
+fn a_second_surname_can_start_with_an_accent_in_tex() {
+    // On its own Typst reads the surname as a part of the first name
+    let file = "@book{a, author = {Garc{\\'i}a {\\'A}lvarez, Juan}, title = {Aa}, date = {2001}}
+      @book{b, author = {Van {\\\"O}zil, Kim and {\\O}rsted, H.}, title = {Bb}, date = {2001}}";
+
+    let pdf = cite(file, "@a, @b");
+
+    pdf.assert_contains("(García Álvarez 2001), (Van Özil and Ørsted 2001)");
+    pdf.assert_contains("García Álvarez, Juan. 2001. Aa. Özil, Kim Van, and H. Ørsted.");
+}
