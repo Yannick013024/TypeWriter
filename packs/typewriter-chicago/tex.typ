@@ -29,30 +29,13 @@
   text.normalize(form: "nfd").replace(regex("[^\p{L}\p{N}\s]"), "").trim()
 }
 
-/// The value at the start of `text`, in braces, in quotation marks or bare, and
-/// its length including the marks.
-#let value-at-start(text) = {
-  if not text.starts-with(regex("[{\"]")) {
-    let bare = text.match(regex("^[^,\n}]*")).text
-    return (bare.trim(), bare.len())
-  }
-  let depth = 0
-  for mark in text.matches(regex("\\\\.|[{}\"]")) {
-    if mark.text == "{" { depth += 1 }
-    if mark.text == "}" { depth -= 1 }
-    let closes = if text.first() == "{" { mark.text == "}" } else { mark.text == "\"" and mark.start > 0 }
-    if closes and depth == 0 { return (text.slice(1, mark.start), mark.end) }
-  }
-  ("", text.len())
-}
-
-/// Splits `text` at `word`, except inside braces.
-#let split-at-top(text, word) = {
+/// Splits `text` at `pattern`, except inside braces.
+#let split-at-top(text, pattern) = {
   let pieces = ()
   let depth = 0
   let start = 0
-  for mark in text.matches(regex("[{}]|\s+" + word + "\s+")) {
-    if mark.text == "{" { depth += 1 } else if mark.text == "}" { depth -= 1 } else if depth == 0 {
+  for mark in text.matches(regex("\\\\.|[{}]|" + pattern)) {
+    if mark.text == "{" { depth += 1 } else if mark.text == "}" { depth -= 1 } else if depth == 0 and not mark.text.starts-with("\\") {
       pieces.push(text.slice(start, mark.start))
       start = mark.end
     }

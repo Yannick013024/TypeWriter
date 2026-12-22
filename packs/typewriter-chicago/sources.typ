@@ -3,7 +3,8 @@
 // it afterwards takes more passes than Typst allows.
 
 #import "bib.typ": read-entries, read-fields
-#import "tex.typ": fold, split-at-top, value-at-start, without-tex
+#import "names.typ": person
+#import "tex.typ": fold, split-at-top, without-tex
 
 /// The people that a citation can name; the first of these that a work has.
 #let roles = ("author", "editor", "translator")
@@ -46,31 +47,6 @@
     .dedup()
 )
 
-/// A person from "de Koning, Anne" or "Anne de Koning". `surname` has the prefix,
-/// `name` hasn't.
-#let person(name) = {
-  let name = name.trim()
-  let (surname, given) = if value-at-start(name).last() == name.len() and name.starts-with("{") {
-    return (surname: without-tex(name), name: without-tex(name), given: "", initials: "")
-  } else if "," in name {
-    let parts = name.split(",")
-    (parts.first(), parts.last())
-  } else {
-    let words = name.split(regex("\s+"))
-    let prefix = words.position(word => word.match(regex("^\p{Ll}")) != none)
-    let start = if prefix == none { words.len() - 1 } else { prefix }
-    (words.slice(start).join(" "), words.slice(0, start).join(" ", default: ""))
-  }
-  let surname = without-tex(surname)
-  let given = without-tex(given)
-  (
-    surname: surname,
-    name: surname.replace(regex("^(\p{Ll}[\p{L}'’]*\s+)+"), ""),
-    given: given,
-    initials: given.matches(regex("\p{Lu}")).map(initial => initial.text + ".").join(default: ""),
-  )
-}
-
 /// A work with `people`, `stand-in` for a work without people, `year` and
 /// `title`, from the fields of an entry.
 #let work(fields) = {
@@ -98,7 +74,7 @@
     let parent = fields.at("crossref", default: "")
     if parent in entries { fields = bib-fields(parent) + fields }
     for role in roles.filter(role => role in fields) {
-      fields.insert(role, split-at-top(fields.at(role), "and"))
+      fields.insert(role, split-at-top(fields.at(role), "\\s+and\\s+"))
     }
     works.insert(key, work(fields))
   }
