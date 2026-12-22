@@ -149,3 +149,23 @@ fn a_question_mark_replaces_the_full_stop_of_a_title() {
     let book = entry.replace("incollection", "book");
     cite(&book, "@why").assert_contains("Moss, Kim. 2010. Why Walk? London: Sage.");
 }
+
+const WEINSTEIN: &str = "@article{weinstein, author = {Weinstein, Joshua I.}, date = {2009},
+  title = {The Market in Plato's Republic}, journaltitle = {Classical Philology},
+  volume = {104}, pages = {439--458}}";
+
+#[test]
+fn an_article_in_a_printed_journal() {
+    let pdf = cite(WEINSTEIN, "@weinstein[440]");
+
+    pdf.assert_contains("(Weinstein 2009, 440)");
+    pdf.assert_contains(
+        "Weinstein, Joshua I. 2009. “The Market in Plato’s Republic.” \
+         Classical Philology 104:439–58.",
+    );
+    assert!(
+        pdf.markup.contains("<i>Classical Philology</i>"),
+        "{}",
+        pdf.markup
+    );
+}
