@@ -2,7 +2,7 @@
 
 #let variants = ("short-essay", "thesis")
 
-#let title-page(title, subtitle, author, student-number) = page(align(center + horizon, {
+#let title-page(title, subtitle, author, student-number) = page(numbering: none, align(center + horizon, {
   text(20pt, strong(title))
   if subtitle != none { parbreak() + text(16pt, subtitle) }
   parbreak() + author
@@ -18,7 +18,7 @@
   let empty = (none, "", [])
   assert(title not in empty, message: "the title is missing: add title: [Your title]")
   assert(author not in empty, message: "the author is missing: add author: [Your name]")
-  set page(paper: "a4", margin: 2.54cm)
+  set page(paper: "a4", margin: 2.54cm, numbering: "1")
   set text(font: ("Times New Roman", "TeX Gyre Termes", "Liberation Serif"), size: 12pt)
   // Every line is 1em high, whatever is on it. With the leading that makes
   // 20.7 pt, the same as 1.5 line spacing in Word

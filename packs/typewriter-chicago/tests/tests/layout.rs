@@ -85,7 +85,7 @@ const PARAGRAPHS: &str = "#lorem(60)\n\n#lorem(60)\n\nSlot.";
 fn lines_are_20_7_pt_apart_also_between_paragraphs() {
     let pdf = render("", PARAGRAPHS);
 
-    let lines = pdf.page(2);
+    let lines = pdf.body(2);
     assert!(lines.len() > 8);
     for pair in lines.windows(2) {
         assert_close(pair[1].bottom - pair[0].bottom, 20.7);
@@ -102,7 +102,7 @@ fn pages_are_a4_with_margins_of_2_54_cm() {
         assert_close(*width, 21.0 * CM);
         assert_close(*height, 29.7 * CM);
     }
-    let lines = pdf.page(2);
+    let lines = pdf.body(2);
     assert_close(lines[1].left, 72.0);
     assert_close(lines[0].right, 21.0 * CM - 72.0);
     // The first line of 12 pt starts at the margin; one more would not fit

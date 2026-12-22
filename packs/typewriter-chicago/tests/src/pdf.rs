@@ -52,6 +52,13 @@ impl Pdf {
         self.lines.iter().filter(|line| line.page == page).collect()
     }
 
+    /// The lines of one page without the page number in the bottom margin.
+    pub fn body(&self, page: usize) -> Vec<&Line> {
+        let mut lines = self.page(page);
+        lines.retain(|line| line.bottom < self.pages[page - 1].1 - 70.0);
+        lines
+    }
+
     /// All text, one line per line.
     pub fn text(&self) -> String {
         let lines: Vec<_> = self.lines.iter().map(|line| line.text.as_str()).collect();
