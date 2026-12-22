@@ -5,3 +5,51 @@ version = 4
 [[package]]
 name = "tw-bridge"
 version = "0.1.0"
+
+[[package]]
+name = "tw-check"
+version = "0.1.0"
+
+[[package]]
+name = "tw-compile"
+version = "0.1.0"
+
+[[package]]
+name = "tw-git"
+version = "0.1.0"
+
+[[package]]
+name = "tw-history"
+version = "0.1.0"
+
+[[package]]
+name = "tw-ide"
+version = "0.1.0"
+
+[[package]]
+name = "tw-packs"
+version = "0.1.0"
+
+[[package]]
+name = "tw-platform"
+version = "0.1.0"
+
+[[package]]
+name = "tw-project"
+version = "0.1.0"
+
+[[package]]
+name = "tw-refs"
+version = "0.1.0"
+
+[[package]]
+name = "tw-spell"
+version = "0.1.0"
+
+[[package]]
+name = "tw-wordcount"
+version = "0.1.0"
+
+[[package]]
+name = "tw-world"
+version = "0.1.0"
