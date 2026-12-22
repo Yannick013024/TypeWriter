@@ -45,3 +45,19 @@ fn a_blank_line_surrounds_a_block_quotation() {
     assert_close(lines[1].bottom - lines[0].bottom, 2.0 * 20.7);
     assert_close(lines[last].bottom - lines[last - 1].bottom, 2.0 * 20.7);
 }
+
+#[test]
+fn a_block_quotation_has_no_marks_but_keeps_those_inside() {
+    let pdf = render("", BLOCK);
+
+    let text = pdf.text();
+    assert!(!text.contains("‘Lorem"), "{text}");
+    assert!(text.contains("‘los woord’."), "{text}");
+}
+
+#[test]
+fn quotations_are_upright() {
+    let pdf = render("", &format!("#quote[een woord]\n\n{BLOCK}"));
+
+    assert!(!pdf.markup.contains("<i>"), "{}", pdf.markup);
+}
