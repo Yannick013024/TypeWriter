@@ -195,6 +195,11 @@
   </citation>
 
   <bibliography hanging-indent="true">
+    <sort>
+      <key macro="author"/>
+      <key macro="year"/>
+      <key variable="title"/>
+    </sort>
     <layout>
       <group delimiter=" ">
         <group delimiter=". " suffix=".">
