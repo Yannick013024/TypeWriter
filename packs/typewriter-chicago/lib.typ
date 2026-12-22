@@ -1,6 +1,6 @@
 // TypeWriter Chicago: essays and theses in the Chicago author-date style.
 
-#import "ibid.typ": with-ibid
+#import "ibid.typ": pages-of, with-ibid, with-pages
 #import "marks.typ": print-marked-parts
 #import "sources.typ": cited-keys, listed-works, with-clean-sources
 #import "word-count.typ": count-words, plain
@@ -113,6 +113,10 @@
   // Next to another citation it would leave "(; Okely 1983)". The title page
   // already cites these works for the bibliography
   show cite.where(form: none): it => if str(it.key) not in works { it }
+  // Typst leaves out the pages after a year
+  show cite.where(form: "year"): it => {
+    if pages-of(it) == none { it } else { with-pages(cite(it.key, form: "year"), it.supplement) }
+  }
   show quote.where(block: false): inline-quote
   show quote.where(block: true): quotation => block(
     above: 8.7pt + 20.7pt,

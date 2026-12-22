@@ -15,6 +15,12 @@
   if key != none and key in works { key }
 }
 
+/// The pages of a citation, or none.
+#let pages-of(citation) = {
+  let pages = citation.at("supplement", default: auto)
+  if pages != auto { pages }
+}
+
 /// The citations in `body`, as dictionaries with `key`, `alone`: whether there is
 /// no other citation next to it, and `form`: "normal" for "(Okely 1983)" and none
 /// for an invisible citation, which stands for a source that is typed by hand.
@@ -31,7 +37,7 @@
     if key != none {
       if adjacent { list.last().alone = false }
       let form = it.at("form", default: "normal")
-      list.push((key: key, alone: not adjacent, form: form, after-hidden: hidden))
+      list.push((key: key, alone: not adjacent, form: form, pages: pages-of(it), after-hidden: hidden))
       hidden = false
     }
     adjacent = key != none
@@ -40,22 +46,41 @@
 }
 
 /// For every citation in `body`: whether it repeats the one before it, with both
-/// standing alone. A citation with the name in the sentence stays complete.
+/// standing alone. A year without pages can be a word in the sentence, so it
+/// stays. A name alone doesn't say which work it is about.
 #let find-repeats(body, works) = {
-  let list = citations(body, works)
-  list.zip((none,) + list).map(((here, before)) => {
-    let repeats = before != none and before.form != none and here.key == before.key
-    repeats and here.alone and before.alone and here.form == "normal" and not here.after-hidden
-  })
+  let last = none
+  ()
+  for here in citations(body, works) {
+    if here.after-hidden { last = none }
+    let can-repeat = here.form in ("normal", "prose") or (here.form == "year" and here.pages != none)
+    (here.key == last and here.alone and can-repeat,)
+    if here.form == "author" {
+      if here.key != last { last = none }
+    } else {
+      last = if here.alone and here.form != none { here.key }
+    }
+  }
 }
 
 /// A hyphen between numbers, which becomes a dash: "12–14".
 #let page-range = regex("\d-\d")
 #let with-dash(range) = range.text.replace("-", "–")
 
+/// `start` with the pages after it, if there are any.
+#let with-pages(start, pages) = {
+  start
+  if pages != none [, #{ show page-range: with-dash; pages }]
+}
+
+/// What a repeated citation becomes: "(ibid., 82)", "Okely (ibid., 82)" or, for
+/// a year, "ibid., 82".
 #let ibid(citation) = {
-  let pages = citation.at("supplement", default: auto)
-  if pages in (none, auto) [(ibid.)] else [(ibid., #{ show page-range: with-dash; pages })]
+  let form = citation.at("form", default: "normal")
+  let words = with-pages([ibid.], pages-of(citation))
+  if form == "year" { return words }
+  if form == "prose" [#cite(citation.key, form: "author") ]
+  [(#words)]
 }
 
 /// Elements that can be made again with other parts.
