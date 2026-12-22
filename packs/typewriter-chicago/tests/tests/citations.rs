@@ -480,3 +480,23 @@ fn letters_follow_the_order_of_the_titles() {
         ]
     );
 }
+
+/// Like `cite`, with a bibliography in the YAML format of Typst.
+fn cite_yaml(entries: &str, body: &str) -> Pdf {
+    let body = format!("{body}\n\n#bibliography(read(\"references.yml\", encoding: none))");
+    Project::new()
+        .file("references.yml", entries)
+        .render("lang: \"en\"", &body)
+}
+
+#[test]
+fn a_yaml_file_gets_letters_too() {
+    let pdf = cite_yaml(
+        "market: { type: book, title: Markets, author: 'Okely, Judith', date: 1983 }
+gypsies: { type: book, title: { value: Gypsies }, author: ['Okely, Judith'], date: 1983 }
+unused: { type: book, title: Albums, author: 'Okely, Judith', date: 1983 }",
+        "@market[5] and @gypsies.",
+    );
+
+    pdf.assert_contains("(Okely 1983b, 5) and (Okely 1983a).");
+}
