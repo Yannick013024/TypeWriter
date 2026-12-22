@@ -1,13 +1,17 @@
 //! The app settings, stored in `settings.toml`.
 
 use std::collections::BTreeMap;
+use std::fs::{self, File};
+use std::io::{self, Write};
+use std::iter;
 use std::path::{Path, PathBuf};
-use std::{fs, iter};
 
 use toml_edit::{Array, DocumentMut, Item, Table, TableLike, Value};
 
 const FILE_NAME: &str = "settings.toml";
 const INVALID_FILE_NAME: &str = "settings.toml.invalid";
+
+const TEMPORARY_FILE_NAME: &str = "settings.toml.tmp";
 
 /// The version of the file format that this app writes.
 const VERSION: i64 = 1;
@@ -65,6 +69,22 @@ pub enum SettingsError {
     NewerVersion {
         /// The version in the file.
         version: i64,
+    },
+    /// The file exists but can't be read. It is not changed.
+    #[error("could not read {}: {source}", path.display())]
+    Read {
+        /// The settings file.
+        path: PathBuf,
+        /// The error of the system.
+        source: io::Error,
+    },
+    /// The file can't be written, for example because the disk is full.
+    #[error("could not write {}: {source}", path.display())]
+    Write {
+        /// The settings file.
+        path: PathBuf,
+        /// The error of the system.
+        source: io::Error,
     },
 }
 
@@ -195,9 +215,15 @@ impl SeedColor {
 /// Reads the settings from the app data directory `dir`, and creates the file
 /// on first launch.
 pub fn load(dir: &Path) -> Loaded {
-    Loaded {
-        settings: parse(&read(dir)),
-        problem: None,
+    match read(dir) {
+        Ok(document) => Loaded {
+            settings: parse(&document),
+            problem: None,
+        },
+        Err(problem) => Loaded {
+            settings: Settings::default(),
+            problem: Some(problem),
+        },
     }
 }
 
@@ -206,7 +232,7 @@ pub fn load(dir: &Path) -> Loaded {
 /// The file is read again first, so changes that were made outside the app are
 /// kept.
 pub fn update(dir: &Path, change: impl FnOnce(&mut Settings)) -> Result<(), SettingsError> {
-    let mut document = read(dir);
+    let mut document = read(dir)?;
     let version = document.get("version").and_then(Item::as_integer);
     if let Some(version) = version.filter(|version| *version > VERSION) {
         return Err(SettingsError::NewerVersion { version });
@@ -215,27 +241,43 @@ pub fn update(dir: &Path, change: impl FnOnce(&mut Settings)) -> Result<(), Sett
     let mut new = old.clone();
     change(&mut new);
     write_changes(&mut document, &old, &new);
-    fs::write(dir.join(FILE_NAME), document.to_string()).unwrap();
-    Ok(())
+    write(dir, &document.to_string())
 }
 
-fn read(dir: &Path) -> DocumentMut {
+/// Reads the file. A missing file is created, and so is a damaged one after it
+/// is set aside.
+fn read(dir: &Path) -> Result<DocumentMut, SettingsError> {
     let path = dir.join(FILE_NAME);
-    if path.exists() {
-        let bytes = fs::read(&path).unwrap();
-        if let Some(document) = str::from_utf8(&bytes)
-            .ok()
-            .and_then(|text| text.parse().ok())
-        {
-            return document;
+    match fs::read(&path) {
+        Ok(bytes) => {
+            let text = str::from_utf8(&bytes).ok();
+            if let Some(document) = text.and_then(|text| text.parse().ok()) {
+                return Ok(document);
+            }
+            fs::rename(&path, free_invalid_path(dir))
+                .map_err(|source| SettingsError::Write { path, source })?;
         }
-        fs::rename(&path, free_invalid_path(dir)).unwrap();
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+        Err(source) => return Err(SettingsError::Read { path, source }),
     }
-    fs::create_dir_all(dir).unwrap();
-    fs::write(&path, DEFAULT_FILE).unwrap();
-    DEFAULT_FILE
+    write(dir, DEFAULT_FILE)?;
+    Ok(DEFAULT_FILE
         .parse()
-        .expect("the default file is valid TOML")
+        .expect("the default file is valid TOML"))
+}
+
+/// Writes the file in one step, so that a crash never leaves half a file.
+fn write(dir: &Path, contents: &str) -> Result<(), SettingsError> {
+    let path = dir.join(FILE_NAME);
+    let temporary = dir.join(TEMPORARY_FILE_NAME);
+    let result = fs::create_dir_all(dir)
+        .and_then(|()| File::create(&temporary))
+        .and_then(|mut file| {
+            file.write_all(contents.as_bytes())?;
+            file.sync_all()
+        })
+        .and_then(|()| fs::rename(&temporary, &path));
+    result.map_err(|source| SettingsError::Write { path, source })
 }
 
 /// The first name for a damaged file that is not in use: `settings.toml.invalid`,
