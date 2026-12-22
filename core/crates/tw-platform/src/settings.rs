@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
-use toml_edit::{DocumentMut, Item, TableLike};
+use toml_edit::{Array, DocumentMut, Item, Table, TableLike, value};
 
 const FILE_NAME: &str = "settings.toml";
 
@@ -110,6 +110,14 @@ trait Choice: Copy + PartialEq + 'static {
             .find(|(_, known)| *known == name)
             .map(|(value, _)| *value)
     }
+
+    fn name(self) -> &'static str {
+        Self::NAMES
+            .iter()
+            .find(|(value, _)| *value == self)
+            .map(|(_, name)| *name)
+            .expect("NAMES lists every value")
+    }
 }
 
 impl Choice for Theme {
@@ -151,18 +159,52 @@ impl SeedColor {
         }
         u32::from_str_radix(digits, 16).ok().map(Self::Rgb)
     }
+
+    fn name(self) -> String {
+        match self {
+            Self::System => "system".to_owned(),
+            Self::Rgb(color) => format!("#{color:06X}"),
+        }
+    }
 }
 
 /// Reads the settings from the app data directory `dir`, and creates the file
 /// on first launch.
 pub fn load(dir: &Path) -> Settings {
+    parse(&read(dir))
+}
+
+/// Changes settings and writes them to the app data directory `dir`.
+///
+/// The file is read again first, so changes that were made outside the app are
+/// kept.
+pub fn update(dir: &Path, change: impl FnOnce(&mut Settings)) {
+    let mut document = read(dir);
+    let mut settings = parse(&document);
+    change(&mut settings);
+    write_into(&mut document, &settings);
+    fs::write(dir.join(FILE_NAME), document.to_string()).unwrap();
+}
+
+fn read(dir: &Path) -> DocumentMut {
     let path = dir.join(FILE_NAME);
     if !path.exists() {
         fs::create_dir_all(dir).unwrap();
         fs::write(&path, DEFAULT_FILE).unwrap();
     }
-    let document: DocumentMut = fs::read_to_string(&path).unwrap().parse().unwrap();
-    parse(&document)
+    fs::read_to_string(&path).unwrap().parse().unwrap()
+}
+
+fn write_into(document: &mut DocumentMut, settings: &Settings) {
+    document["theme"] = value(settings.theme.name());
+    document["seed-color"] = value(settings.seed_color.name());
+    document["language"] = value(settings.language.name());
+    document["log-level"] = value(settings.log_level.name());
+    document["beta-updates"] = value(settings.beta_updates);
+    document["git-enabled"] = value(settings.git_enabled);
+    document["editing-mode"] = value(settings.editing_mode.name());
+    document["recent-projects"] = value(settings.recent_projects.iter().collect::<Array>());
+    document["shortcuts"] = Item::Table(settings.shortcuts.iter().collect::<Table>());
 }
 
 fn parse(document: &DocumentMut) -> Settings {
@@ -215,9 +257,3 @@ fn shortcuts(table: &dyn TableLike) -> BTreeMap<String, String> {
         .filter_map(|(command, shortcut)| Some((command.to_owned(), shortcut.as_str()?.to_owned())))
         .collect()
 }
-
-/// Changes settings and writes them to the app data directory `dir`.
-///
-/// The file is read again first, so changes that were made outside the app are
-/// kept.
-pub fn update(_dir: &Path, _change: impl FnOnce(&mut Settings)) {}
