@@ -116,3 +116,16 @@ fn pages_are_a4_with_margins_of_2_54_cm() {
         "{last:?}"
     );
 }
+
+#[test]
+fn pages_are_numbered_from_2_after_the_title_page() {
+    let pdf = render("", "Een.\n#pagebreak()\nTwee.");
+
+    let texts = |page| -> Vec<String> {
+        let lines = pdf.page(page);
+        lines.iter().map(|line| line.text.clone()).collect()
+    };
+    assert_eq!(texts(1), ["Reizen en regels", "Sam Voorbeeld"]);
+    assert_eq!(texts(2), ["Een.", "2"]);
+    assert_eq!(texts(3), ["Twee.", "3"]);
+}
