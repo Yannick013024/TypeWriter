@@ -2,8 +2,19 @@
 // template needs this before Typst lays out the citations, because asking for
 // it afterwards takes more passes than Typst allows.
 
+#import "tex.typ": fold, split-at-top, value-at-start, without-tex
+
 /// The people that a citation can name; the first of these that a work has.
 #let roles = ("author", "editor", "translator")
+
+/// What a citation names if a work has none of these people. The names of the
+/// fields differ between the two formats.
+#let stand-ins = (
+  ("journaltitle", "journal", "booktitle", "container"),
+  ("organization", "institution", "school"),
+  ("publisher",),
+  ("title",),
+).flatten()
 
 /// The parts of `it` that can have citations, as pairs of a name and content, in
 /// the order in which they are printed: the source of a quotation comes last.
@@ -34,75 +45,25 @@
     .dedup()
 )
 
-/// The value at the start of `text`: in braces, in quotation marks or bare.
-#let bib-value(text) = {
-  if not text.starts-with(regex("[{\"]")) { return text.split(regex("[,\n}]")).first().trim() }
-  let depth = 0
-  for mark in text.matches(regex("\\\\.|[{}\"]")) {
-    if mark.text == "{" { depth += 1 }
-    if mark.text == "}" { depth -= 1 }
-    let closes = if text.first() == "{" { mark.text == "}" } else { mark.text == "\"" and mark.start > 0 }
-    if closes and depth == 0 { return text.slice(1, mark.start) }
+/// The fields of one entry in a .bib file, without its type and key.
+#let bib-fields(entry) = {
+  let fields = (:)
+  let name = entry.match(regex("^[\s,]*([\w-]+)\s*=\s*"))
+  while name != none {
+    let (value, length) = value-at-start(entry.slice(name.end))
+    fields.insert(lower(name.captures.first()), value)
+    entry = entry.slice(name.end + length)
+    name = entry.match(regex("^[\s,]*([\w-]+)\s*=\s*"))
   }
-  ""
+  fields
 }
 
-/// The fields `names` of every entry in a .bib file, by key.
-#let read-bib(text, names) = {
-  let works = (:)
-  for entry in text.split(regex("(?m)^\s*@")).slice(1) {
-    let start = entry.match(regex("^\w+\s*\{\s*([^,\s]+)\s*,"))
-    if start == none { continue }
-    let work = (:)
-    for name in names {
-      let field = entry.match(regex("(?i)[,\s]" + name + "\s*=\s*"))
-      if field != none { work.insert(name, bib-value(entry.slice(field.end))) }
-    }
-    works.insert(start.captures.first(), work)
-  }
-  works
-}
-
-/// The entries of a bibliography file in the YAML format of Typst, by key.
-#let read-yaml(source) = {
-  let works = yaml(source)
-  for (key, work) in works.pairs() {
-    for role in roles.filter(role => role in work) {
-      let people = work.at(role)
-      works.at(key).insert(role, if type(people) == array { people } else { (people,) })
-    }
-    let title = work.at("title", default: "")
-    works.at(key).title = if type(title) == dictionary { title.value } else { str(title) }
-  }
-  works
-}
-
-/// The entries of a bibliography file, by key. In YAML no entry starts with "@".
-#let read-source(source) = {
-  let text = str(source)
-  if text.contains(regex("(?m)^\s*@")) {
-    let works = read-bib(text, roles + ("title",))
-    for (key, work) in works.pairs() {
-      for role in roles.filter(role => role in work) {
-        works.at(key).insert(role, work.at(role).split(regex("\s+and\s+")))
-      }
-    }
-    works
-  } else {
-    read-yaml(source)
-  }
-}
-
-/// Splits "de Koning, Anne" or "Anne de Koning" into surname and initials. In
-/// YAML a name can also be given in parts.
-#let split-name(name) = {
-  let name = if type(name) == dictionary {
-    (name.at("prefix", default: "") + " " + name.name + "," + name.at("given-name", default: "")).trim()
-  } else {
-    name.trim()
-  }
-  let (surname, given) = if name.starts-with("{") and name.ends-with("}") and "," not in name {
-    (name, "")
+/// A person from "de Koning, Anne" or "Anne de Koning". `surname` has the prefix,
+/// `name` hasn't.
+#let person(name) = {
+  let name = name.trim()
+  let (surname, given) = if value-at-start(name).last() == name.len() and name.starts-with("{") {
+    return (surname: without-tex(name), name: without-tex(name), given: "", initials: "")
   } else if "," in name {
     let parts = name.split(",")
     (parts.first(), parts.last())
@@ -110,29 +71,109 @@
     let words = name.split(regex("\s+"))
     let prefix = words.position(word => word.match(regex("^\p{Ll}")) != none)
     let start = if prefix == none { words.len() - 1 } else { prefix }
-    (words.slice(start).join(" "), words.slice(0, start).join(" "))
+    (words.slice(start).join(" "), words.slice(0, start).join(" ", default: ""))
   }
-  let given = if given == none { "" } else { given }
+  let surname = without-tex(surname)
+  let given = without-tex(given)
   (
-    surname: surname.replace(regex("[{}]"), "").trim(),
-    initials: given.matches(regex("\p{Lu}")).map(initial => initial.text + ".").join(),
+    surname: surname,
+    name: surname.replace(regex("^(\p{Ll}[\p{L}'’]*\s+)+"), ""),
+    given: given,
+    initials: given.matches(regex("\p{Lu}")).map(initial => initial.text + ".").join(default: ""),
   )
 }
 
-/// The people that a citation of `work` names.
-#let cited-people(work) = {
-  let role = roles.find(role => role in work)
-  if role == none { return () }
-  let people = work.at(role).map(split-name)
-  if people.len() > 3 { people.slice(0, 1) } else { people }
+/// A work with `people`, `stand-in` for a work without people, `year` and
+/// `title`, from the fields of an entry.
+#let work(fields) = {
+  let role = roles.find(role => role in fields)
+  let stand-in = stand-ins.find(name => name in fields)
+  let date = fields.at("date", default: fields.at("year", default: ""))
+  let year = date.match(regex("\d{4}"))
+  (
+    people: if role == none { () } else { fields.at(role).map(person) },
+    stand-in: if stand-in == none { "" } else { without-tex(fields.at(stand-in)) },
+    year: if year != none { year.text },
+    title: without-tex(fields.at("title", default: "")),
+  )
 }
 
-/// The works that `body` cites, by key, as far as its bibliography is given as
-/// file contents.
-#let cited-works(body) = {
+/// The works in a .bib file, by key. Only those in `keys` if it is given.
+#let read-bib(text, keys) = {
+  let entries = (:)
+  for entry in text.split(regex("(?m)^\s*@")).slice(1) {
+    let start = entry.match(regex("^\w+\s*\{\s*([^,\s]+)\s*,"))
+    if start != none { entries.insert(start.captures.first(), entry.slice(start.end)) }
+  }
   let works = (:)
-  let cited = cited-keys(body)
+  for (key, entry) in entries {
+    if keys != none and key not in keys { continue }
+    let fields = bib-fields(entry)
+    // What an entry lacks comes from the one that it refers to
+    let parent = entries.at(fields.at("crossref", default: ""), default: none)
+    if parent != none { fields = bib-fields(parent) + fields }
+    for role in roles.filter(role => role in fields) {
+      fields.insert(role, split-at-top(fields.at(role), "and"))
+    }
+    works.insert(key, work(fields))
+  }
+  works
+}
+
+/// The text of a value in YAML, which can be a dictionary with more details.
+#let yaml-text(value) = {
+  if type(value) == dictionary { value = value.at("value", default: value.at("name", default: "")) }
+  str(value)
+}
+
+/// The works in a bibliography file in the YAML format of Typst, by key. Only
+/// those in `keys` if it is given.
+#let read-yaml(source, keys) = {
+  let works = (:)
+  for (key, entry) in yaml(source) {
+    if keys != none and key not in keys { continue }
+    let as-array(value) = if type(value) == array { value } else { (value,) }
+    let fields = (:)
+    for name in ("title", "date", "organization", "publisher").filter(name => name in entry) {
+      fields.insert(name, yaml-text(entry.at(name)))
+    }
+    for role in roles.filter(role => role in entry) {
+      fields.insert(role, as-array(entry.at(role)))
+    }
+    for group in as-array(entry.at("affiliated", default: ())) {
+      if group.role == "translator" { fields.translator = as-array(group.names) }
+    }
+    if "parent" in entry {
+      let parent = as-array(entry.parent).first()
+      if "title" in parent { fields.container = yaml-text(parent.title) }
+      if "date" not in fields and "date" in parent { fields.date = yaml-text(parent.date) }
+    }
+    for role in roles.filter(role => role in fields) {
+      fields.insert(role, fields.at(role).map(name => {
+        if type(name) != dictionary { return name }
+        name.at("prefix", default: "") + " " + name.name + "," + name.at("given-name", default: "")
+      }))
+    }
+    works.insert(key, work(fields))
+  }
+  works
+}
+
+/// The place of a work in the bibliography: by surname without the prefix, with
+/// one author before that author with others, then by year and title.
+#let sort-key(work) = {
+  let people = work.people.map(one => fold(one.name) + "\u{2}" + fold(one.given))
+  let names = if people.len() > 0 { people.join("\u{1}") } else { fold(work.stand-in) }
+  let year = if work.year == none { "~" } else { work.year }
+  (names, year, fold(work.title)).join("\u{0}")
+}
+
+/// The works in the bibliography of `body`, by key, in the order of the
+/// bibliography.
+#let listed-works(body) = {
+  let works = (:)
   for list in elements(body).filter(it => it.func() == bibliography) {
+    let keys = if not list.at("full", default: false) { cited-keys(body) }
     let sources = if type(list.sources) == array { list.sources } else { (list.sources,) }
     for source in sources {
       let name = if type(source) == str { source } else { "references.bib" }
@@ -140,11 +181,15 @@
         type(source) == bytes,
         message: "the template must read the bibliography itself: use bibliography(read(\"" + name + "\", encoding: none))",
       )
-      works += read-source(source)
+      // In YAML no entry starts with "@"
+      works += if str(source).contains(regex("(?m)^\s*@")) { read-bib(str(source), keys) } else { read-yaml(source, keys) }
     }
   }
-  works.pairs().filter(((key, _)) => key in cited).to-dict()
+  works.pairs().sorted(key: ((_, work)) => sort-key(work)).to-dict()
 }
+
+/// The people that a citation of `work` names.
+#let cited-people(work) = if work.people.len() > 3 { work.people.slice(0, 1) } else { work.people }
 
 /// The surnames that more than one cited person has.
 #let shared-surnames(works) = {
@@ -152,7 +197,7 @@
   people
     .filter(one => people.any(other => (
       one.surname == other.surname
-        and none not in (one.initials, other.initials)
+        and "" not in (one.initials, other.initials)
         and not one.initials.starts-with(other.initials)
         and not other.initials.starts-with(one.initials)
     )))

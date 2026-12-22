@@ -2,7 +2,7 @@
 
 #import "ibid.typ": page-range, with-dash, with-ibid
 #import "word-count.typ": count-words, plain
-#import "sources.typ": cited-keys, cited-works, shared-surnames
+#import "sources.typ": cited-keys, listed-works, shared-surnames
 
 #let margin = 2.54cm
 #let variants = ("short-essay", "thesis")
@@ -58,12 +58,10 @@
 /// Prints marked pages with a dash: "12–14" for `@key[12-14]`.
 #let pages-in-citation(marked) = { show page-range: with-dash; marked.text.slice(3, -3) }
 
-/// Cites `works` invisibly in the order of their titles. Typst gives the letters
-/// after a year (1983a, 1983b) in the order in which works are first cited.
-#let cite-by-title(works) = place({
-  for (key, _) in works.pairs().sorted(key: ((_, work)) => lower(work.at("title", default: ""))) {
-    cite(label(key), form: none)
-  }
+/// Cites `works` invisibly in the order of the bibliography, which Typst takes
+/// over from the first citations.
+#let cite-in-order(works) = place({
+  for key in works.keys() { cite(label(key), form: none) }
 })
 
 /// A name in a citation as our style marks it: initials and prefix, then the
@@ -133,10 +131,10 @@
   show heading: set text(size: 12pt)
   show heading.where(level: if variant == "thesis" { 3 } else { 2 }): set text(weight: "regular", style: "italic")
   show heading: set block(above: 8.7pt + 20.7pt, below: 8.7pt)
-  let works = cited-works(body)
+  let works = listed-works(body)
   let words = sys.inputs.at("wordcount", default: count-words(body))
   let body = with-ibid(body, works)
-  title-page(title, subtitle, author, student-number, words, cite-by-title(works))
+  title-page(title, subtitle, author, student-number, words, cite-in-order(works))
   show quote.where(block: false): inline-quote
   show quote.where(block: true): quotation => block(
     above: 8.7pt + 20.7pt,
