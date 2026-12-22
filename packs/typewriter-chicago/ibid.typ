@@ -15,12 +15,13 @@
 }
 
 /// The citations in `body`, as dictionaries with `key`, `alone`: whether there is
-/// no other citation next to it, and `form`: "normal" for "(Okely 1983)".
+/// no other citation next to it, and `form`: "normal" for "(Okely 1983)" and none
+/// for an invisible citation, which stands for a source that is typed by hand.
 #let citations(body, works) = {
   let list = ()
   let adjacent = false
   for it in elements(body, whole: (ref, cite)) {
-    if it.func() in (sequence, space) or it.at("form", default: "normal") == none { continue }
+    if it.func() in (sequence, space) { continue }
     let key = citation-key(it, works)
     if key != none {
       if adjacent { list.last().alone = false }
@@ -36,7 +37,7 @@
 #let find-repeats(body, works) = {
   let list = citations(body, works)
   list.zip((none,) + list).map(((here, before)) => {
-    let repeats = before != none and here.key == before.key
+    let repeats = before != none and before.form != none and here.key == before.key
     repeats and here.alone and before.alone and here.form == "normal"
   })
 }

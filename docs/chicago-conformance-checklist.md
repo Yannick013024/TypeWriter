@@ -76,7 +76,7 @@ The guide's advice on writing style and argument is not part of this list.
 | C-09 | Is a work without an author cited by the name of its newspaper, magazine, website or organisation? | `citations::a_work_without_an_author_goes_by_the_name_of_its_newspaper`; a website or organisation: `citations::a_website_has_an_access_date_and_a_url` |
 | C-10 | Is a Dutch surname prefix part of the name in a citation? | `citations::a_surname_prefix_is_part_of_the_name` |
 | C-11 | Is a personal communication or lecture cited with the person, the occasion and the date, and left out of the bibliography? | Manual: the writer types it as text |
-| C-12 | Does a source within a source name both, with only the source that was read in the bibliography? | Manual: the writer types it as text. `ibid::an_invisible_citation_does_not_count` covers the entry in the bibliography |
+| C-12 | Does a source within a source name both, with only the source that was read in the bibliography? | Manual: the writer types it as text. `ibid::an_invisible_citation_breaks_the_chain` covers the entry in the bibliography |
 
 ## Bibliography
 
