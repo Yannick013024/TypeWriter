@@ -53,12 +53,13 @@
   // The label, such as ", red.", and the full stop after it
   let rest = label.join()
   if rest == "." { rest = with-stop(start, ".").slice(start.len()) }
-  if is-italic { emph(start) + rest } else { with-emphasis((start + rest).replace(regex("\.\.$"), ".")) }
+  if is-italic { emph(start) + rest } else { with-emphasis(start + rest.replace("..", ".")) }
 }
 
 /// Prints words from the bibliography file, maybe with the full stop after them.
 #let words-in-entry(found, nested: false) = {
-  let (_, words, stop) = found.text.split(regex(any-mark))
+  let (_, words, ..rest) = found.text.split(regex(any-mark))
+  let stop = rest.last()
   with-emphasis(with-stop(curly(words, nested: nested), stop))
 }
 
@@ -111,7 +112,9 @@
   show regex(marked("key") + "|" + any-mark): none
   show regex(word-starts + no-mark): words-beside-formula
   show regex(no-mark + word-ends + marks.label.first() + "*\.?"): words-beside-formula
-  show regex(marked("italic") + "\.?"): found => emph(words-in-entry(found))
+  // An empty day between a journal and the full stop counts as nothing
+  let empty-day = marks.day.clusters().join("\s*")
+  show regex(marked("italic") + "(, " + empty-day + ")?\.?"): found => emph(words-in-entry(found))
   show regex(marked("quoted") + "\.?"): words-in-entry.with(nested: true)
   show regex(marked("words") + "\.?"): words-in-entry
   show regex("(, | \(| )?" + marked("day") + "\)?(\.|, )?"): day-in-entry

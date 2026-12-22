@@ -103,6 +103,12 @@
   fields
 }
 
+/// The names of the fields with editors in an entry in a .bib file. Those with
+/// another role, such as "director", don't count.
+#let editor-fields(fields) = ("editor", "editora", "editorb", "editorc").filter(name => {
+  lower(fields.at(name + "type", default: "editor").trim()) in ("editor", "continuator", "redactor", "reviser")
+})
+
 /// The works in a .bib file, by key. Only those in `keys` if it is given.
 #let read-bib(text, keys) = {
   let file = read-entries(text)
@@ -110,9 +116,8 @@
   for key in file.entries.keys() {
     if keys != none and key not in keys { continue }
     let fields = entry-fields(file, key)
-    for role in roles.filter(role => role in fields) {
-      fields.insert(role, split-at-top(fields.at(role), "\\s+and\\s+").map(person))
-    }
+    let people(name) = if name in fields { split-at-top(fields.at(name), "\\s+and\\s+").map(person) } else { () }
+    fields += (author: people("author"), editor: editor-fields(fields).map(people).flatten(), translator: people("translator"))
     works.insert(key, work(with-stand-ins(fields)))
   }
   works
