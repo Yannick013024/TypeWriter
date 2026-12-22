@@ -95,3 +95,13 @@ fn an_invisible_citation_breaks_the_chain() {
     pdf.assert_contains("Drie (ibid.).");
     pdf.assert_contains("Moss, Kim. 2011. Water.");
 }
+
+#[test]
+fn after_text_that_the_template_cannot_read_a_citation_is_complete() {
+    let pdf = cite(
+        "",
+        "Een @okely[5]. #context [Twee @moss[6].] Drie @okely[7]. Vier @okely.",
+    );
+
+    pdf.assert_contains("Twee (Moss 2011, 6). Drie (Okely 1983, 7). Vier (ibid.).");
+}
