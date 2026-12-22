@@ -120,6 +120,12 @@
           <date variable="issued" form="numeric"/>
         </group>
       </else-if>
+      <else-if type="thesis">
+        <group delimiter=", ">
+          <text variable="genre"/>
+          <text variable="authority"/>
+        </group>
+      </else-if>
       <else>
         <names variable="editor translator" delimiter=". ">
           <label form="verb" text-case="capitalize-first" suffix=" "/>
