@@ -164,3 +164,25 @@ fn an_entry_that_the_template_cannot_read_is_an_error() {
         "{error}"
     );
 }
+
+#[test]
+fn an_entry_without_a_name_or_title_is_an_error() {
+    let error = error_for("@book{a, author = {}, title = {}, date = {2001}}");
+
+    assert!(
+        error.contains(
+            "the entry a in the bibliography file has no author, editor, publisher or title"
+        ),
+        "{error}"
+    );
+}
+
+#[test]
+fn an_empty_name_among_others_is_an_error() {
+    let error = error_for("@book{a, author = {Moss, Kim and {}}, title = {Water}, date = {2001}}");
+
+    assert!(
+        error.contains("the entry a in the bibliography file has an empty name"),
+        "{error}"
+    );
+}
