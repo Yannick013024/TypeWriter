@@ -100,3 +100,54 @@ fn every_key_survives_a_round_trip() {
 
     assert_eq!(settings::load(dir.path()), custom_settings());
 }
+
+#[test]
+fn a_write_changes_only_the_changed_settings() {
+    const BEFORE: &str = r##"# My settings
+version = 1
+theme = "light"   # easier to read
+seed-color = "#00695c"
+language = "klingon"
+from-the-future = [1, 2]
+
+# My own keys
+[shortcuts]
+"file.export" = "Ctrl+E" # E for export
+"file.save" = "Ctrl+S"
+"edit.undo" = 5
+
+[other-tool]
+key = "value"
+"##;
+    const AFTER: &str = r##"# My settings
+version = 1
+theme = "dark"   # easier to read
+seed-color = "#00695c"
+language = "klingon"
+from-the-future = [1, 2]
+git-enabled = true
+
+# My own keys
+[shortcuts]
+"file.export" = "Ctrl+Shift+E" # E for export
+"edit.undo" = 5
+"file.open" = "Ctrl+O"
+
+[other-tool]
+key = "value"
+"##;
+    let dir = TempDir::new();
+    let path = dir.path().join("settings.toml");
+    fs::write(&path, BEFORE).unwrap();
+
+    settings::update(dir.path(), |settings| {
+        settings.theme = Theme::Dark;
+        settings.git_enabled = true;
+        settings.shortcuts.remove("file.save");
+        for (command, shortcut) in [("file.export", "Ctrl+Shift+E"), ("file.open", "Ctrl+O")] {
+            settings.shortcuts.insert(command.into(), shortcut.into());
+        }
+    });
+
+    assert_eq!(fs::read_to_string(&path).unwrap(), AFTER);
+}
