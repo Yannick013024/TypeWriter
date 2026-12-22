@@ -518,3 +518,12 @@ moss: { type: book, title: C, editor: 'Moss, Dana', date: 2011 }",
 fn page_ranges_have_a_dash_in_dutch_too() {
     cite_with("", KELLY, "@kelly").assert_contains("Walton, 67–83.");
 }
+
+#[test]
+fn the_note_of_a_book_follows_the_publisher() {
+    let entry = "@book{argonauts, author = {Malinowski, Bronislaw}, date = {1989},
+      title = {Argonauts of the Western Pacific}, publisher = {Routledge},
+      location = {London}, note = {(1922)}}";
+
+    cite(entry, "@argonauts").assert_contains("Pacific. London: Routledge. (1922).");
+}
