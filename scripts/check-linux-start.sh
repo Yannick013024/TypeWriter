@@ -54,7 +54,8 @@ kill -0 "$app" # The app is still running
 
 # On Wayland the icon comes from the installed desktop file instead (P3.8)
 if [[ $display_server == x11 ]]; then
-  icon="$(xprop -name TypeWriter -notype _NET_WM_ICON)"
+  # xprop reads 500,000 bytes by default; an icon of this size has 524,304
+  icon="$(xprop -len 600000 -name TypeWriter -notype _NET_WM_ICON)"
   if [[ $icon != *"Icon (256 x 256)"* ]]; then
     echo "The window has no icon: ${icon:0:200}" >&2
     exit 1
