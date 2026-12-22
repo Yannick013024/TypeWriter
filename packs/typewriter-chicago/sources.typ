@@ -2,6 +2,9 @@
 // template needs this before Typst lays out the citations, because asking for
 // it afterwards takes more passes than Typst allows.
 
+/// The people that a citation can name; the first of these that a work has.
+#let roles = ("author", "editor", "translator")
+
 /// All elements inside `content`, in the order of the document.
 #let elements(content) = {
   if type(content) == array { return content.map(elements).flatten() }
@@ -51,6 +54,10 @@
 #let read-yaml(source) = {
   let works = yaml(source)
   for (key, work) in works.pairs() {
+    for role in roles.filter(role => role in work) {
+      let people = work.at(role)
+      works.at(key).insert(role, if type(people) == array { people } else { (people,) })
+    }
     let title = work.at("title", default: "")
     works.at(key).title = if type(title) == dictionary { title.value } else { str(title) }
   }
@@ -61,15 +68,26 @@
 #let read-source(source) = {
   let text = str(source)
   if text.contains(regex("(?m)^\s*@")) {
-    read-bib(text, ("author", "editor", "translator", "title"))
+    let works = read-bib(text, roles + ("title",))
+    for (key, work) in works.pairs() {
+      for role in roles.filter(role => role in work) {
+        works.at(key).insert(role, work.at(role).split(regex("\s+and\s+")))
+      }
+    }
+    works
   } else {
     read-yaml(source)
   }
 }
 
-/// Splits "de Koning, Anne" or "Anne de Koning" into surname and initials.
+/// Splits "de Koning, Anne" or "Anne de Koning" into surname and initials. In
+/// YAML a name can also be given in parts.
 #let split-name(name) = {
-  let name = name.trim()
+  let name = if type(name) == dictionary {
+    (name.at("prefix", default: "") + " " + name.name + "," + name.at("given-name", default: "")).trim()
+  } else {
+    name.trim()
+  }
   let (surname, given) = if name.starts-with("{") and name.ends-with("}") and "," not in name {
     (name, "")
   } else if "," in name {
@@ -90,9 +108,9 @@
 
 /// The people that a citation of `work` names.
 #let cited-people(work) = {
-  let people = work.at("author", default: work.at("editor", default: work.at("translator", default: none)))
-  if type(people) != str { return () }
-  let people = people.split(regex("\s+and\s+")).map(split-name)
+  let role = roles.find(role => role in work)
+  if role == none { return () }
+  let people = work.at(role).map(split-name)
   if people.len() > 3 { people.slice(0, 1) } else { people }
 }
 
