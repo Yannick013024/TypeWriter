@@ -63,7 +63,7 @@
 /// A work with `people`, `stand-in` for a work without people, `year` and
 /// `title`, from the fields of an entry.
 #let work(fields) = {
-  let fields = fields.pairs().filter(((_, value)) => value not in ("", ())).to-dict()
+  let fields = fields.pairs().filter(((_, value)) => value != () and (type(value) != str or value.trim() != "")).to-dict()
   let role = roles.find(role => role in fields)
   let stand-in = stand-ins.find(name => name in fields)
   let year = if "date" in fields {
@@ -244,6 +244,11 @@
       )
       works += if is-bib(source) { read-bib(str(source), keys) } else { read-yaml(source, keys) }
     }
+  }
+  for (key, work) in works {
+    let entry = "the entry " + key + " in the bibliography file "
+    assert(work.people != () or work.stand-in != "", message: entry + "has no author, editor, publisher or title")
+    assert(work.people.all(one => one.surname != ""), message: entry + "has an empty name")
   }
   let cited = cited-keys(body)
   works
