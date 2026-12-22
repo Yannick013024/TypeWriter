@@ -916,3 +916,27 @@ fn no_marks_of_the_style_stay_behind() {
     pdf.assert_contains("On Who Walks?");
     assert!(!pdf.contains("Walks?."), "{}", pdf.text());
 }
+
+#[test]
+fn a_work_without_a_year_has_no_empty_places() {
+    let file = "@book{notes, author = {Moss, Kim}, title = {Notes}}
+      @book{water, author = {Moss, Kim}, date = {2001}, title = {Water}}
+      @misc{leaflet, title = {Leaflet}, url = {https://example.org/x}}";
+
+    let pdf = cite(file, "@notes, @water, @leaflet.");
+
+    pdf.assert_contains("(Moss), (Moss 2001), (Leaflet).");
+    assert!(
+        pdf.text().contains("(Moss), (Moss 2001), (Leaflet)."),
+        "{}",
+        pdf.text()
+    );
+    assert_eq!(
+        entries(&pdf),
+        [
+            "Leaflet. https://example.org/x.",
+            "Moss, Kim. 2001. Water.",
+            "———. Notes.",
+        ]
+    );
+}
