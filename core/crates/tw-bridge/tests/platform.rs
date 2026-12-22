@@ -26,3 +26,16 @@ fn starting_the_app_creates_the_settings_file() {
     assert!(created, "{} was not created", file.display());
     assert_eq!(start.settings_problem, None);
 }
+
+#[test]
+fn a_problem_with_the_settings_is_reported() {
+    // A file where the directory should be
+    let base = env::temp_dir().join(format!("tw-bridge-problem-{}", process::id()));
+    fs::write(&base, "").unwrap();
+
+    let start = start_app(Some(base.display().to_string()));
+
+    fs::remove_file(&base).unwrap();
+    let problem = start.settings_problem.expect("a problem");
+    assert!(problem.contains("settings.toml"), "{problem}");
+}
