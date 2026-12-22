@@ -48,3 +48,17 @@ fn a_figure_has_its_title_below_it_and_every_kind_its_own_numbers() {
         pdf.assert_contains(title);
     }
 }
+
+#[test]
+fn a_source_line_is_below_the_illustration_or_the_title_of_a_figure() {
+    let body = "#illustration(table[Cel], title: [Een], source: [eigen telling])
+        #illustration(rect[Kaart], title: [Twee], copied-from: [Atlas])";
+
+    let pdf = render("", body);
+    assert!(top(&pdf, "Cel") < top(&pdf, "Bron: eigen telling"));
+    assert!(top(&pdf, "Figuur 1: Twee") < top(&pdf, "Uit: Atlas"));
+
+    let pdf = render("lang: \"en\"", body);
+    pdf.assert_contains("Source: eigen telling");
+    pdf.assert_contains("In: Atlas");
+}
