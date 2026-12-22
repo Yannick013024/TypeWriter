@@ -119,3 +119,23 @@ fn a_later_edition_follows_the_title() {
     cite(entry, "@jenkins")
         .assert_contains("Jenkins, Richard. 2004. Social Identity. 2nd ed. London: Routledge.");
 }
+
+const KELLY: &str = "@incollection{kelly, author = {Kelly, John D.}, date = {2010},
+  title = {Seeing Red: Mao Fetishism and the Moral Economy of War},
+  booktitle = {Anthropology and Global Counterinsurgency}, pages = {67--83},
+  editor = {Kelly, John D. and Jauregui, Beatrice and Mitchell, Sean T. and Walton, Jeremy},
+  publisher = {University of Chicago Press}, location = {Chicago}}";
+
+#[test]
+fn a_chapter_names_its_book() {
+    let pdf = cite(KELLY, "@kelly[77]");
+
+    pdf.assert_contains("(Kelly 2010, 77)");
+    pdf.assert_contains(
+        "Kelly, John D. 2010. “Seeing Red: Mao Fetishism and the Moral Economy of War.” \
+         In Anthropology and Global Counterinsurgency, edited by John D. Kelly, \
+         Beatrice Jauregui, Sean T. Mitchell, and Jeremy Walton, 67–83. \
+         Chicago: University of Chicago Press.",
+    );
+    assert!(pdf.markup.contains("<i>Anthropology"), "{}", pdf.markup);
+}
