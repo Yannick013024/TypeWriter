@@ -47,3 +47,10 @@ fn the_subtitle_is_smaller_than_the_title_but_larger_than_the_text() {
         "title {title}, subtitle {subtitle}, text {text}"
     );
 }
+
+#[test]
+fn the_title_page_shows_the_author() {
+    let pdf = render("", "Tekst.");
+
+    assert_eq!(pdf.line("Sam Voorbeeld").page, 1);
+}
