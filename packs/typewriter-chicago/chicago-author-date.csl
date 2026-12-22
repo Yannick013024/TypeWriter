@@ -73,11 +73,15 @@
     </names>
   </macro>
   <macro name="year">
-    <date variable="issued">
-      <date-part name="year"/>
-    </date>
-    <!-- The template replaces the key by a letter if the work needs one -->
-    <text variable="citation-key" prefix="&#xE006;" suffix="&#xE007;"/>
+    <choose>
+      <if variable="issued">
+        <date variable="issued">
+          <date-part name="year"/>
+        </date>
+        <!-- The template replaces the key by a letter if the work needs one -->
+        <text variable="citation-key" prefix="&#xE006;" suffix="&#xE007;"/>
+      </if>
+    </choose>
   </macro>
   <!-- A work that stands on its own, such as a book -->
   <macro name="own-title">
