@@ -169,7 +169,8 @@
 }
 
 /// The works in the bibliography of `body`, by key, in the order of the
-/// bibliography.
+/// bibliography. `cited` says whether the text cites them: a bibliography with
+/// `full: true` has others too.
 #let listed-works(body) = {
   let works = (:)
   for list in elements(body).filter(it => it.func() == bibliography) {
@@ -185,7 +186,12 @@
       works += if str(source).contains(regex("(?m)^\s*@")) { read-bib(str(source), keys) } else { read-yaml(source, keys) }
     }
   }
-  works.pairs().sorted(key: ((_, work)) => sort-key(work)).to-dict()
+  let cited = cited-keys(body)
+  works
+    .pairs()
+    .sorted(key: ((_, work)) => sort-key(work))
+    .map(((key, work)) => (key, work + (cited: key in cited)))
+    .to-dict()
 }
 
 /// The people that a citation of `work` names.
@@ -193,7 +199,7 @@
 
 /// The surnames that more than one cited person has.
 #let shared-surnames(works) = {
-  let people = works.values().map(cited-people).flatten()
+  let people = works.values().filter(work => work.cited).map(cited-people).flatten()
   people
     .filter(one => people.any(other => (
       one.surname == other.surname
