@@ -204,3 +204,21 @@
     .map(person => person.surname)
     .dedup()
 }
+
+/// The letters after the year, by key. `works` with the same names and year in a
+/// citation get a, b, c in the order of the bibliography. Typst can do this too,
+/// but only for the first three of such groups.
+#let year-letters(works) = {
+  let shared = shared-surnames(works)
+  let groups = (:)
+  for (key, work) in works.pairs().filter(((_, work)) => work.year != none) {
+    let names = cited-people(work).map(one => if one.surname in shared { one.initials + one.surname } else { one.surname })
+    let citation = repr((names, work.people.len() > 3, if names == () { work.stand-in }, work.year))
+    groups.insert(citation, groups.at(citation, default: ()) + (key,))
+  }
+  let letters = (:)
+  for keys in groups.values().filter(keys => keys.len() > 1) {
+    for (index, key) in keys.enumerate() { letters.insert(key, numbering("a", index + 1)) }
+  }
+  letters
+}

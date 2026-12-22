@@ -2,7 +2,7 @@
 
 #import "ibid.typ": page-range, with-dash, with-ibid
 #import "word-count.typ": count-words, plain
-#import "sources.typ": cited-keys, listed-works, shared-surnames
+#import "sources.typ": cited-keys, listed-works, shared-surnames, year-letters
 
 #let margin = 2.54cm
 #let variants = ("short-essay", "thesis")
@@ -51,6 +51,9 @@
   marks.last()
   quotation-source(quotation)
 }
+
+/// The key of a work, which our style prints after the year.
+#let marked-key = regex("\u{E006}[^\u{E007}]*\u{E007}")
 
 /// The pages in a citation as our style marks them.
 #let marked-pages = regex("\u{E004}[^\u{E005}]*\u{E005}")
@@ -147,6 +150,10 @@
   }
   show figure.where(kind: table).or(figure.where(kind: "box")): set figure.caption(position: top)
   set bibliography(style: bytes(chicago-style))
+  let letters = year-letters(works)
+  show marked-key: key => letters.at(key.text.slice(3, -3), default: "")
+  // This form of a citation has no key
+  show cite.where(form: "year"): it => it + letters.at(str(it.key), default: "")
   show marked-pages: pages-in-citation
   show marked-name: name-in-citation.with(shared-surnames(works))
   // Apostrophes in a bibliography file are straight
