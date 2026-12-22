@@ -146,6 +146,9 @@ impl SeedColor {
             return Some(Self::System);
         }
         let digits = name.strip_prefix('#')?;
+        if digits.len() != 6 || !digits.bytes().all(|digit| digit.is_ascii_hexdigit()) {
+            return None;
+        }
         u32::from_str_radix(digits, 16).ok().map(Self::Rgb)
     }
 }
