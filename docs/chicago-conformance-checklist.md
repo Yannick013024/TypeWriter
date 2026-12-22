@@ -5,114 +5,155 @@ question to answer with yes or no. The rules come from a faculty style guide
 that is based on the author-date system of The Chicago Manual of Style, 17th
 edition.
 
+"Checked by" names the tests of the pack, as `file::test` in
+`packs/typewriter-chicago/tests/tests/`. "Manual" is for what a program can't
+check. A test makes sure that no row is empty and that every named test exists.
+The look of both starter documents is compared with approved pages in
+`packs/typewriter-chicago/tests/approved/`.
+
 The guide's advice on writing style and argument is not part of this list.
 
 ## Title page
 
 | ID | Question | Checked by |
 |---|---|---|
-| T-01 | Is the title on the first page, bold and larger than the body text? | |
-| T-02 | Is the subtitle, if there is one, smaller than the title and larger than the body text? | |
-| T-03 | Does the first page show the author's name? | |
-| T-04 | Does the first page show the student number? | |
-| T-05 | Does the first page show the word count? | |
+| T-01 | Is the title on the first page, bold and larger than the body text? | `layout::the_title_is_alone_on_the_first_page`, `layout::the_title_is_bold`, `layout::the_title_is_larger_than_the_text` |
+| T-02 | Is the subtitle, if there is one, smaller than the title and larger than the body text? | `layout::the_subtitle_is_smaller_than_the_title_but_larger_than_the_text` |
+| T-03 | Does the first page show the author's name? | `layout::the_title_page_shows_the_author` |
+| T-04 | Does the first page show the student number? | `layout::the_title_page_shows_the_student_number` |
+| T-05 | Does the first page show the word count? | `word_count::the_title_page_shows_the_number_of_words` |
 
 ## Page and text
 
 | ID | Question | Checked by |
 |---|---|---|
-| L-01 | Is the body text 12 pt Times New Roman, or a free font with the same widths? | |
-| L-02 | Is the line spacing 1.5? | |
-| L-03 | Are the pages A4 with margins of 2.54 cm? | |
-| L-04 | Are the pages after the title page numbered? | |
-| L-05 | Is the text aligned left, with justified text as an option? | |
-| L-06 | Does every paragraph start on a new line without a blank line before it? | |
-| L-07 | Is the first line of a paragraph indented? | |
-| L-08 | Does the first paragraph after a heading start at the margin? | |
-| L-09 | Does a paragraph at the top of a page start at the margin? | |
+| L-01 | Is the body text 12 pt Times New Roman, or a free font with the same widths? | `layout::the_text_uses_the_bundled_font_at_12_pt` |
+| L-02 | Is the line spacing 1.5? | `layout::lines_are_20_7_pt_apart_also_between_paragraphs` |
+| L-03 | Are the pages A4 with margins of 2.54 cm? | `layout::pages_are_a4_with_margins_of_2_54_cm` |
+| L-04 | Are the pages after the title page numbered? | `layout::pages_are_numbered_from_2_after_the_title_page` |
+| L-05 | Is the text aligned left, with justified text as an option? | `layout::the_text_is_justified_only_on_request` |
+| L-06 | Does every paragraph start on a new line without a blank line before it? | `layout::lines_are_20_7_pt_apart_also_between_paragraphs` |
+| L-07 | Is the first line of a paragraph indented? | `layout::a_paragraph_after_another_is_indented` |
+| L-08 | Does the first paragraph after a heading start at the margin? | `layout::the_first_paragraph_after_a_heading_is_not_indented` |
+| L-09 | Does a paragraph at the top of a page start at the margin? | **No.** Deviation 1 |
 
 ## Headings and structure
 
 | ID | Question | Checked by |
 |---|---|---|
-| H-01 | Do headings have the size of the body text, in bold? | |
-| H-02 | Is there a blank line before a heading? | |
-| H-03 | Are the headings of subsections italic instead of bold? | |
-| H-04 | Short essay: does a new section continue on the same page? | |
-| H-05 | Short essay: are there no table of contents and no heading numbers? | |
-| H-06 | Thesis: is there a table of contents after the title page? | |
-| H-07 | Thesis: are chapters and sections numbered? | |
-| H-08 | Thesis: does each chapter start on a new page? | |
+| H-01 | Do headings have the size of the body text, in bold? | `layout::a_heading_has_the_size_of_the_text`, `layout::headings_are_bold_and_headings_of_subsections_italic` |
+| H-02 | Is there a blank line before a heading? | `layout::a_blank_line_precedes_a_heading_and_none_follows` |
+| H-03 | Are the headings of subsections italic instead of bold? | `layout::headings_are_bold_and_headings_of_subsections_italic`, `layout::section_headings_of_a_thesis_are_bold_and_subsections_italic` |
+| H-04 | Short essay: does a new section continue on the same page? | `layout::a_new_section_of_an_essay_continues_on_the_same_page` |
+| H-05 | Short essay: are there no table of contents and no heading numbers? | `layout::an_essay_has_no_contents_and_no_heading_numbers` |
+| H-06 | Thesis: is there a table of contents after the title page? | `layout::a_thesis_has_a_table_of_contents_after_the_title_page` |
+| H-07 | Thesis: are chapters and sections numbered? | `layout::chapters_and_sections_of_a_thesis_are_numbered` |
+| H-08 | Thesis: does each chapter start on a new page? | `layout::every_chapter_starts_on_a_new_page` |
 
 ## Quotations
 
 | ID | Question | Checked by |
 |---|---|---|
-| Q-01 | Are quotations in the text between single quotation marks? | |
-| Q-02 | Are quotations within a quotation between double quotation marks? | |
-| Q-03 | Are quotations in the normal upright font? | |
-| Q-04 | Is a block quotation indented on both sides? | |
-| Q-05 | Does a block quotation have no quotation marks around it? | |
-| Q-06 | Is there a blank line before and after a block quotation? | |
+| Q-01 | Are quotations in the text between single quotation marks? | `quotes::a_quotation_has_single_marks_in_both_languages` |
+| Q-02 | Are quotations within a quotation between double quotation marks? | `quotes::quotations_inside_a_quotation_alternate` |
+| Q-03 | Are quotations in the normal upright font? | `quotes::quotations_are_upright` |
+| Q-04 | Is a block quotation indented on both sides? | `quotes::a_block_quotation_is_indented_on_both_sides` |
+| Q-05 | Does a block quotation have no quotation marks around it? | `quotes::a_block_quotation_has_no_marks_but_keeps_those_inside` |
+| Q-06 | Is there a blank line before and after a block quotation? | `quotes::a_blank_line_surrounds_a_block_quotation` |
 
 ## Citations in the text
 
 | ID | Question | Checked by |
 |---|---|---|
-| C-01 | Does a citation give surname, year and, after a comma, the pages, all in parentheses? | |
-| C-02 | Are several works in one citation separated by a semicolon and a space? | |
-| C-03 | Can the author be named in the sentence, with year and pages in parentheses? | |
-| C-04 | Are two or three authors all named, with "and" or "en" before the last? | |
-| C-05 | Are four or more authors shortened to the first author and "et al."? | |
-| C-06 | Is a repeated citation of the same work shortened to "ibid.", with the pages if given? | |
-| C-07 | Do authors with the same surname get their initials? | |
-| C-08 | Do works by the same author from the same year get a, b, c after the year? | |
-| C-09 | Is a work without an author cited by the name of its newspaper, magazine, website or organisation? | |
-| C-10 | Is a Dutch surname prefix part of the name in a citation? | |
+| C-01 | Does a citation give surname, year and, after a comma, the pages, all in parentheses? | `citations::book_in_the_text` |
+| C-02 | Are several works in one citation separated by a semicolon and a space? | `citations::book_in_the_text`, `citations::authors_with_the_same_surname_get_initials` |
+| C-03 | Can the author be named in the sentence, with year and pages in parentheses? | `ibid::citations_with_the_name_in_the_sentence_stay_complete` |
+| C-04 | Are two or three authors all named, with "and" or "en" before the last? | `citations::two_authors`, `citations::two_authors_in_dutch`, `citations::four_authors_are_shortened_in_the_text_only` |
+| C-05 | Are four or more authors shortened to the first author and "et al."? | `citations::four_authors_are_shortened_in_the_text_only`, `citations::et_al_is_the_same_in_dutch` |
+| C-06 | Is a repeated citation of the same work shortened to "ibid.", with the pages if given? | `ibid::a_repeated_citation_becomes_ibid`, `ibid::next_to_another_citation_the_full_form_is_used`, `ibid::citations_in_a_footnote_follow_the_text` |
+| C-07 | Do authors with the same surname get their initials? | `citations::authors_with_the_same_surname_get_initials`, `citations::a_yaml_file_gets_initials_too` |
+| C-08 | Do works by the same author from the same year get a, b, c after the year? | `citations::letters_follow_the_order_of_the_titles`, `citations::a_yaml_file_gets_letters_too` |
+| C-09 | Is a work without an author cited by the name of its newspaper, magazine, website or organisation? | `citations::a_work_without_an_author_goes_by_the_name_of_its_newspaper`; a website or organisation: `citations::a_website_has_an_access_date_and_a_url` |
+| C-10 | Is a Dutch surname prefix part of the name in a citation? | `citations::a_surname_prefix_is_part_of_the_name` |
+| C-11 | Is a personal communication or lecture cited with the person, the occasion and the date, and left out of the bibliography? | Manual: the writer types it as text |
+| C-12 | Does a source within a source name both, with only the source that was read in the bibliography? | Manual: the writer types it as text. `ibid::an_invisible_citation_does_not_count` covers the entry in the bibliography |
 
 ## Bibliography
 
 | ID | Question | Checked by |
 |---|---|---|
-| B-01 | Does the bibliography list every cited work, and only cited works? | |
-| B-02 | Is it in alphabetical order of the first author's surname? | |
-| B-03 | Do works by one author come before works by that author with others? | |
-| B-04 | Are works by the same author from the same year in alphabetical order of title? | |
-| B-05 | Are all lines of an entry indented except the first? | |
-| B-06 | Is a repeated author, or group of authors, replaced by a 3-em dash? | |
-| B-07 | Is only the first author's name inverted? | |
-| B-08 | Are all authors listed, also when there are four or more? | |
-| B-09 | Book: author, year, title in italics, place, publisher? | |
-| B-10 | Book with only an editor or translator: that person first, with the role? | |
-| B-11 | Book with an author and an editor or translator: the second person after the title? | |
-| B-12 | Later edition: the edition after the title? | |
-| B-13 | Chapter: title in quotation marks, then the book in italics, its editors and the pages? | |
-| B-14 | Journal article: title in quotation marks, journal in italics, volume, issue if given, and pages? | |
-| B-15 | Online article: access date, and the DOI or else the URL? | |
-| B-16 | Newspaper or magazine article: title in quotation marks, newspaper in italics, and the day? | |
-| B-17 | Review: the reviewed work and its author after the title of the review? | |
-| B-18 | Thesis: title in quotation marks, the kind of thesis and the university? | |
-| B-19 | Conference paper: the conference, the place and the dates? | |
-| B-20 | Website: title in quotation marks, the date of access or of the last change, and the URL? | |
-| B-21 | Is a Dutch surname prefix ignored when sorting? | |
-| B-22 | Online video: title in quotation marks, the kind of video, the date and the URL? | |
-| B-23 | Classic work: the year of the first edition with the entry? | |
+| B-01 | Does the bibliography list every cited work, and only cited works? | `citations::the_bibliography_lists_only_cited_works` |
+| B-02 | Is it in alphabetical order of the first author's surname? | `citations::the_bibliography_ignores_a_surname_prefix_when_sorting` |
+| B-03 | Do works by one author come before works by that author with others? | `citations::a_repeated_author_becomes_a_long_dash` |
+| B-04 | Are works by the same author from the same year in alphabetical order of title? | `citations::letters_follow_the_order_of_the_titles` |
+| B-05 | Are all lines of an entry indented except the first? | `citations::entries_have_a_hanging_indent_and_the_line_distance_of_the_text` |
+| B-06 | Is a repeated author, or group of authors, replaced by a 3-em dash? | `citations::a_repeated_author_becomes_a_long_dash`, `citations::a_repeated_group_or_translator_becomes_one_dash` |
+| B-07 | Is only the first author's name inverted? | `citations::two_authors` |
+| B-08 | Are all authors listed, also when there are four or more? | `citations::four_authors_are_shortened_in_the_text_only` |
+| B-09 | Book: author, year, title in italics, place, publisher? | `citations::book_in_the_bibliography` |
+| B-10 | Book with only an editor or translator: that person first, with the role? | `citations::a_translator_can_take_the_place_of_the_author` |
+| B-11 | Book with an author and an editor or translator: the second person after the title? | `citations::a_translator_next_to_an_author_follows_the_title` |
+| B-12 | Later edition: the edition after the title? | `citations::a_later_edition_follows_the_title` |
+| B-13 | Chapter: title in quotation marks, then the book in italics, its editors and the pages? | `citations::a_chapter_names_its_book` |
+| B-14 | Journal article: title in quotation marks, journal in italics, volume, issue if given, and pages? | `citations::an_article_in_a_printed_journal`, `citations::the_issue_of_a_journal_follows_the_volume` |
+| B-15 | Online article: access date, and the DOI or else the URL? | `citations::an_online_article_has_an_access_date_and_a_doi`, `citations::an_online_article_without_a_doi_has_a_url` |
+| B-16 | Newspaper or magazine article: title in quotation marks, newspaper in italics, and the day? | `citations::a_newspaper_article_has_a_day`, `citations::dates_follow_the_language` |
+| B-17 | Review: the reviewed work and its author after the title of the review? | `citations::a_review_names_the_reviewed_work`, `citations::a_review_can_do_without_a_title` |
+| B-18 | Thesis: title in quotation marks, the kind of thesis and the university? | `citations::a_thesis_names_its_kind_and_university` |
+| B-19 | Conference paper: the conference, the place and the dates? | `citations::a_conference_paper_names_the_conference`; several days: deviation 2 |
+| B-20 | Website: title in quotation marks, the date of access or of the last change, and the URL? | `citations::a_website_has_an_access_date_and_a_url` |
+| B-21 | Is a Dutch surname prefix ignored when sorting? | `citations::the_bibliography_ignores_a_surname_prefix_when_sorting` |
+| B-22 | Online video: title in quotation marks, the kind of video, the date and the URL? | `citations::a_video_describes_its_kind` |
+| B-23 | Classic work: the year of the first edition with the entry? | `citations::the_note_of_a_book_follows_the_publisher`; in the text: deviation 3 |
 
 ## Illustrations
 
 | ID | Question | Checked by |
 |---|---|---|
-| I-01 | Are tables, boxes and figures each numbered separately? | |
-| I-02 | Are the number and title of a table or box above it? | |
-| I-03 | Are the number and title of a figure below it? | |
-| I-04 | Is there a source line under the illustration, and under the title of a figure? | |
-| I-05 | Does the source line start with "Bron:" or "Source:" for the writer's own work based on others? | |
-| I-06 | Does it start with "Uit:" or "In:" for an illustration that was copied? | |
+| I-01 | Are tables, boxes and figures each numbered separately? | `illustrations::a_figure_has_its_title_below_it_and_every_kind_its_own_numbers` |
+| I-02 | Are the number and title of a table or box above it? | `illustrations::a_table_has_its_title_above_it`, `illustrations::a_box_is_an_illustration_of_its_own_kind` |
+| I-03 | Are the number and title of a figure below it? | `illustrations::a_figure_has_its_title_below_it_and_every_kind_its_own_numbers` |
+| I-04 | Is there a source line under the illustration, and under the title of a figure? | `illustrations::a_source_line_is_below_the_illustration_or_the_title_of_a_figure`, `illustrations::a_source_line_directly_follows_the_table` |
+| I-05 | Does the source line start with "Bron:" or "Source:" for the writer's own work based on others? | `illustrations::a_source_line_is_below_the_illustration_or_the_title_of_a_figure` |
+| I-06 | Does it start with "Uit:" or "In:" for an illustration that was copied? | `illustrations::a_source_line_is_below_the_illustration_or_the_title_of_a_figure`, `illustrations::a_citation_in_a_source_line_is_complete_and_has_no_parentheses` |
 
 ## Word count
 
 | ID | Question | Checked by |
 |---|---|---|
-| W-01 | Do headings and footnotes count? | |
-| W-02 | Are captions, source lines, tables, citations, the bibliography, the table of contents and the front page left out? | |
-| W-03 | Does a word count from the editor replace the pack's own count? | |
+| W-01 | Do headings and footnotes count? | `word_count::headings_and_footnotes_count_but_illustrations_and_citations_do_not` |
+| W-02 | Are captions, source lines, tables, citations, the bibliography, the table of contents and the front page left out? | `word_count::headings_and_footnotes_count_but_illustrations_and_citations_do_not` |
+| W-03 | Does a word count from the editor replace the pack's own count? | `word_count::a_count_from_the_editor_replaces_that_of_the_template` |
+
+## Known deviations
+
+1. **L-09, indent at the top of a page.** A paragraph at the top of a page is
+   indented like any other. Typst has no setting for this rule. A workaround that
+   reads the position on the page did not settle in 7 of 240 test documents of
+   about 38 pages, which gives a warning and a wrong indent. The best of five
+   variants still failed in 2 of 240.
+2. **B-19, a conference of several days.** From an `eventdate` with a range,
+   Typst gives only the last day. Use `@unpublished` with the whole line in
+   `note` instead: `note = {Paper presented at the annual meeting, Utrecht,
+   November 21--24}`.
+3. **B-23, a classic in the text.** "(Malinowski 1989 [1922], 310)" is not
+   possible, because Typst does not pass on the original year. The bibliography
+   does show it, with `note = {(1922)}`.
+
+## Choices where the guide is silent or contradicts itself
+
+1. Co-authors have full first names in the bibliography, as in the guide's
+   examples and the 17th edition. One remark in the guide asks for initials.
+2. "Ibid." is used only if this citation and the one before both stand alone. A
+   citation with the name in the sentence, "Okely (1983, 3)", stays complete.
+   Citations in tables, figures and source lines stay complete too.
+3. Two people with the same surname and the same initials are not told apart.
+4. A surname prefix has a capital in a citation without initials: "(De Koning
+   2013)", but "(A. de Koning 2013)".
+5. The first paragraph after a block quotation or an illustration is not
+   indented.
+6. The hanging indent of the bibliography is 18 pt, which Typst decides.
+7. Page ranges are shortened as in the 17th edition: 405–50, and 403–5 where one
+   example in the guide has 403–405.
+8. Words in boxes don't count, just as those in tables.
+9. A work without a year gets no "n.d.".
