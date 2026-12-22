@@ -199,3 +199,14 @@ fn an_online_article_without_a_doi_has_a_url() {
 
     pdf.assert_contains("Accessed February 28, 2010. https://example.org/health.html.");
 }
+
+#[test]
+fn a_newspaper_article_has_a_day() {
+    let pdf = cite(STOLBERG, "@stolberg");
+
+    pdf.assert_contains("(Stolberg and Pear 2010)");
+    pdf.assert_contains(
+        "Stolberg, Sheryl Gay, and Robert Pear. 2010. “Wary Centrists Posing Challenge.” \
+         New York Times, February 27. Accessed",
+    );
+}
