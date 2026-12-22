@@ -17,8 +17,13 @@
     </date>
   </locale>
   <locale xml:lang="nl">
+    <date form="numeric">
+      <date-part name="day" suffix=" "/>
+      <date-part name="month"/>
+    </date>
     <terms>
       <term name="et-al">et al.</term>
+      <term name="accessed">geraadpleegd op</term>
     </terms>
   </locale>
 
