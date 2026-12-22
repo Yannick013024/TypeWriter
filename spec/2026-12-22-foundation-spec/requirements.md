@@ -53,10 +53,12 @@ The acceptance criteria of P1.1, P1.2 and P1.3 in the roadmap also apply. The de
 - Page: A4 with 2.54 cm margins. Lines are 20.7 pt apart, which equals 1.5 line spacing in Word for 12 pt Times New Roman. The title page has no page number but counts as page 1.
 - Headings: short essay level 1 bold and level 2 italic; thesis level 1 chapter bold, level 2 section bold, level 3 italic.
 - Quotes: `#quote[…]` prints single quotes, nested quotes print double. `#quote(block: true)[…]` prints an indented block without quote marks.
-- *Ibid.* is used when a citation stands alone and the previous citation, also standing alone, is to the same work. Next to another citation the full form is used.
+- *Ibid.* is used when a citation stands alone and the previous citation, also standing alone, is to the same work. Next to another citation the full form is used. This also holds with the author in the sentence: "Okely (ibid., 84)".
+- Every paragraph is indented except the first one after a heading, so also the first one after a block quote or an illustration.
+- A book without an author, editor or translator is cited by its title.
 - Works by the same author in the same year get a, b, c in alphabetical order of title.
 - Article titles in the bibliography have double quotes, as in the reference guide's examples. A DOI is printed as `doi:…`. An access date is printed when the entry has one.
-- Without `sys.inputs.wordcount`, the pack counts words itself. Headings and footnotes count. Captions, source lines, table contents, citations, bibliography, table of contents and front page do not.
+- Without `sys.inputs.wordcount`, the pack counts words itself. Headings, footnotes and the text in boxes count. Captions, source lines, table contents, citations, bibliography, table of contents and front page do not.
 - Errors: an unknown variant or a missing title or author stops compilation with a message that names the problem. A missing subtitle or student number leaves out that line.
 
 ## Out of scope
@@ -76,6 +78,8 @@ The acceptance criteria of P1.1, P1.2 and P1.3 in the roadmap also apply. The de
 | The programmer decided: typewriter key with T, deep teal | Readable at 16 px; distinct from Word blue and from warning colours | Typewriter with paper; T with cursor; violet, ink blue, terracotta |
 | The programmer decided on 2026-12-22: the key is a rounded square with depth (sketch D), not round | Chosen from four sketches; close to the shape of macOS icons | Flat round key with ring; scalloped key; round key with light top |
 | The programmer decided: Dutch is the pack's default language | Matches the reference guide and the first users | English |
+| The programmer decided: where the pack has a choice, it follows the reference guide. So *ibid.* also with the author in the sentence, an indent after block quotes and illustrations, and words in boxes count | The guide makes no exception for these cases | *Ibid.* only in parentheses; no indent; boxes left out like tables |
+| The programmer decided: a book without an author is cited by its title | The guide replaces an author by an organisation only for newspapers, websites and blogs, and refers to the 17th edition for the rest | Citing by publisher |
 | The programmer decided: footnotes count as words, captions do not | Footnotes are the writer's own argument | Counting both; counting neither |
 | The programmer decided: if "no indent at the top of a page" is unstable in long documents, only that rule is dropped | Typst has no setting for it; the workaround reads the page position | Blocking the phase on this rule |
 | A citation style file written for this project | Typst's built-in style is the 18th edition, without 3-em dash or place of publication. The public 17th edition file has a share-alike licence and also differs from the guide | Built-in style; adapting the public file |
