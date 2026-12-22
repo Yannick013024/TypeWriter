@@ -18,6 +18,7 @@
   let empty = (none, "", [])
   assert(title not in empty, message: "the title is missing: add title: [Your title]")
   assert(author not in empty, message: "the author is missing: add author: [Your name]")
+  set text(font: ("Times New Roman", "TeX Gyre Termes", "Liberation Serif"), size: 12pt)
   title-page(title, subtitle, author, student-number)
   body
 }
