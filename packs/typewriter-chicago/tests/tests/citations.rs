@@ -110,3 +110,12 @@ fn a_translator_next_to_an_author_follows_the_title() {
          Translated by Edith Grossman. London: Cape.",
     );
 }
+
+#[test]
+fn a_later_edition_follows_the_title() {
+    let entry = "@book{jenkins, author = {Jenkins, Richard}, date = {2004}, edition = {2},
+      title = {Social Identity}, publisher = {Routledge}, location = {London}}";
+
+    cite(entry, "@jenkins")
+        .assert_contains("Jenkins, Richard. 2004. Social Identity. 2nd ed. London: Routledge.");
+}
