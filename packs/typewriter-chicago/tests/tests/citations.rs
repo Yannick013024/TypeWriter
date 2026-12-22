@@ -749,3 +749,12 @@ fn an_article_without_a_volume_keeps_its_issue_and_pages() {
     dutch.assert_contains("“T.” Etnofoor, nr. 2: 11–29. Nameb");
     dutch.assert_contains("“T.” Etnofoor, nr. 2 (mei): 11–29.");
 }
+
+#[test]
+fn a_report_names_its_institution() {
+    let entry = "@report{who, author = {Moss, Kim}, date = {2001}, title = {Water},
+      institution = {World Health Organization}, location = {Geneva}}";
+
+    cite(entry, "@who")
+        .assert_contains("Moss, Kim. 2001. Water. Geneva: World Health Organization.");
+}
