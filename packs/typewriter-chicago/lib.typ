@@ -81,6 +81,7 @@
   show heading: set block(above: 8.7pt + 20.7pt, below: 8.7pt)
   title-page(title, subtitle, author, student-number)
   show quote.where(block: false): inline-quote
+  show quote.where(block: true): quotation => pad(x: 1.27cm, quotation.body)
   show par: flush-at-page-top
   if variant == "thesis" { thesis(body) } else { body }
 }
