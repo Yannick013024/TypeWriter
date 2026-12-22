@@ -2,7 +2,7 @@
 // it out. Looking up the previous citation during the layout takes more passes
 // than Typst allows.
 
-#import "sources.typ": elements, parts, sequence, styled
+#import "sources.typ": elements, join-parts, parts, sequence, styled
 
 #let space = [ ].func()
 
@@ -109,7 +109,7 @@
     fields.insert(name, replace(part, repeats.slice(0, count), works))
     repeats = repeats.slice(count)
   }
-  if it.func() == sequence { return fields.children.join() }
+  if it.func() == sequence { return join-parts(fields.children) }
   if it.func() == styled { return styled(fields.child, fields.styles) }
   let body = fields.remove("body")
   let name = fields.remove("label", default: none)

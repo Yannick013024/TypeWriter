@@ -9,6 +9,12 @@
 #let sequence = [a #none b].func()
 #let styled = text(red)[a].func()
 
+/// The `parts` of a sequence as one. The empty part after a sequence with a label
+/// keeps Typst from merging it with its neighbours, which would move the label.
+#let join-parts(parts) = (
+  parts.map(it => if it.func() == sequence and it.has("label") [#it#[]] else { it }).join()
+)
+
 /// The people that a citation can name; the first of these that a work has.
 #let roles = ("author", "editor", "translator")
 
@@ -228,7 +234,7 @@
 /// `body` with clean files in its bibliographies.
 #let with-clean-sources(body) = {
   if elements(body).all(it => it.func() != bibliography or as-array(it.sources).map(clean) == as-array(it.sources)) { return body }
-  if body.func() == sequence { return body.children.map(with-clean-sources).join() }
+  if body.func() == sequence { return join-parts(body.children.map(with-clean-sources)) }
   if body.func() == styled { return styled(with-clean-sources(body.child), body.styles) }
   if body.func() != bibliography { return body }
   let fields = body.fields()

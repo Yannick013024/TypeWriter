@@ -2,12 +2,12 @@
 // formula. Typst only indents a paragraph directly after another. The setting
 // that indents all of them would also reach the first one of a section.
 
-#import "sources.typ": sequence, styled
+#import "sources.typ": join-parts, sequence, styled
 
 #let space = [ ].func()
 
 /// Elements after which a new paragraph is indented.
-#let blocks = (figure, table, list.item, enum.item, terms.item)
+#let blocks = (figure, table, grid, image, rect, block, align, list.item, enum.item, terms.item)
 
 /// Elements that can start a paragraph.
 #let inline = (text, smartquote, strong, emph, underline, overline, strike, highlight, smallcaps, sub, super, link, ref, cite, footnote, box)
@@ -25,12 +25,14 @@
 /// block, "new" if a blank line follows that, and none anywhere else.
 #let indent-from(it, place) = {
   if it.func() == sequence {
+    if it.children == () { return (it, place) }
     let new = ()
     for part in it.children {
       (part, place) = indent-from(part, place)
       new.push(part)
     }
-    return (new.join(), place)
+    let label = it.at("label", default: none)
+    return (if label == none { join-parts(new) } else [#join-parts(new)#label], place)
   }
   if it.func() == styled {
     let (child, place) = indent-from(it.child, place)
