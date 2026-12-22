@@ -59,6 +59,22 @@ impl Pdf {
         lines
     }
 
+    /// Whether the text contains `expected`, wherever the lines break.
+    pub fn contains(&self, expected: &str) -> bool {
+        let squeeze = |text: &str| text.split_whitespace().collect::<String>();
+        squeeze(&self.text()).contains(&squeeze(expected))
+    }
+
+    /// Fails unless the text contains `expected`, wherever the lines break.
+    #[track_caller]
+    pub fn assert_contains(&self, expected: &str) {
+        assert!(
+            self.contains(expected),
+            "expected {expected:?} in:\n{}",
+            self.text()
+        );
+    }
+
     /// All text, one line per line.
     pub fn text(&self) -> String {
         let lines: Vec<_> = self.lines.iter().map(|line| line.text.as_str()).collect();
