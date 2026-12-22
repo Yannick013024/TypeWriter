@@ -81,7 +81,7 @@ Filled in by yannick-implementation on 2026-12-22.
 
 ### Test output
 
-Run on the spec branch on macOS after the last merge (`c91acad`). All parts of `just ci` passed:
+Run on the spec branch on macOS after the last merge, the cleanup of the pack tests. All parts of `just ci` passed:
 
 | Part | Result |
 |---|---|
@@ -89,7 +89,7 @@ Run on the spec branch on macOS after the last merge (`c91acad`). All parts of `
 | Name check script | All 9 tests passed |
 | Rust core | 24 of 24 passed |
 | Flutter app | 15 of 15 passed |
-| Style pack | 180 of 180 passed |
+| Style pack | 188 of 188 passed |
 | Real app on macOS (e2e) | 1 of 1 passed |
 
 GitHub Actions:
@@ -132,6 +132,16 @@ Not fixed, because it is small or rare:
 - Feature 3 was merged before GitHub's macOS jobs had finished; see *Test output*.
 - The pack has more files than planned (`bib.typ`, `names.typ`, `tex.typ`, `sources.typ`, `ibid.typ`, `marks.typ`, `indent.typ`, `punctuation.typ`), because Typst can't give a template the names and years before the layout.
 - The other known deviations of the pack are at the end of `docs/chicago-conformance-checklist.md`.
+
+### Cleanup after the reviews
+
+The programmer asked whether the helpers of the pack tests were structured well, and approved a cleanup. Only tests changed, not the pack:
+
+- The helpers for tests with sources existed three times and are now shared.
+- `citations.rs` (1705 lines) is split into six files by subject. The lines inside the tests are the same, and the checklist links to the new files.
+- The reader of PDFs has 8 tests of its own. They passed at once, and each of 14 deliberate faults made at least one fail.
+
+This cleanup had no independent review.
 
 ### Known limits
 
