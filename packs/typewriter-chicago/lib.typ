@@ -132,7 +132,10 @@
     below: 8.7pt + 20.7pt,
     pad(x: 1.27cm, quotation.body),
   )
-  show figure: set block(above: 8.7pt + 20.7pt, below: 8.7pt + 20.7pt)
+  show figure: it => {
+    set block(spacing: 8.7pt)
+    block(above: 8.7pt + 20.7pt, below: 8.7pt + 20.7pt, width: 100%, it)
+  }
   show figure.where(kind: table).or(figure.where(kind: "box")): set figure.caption(position: top)
   set bibliography(style: bytes(chicago-style))
   show marked-pages: pages-in-citation
