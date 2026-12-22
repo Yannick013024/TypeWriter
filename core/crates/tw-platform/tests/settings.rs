@@ -67,3 +67,27 @@ fn every_key_is_read() {
 
     assert_eq!(settings::load(dir.path()), custom_settings());
 }
+
+#[test]
+fn an_invalid_value_falls_back_to_the_default_of_that_key() {
+    let cases = [
+        "theme = \"purple\"",
+        "seed-color = \"teal\"",
+        "seed-color = \"#00695\"",
+        "seed-color = \"#+0695C\"",
+        "language = 3",
+        "log-level = \"loud\"",
+        "beta-updates = \"yes\"",
+        "git-enabled = 1",
+        "editing-mode = []",
+        "recent-projects = [\"/home/me/essay\", 3]",
+        "shortcuts = \"none\"",
+        "[shortcuts]\n\"file.export\" = 3",
+    ];
+    for case in cases {
+        let dir = TempDir::new();
+        fs::write(dir.path().join("settings.toml"), case).unwrap();
+
+        assert_eq!(settings::load(dir.path()), Settings::default(), "{case}");
+    }
+}
