@@ -30,6 +30,16 @@
   body
 }
 
+/// The source of a quotation, in parentheses.
+#let quotation-source(quotation) = {
+  let source = quotation.attribution
+  if source == none { return }
+  if type(source) == label { return [ #cite(source)] }
+  // A citation has parentheses of its own, also after it became "(ibid.)"
+  let complete = cited-keys(source).len() > 0 or plain(source).trim().starts-with("(")
+  if complete [ #source] else [ (#source)]
+}
+
 /// Prints a quotation between single marks. Quotations inside it alternate
 /// between double and single marks.
 #let inline-quote(marks: ("‘", "’"), inner: ("“", "”"), quotation) = {
@@ -39,16 +49,7 @@
     quotation.body
   }
   marks.last()
-}
-
-/// The source of a quotation, in parentheses.
-#let quotation-source(quotation) = {
-  let source = quotation.attribution
-  if source == none { return }
-  if type(source) == label { return [ #cite(source)] }
-  // A citation has parentheses of its own, also after it became "(ibid.)"
-  let complete = cited-keys(source).len() > 0 or plain(source).trim().starts-with("(")
-  if complete [ #source] else [ (#source)]
+  quotation-source(quotation)
 }
 
 /// The pages in a citation as our style marks them.
