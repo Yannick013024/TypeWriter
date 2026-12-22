@@ -162,3 +162,10 @@ fn the_first_paragraph_after_a_heading_is_not_indented() {
     assert_close(pdf.line("Drie.").left, 72.0);
     assert_close(pdf.line("Vier.").left, 72.0 + 1.27 * CM);
 }
+
+#[test]
+fn a_heading_has_the_size_of_the_text() {
+    let pdf = render("", "= Een kop\n\nTekst.");
+
+    assert_close(size(pdf.line("Een kop")), size(pdf.line("Tekst.")));
+}
