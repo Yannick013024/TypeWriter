@@ -60,8 +60,8 @@
   if ends.len() < 3 and years != () and none not in years { years.last().captures.first() }
 }
 
-/// A work with `people`, `stand-in` for a work without people, `year` and
-/// `title`, from the fields of an entry.
+/// A work with `people`, `others` for "and others" after them, `stand-in` for a
+/// work without people, `year` and `title`, from the fields of an entry.
 #let work(fields) = {
   let fields = fields.pairs().filter(((_, value)) => value != () and (type(value) != str or value.trim() != "")).to-dict()
   let role = roles.find(role => role in fields)
@@ -72,8 +72,11 @@
     fields.year.match(regex("^\s*(\d{4})")).captures.first()
   }
   if year == none and "eventdate" in fields and fields.kind in ("inproceedings", "conference", "proceedings") { year = year-in(fields.eventdate) }
+  let people = if role == none { () } else { fields.at(role) }
+  let others = people.len() > 1 and people.last().surname == "others"
   (
-    people: if role == none { () } else { fields.at(role) },
+    people: if others { people.slice(0, -1) } else { people },
+    others: others,
     stand-in: if stand-in == none { "" } else { without-tex(fields.at(stand-in)) },
     year: year,
     title: without-tex(fields.at("title", default: "")),
@@ -221,10 +224,14 @@
   bibliography(..fields, sources)
 }
 
+/// Whether a citation of `work` names only the first author.
+#let is-shortened(work) = work.people.len() + int(work.others) > 3
+
 /// The place of a work in the bibliography: by surname without the prefix, with
 /// one author before that author with others, then by year and title.
 #let sort-key(work) = {
   let people = work.people.map(one => fold(one.name) + "\u{2}" + fold(one.given))
+  if work.others { people.push("et al") }
   let names = if people.len() > 0 { people.join("\u{1}") } else { fold(work.stand-in) }
   let year = if work.year == none { "~" } else { work.year }
   (names, year, fold(work.title)).join("\u{0}")
@@ -260,7 +267,7 @@
 }
 
 /// The people that a citation of `work` names.
-#let cited-people(work) = if work.people.len() > 3 { work.people.slice(0, 1) } else { work.people }
+#let cited-people(work) = if is-shortened(work) { work.people.slice(0, 1) } else { work.people }
 
 /// The surnames that more than one cited person has.
 #let shared-surnames(works) = {
@@ -284,7 +291,7 @@
   let groups = (:)
   for (key, work) in works.pairs().filter(((_, work)) => work.year != none) {
     let names = cited-people(work).map(one => if one.surname in shared { one.initials + one.surname } else { one.surname })
-    let citation = repr((names, work.people.len() > 3, if names == () { work.stand-in }, work.year))
+    let citation = repr((names, work.others or is-shortened(work), if names == () { work.stand-in }, work.year))
     groups.insert(citation, groups.at(citation, default: ()) + (key,))
   }
   let letters = (:)
@@ -298,7 +305,7 @@
 #let repeated(works) = {
   let names = works.pairs().map(((key, work)) => (
     key: key,
-    names: if work.people == () and work.stand-in == work.title { key } else if work.people == () { work.stand-in } else { work.people.map(one => (one.surname, one.given)) },
+    names: if work.people == () and work.stand-in == work.title { key } else if work.people == () { work.stand-in } else { (work.others, work.people.map(one => (one.surname, one.given))) },
   ))
   names.zip((none,) + names).filter(((here, before)) => before != none and here.names == before.names).map(((here, _)) => here.key)
 }

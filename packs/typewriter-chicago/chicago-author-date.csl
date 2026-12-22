@@ -108,7 +108,9 @@
       </group>
       <names variable="editor translator" delimiter=", ">
         <label form="verb" suffix=" "/>
-        <name and="text"/>
+        <name and="text">
+          <name-part name="family" prefix="&#xE012;" suffix="&#xE013;"/>
+        </name>
       </names>
       <text variable="page"/>
     </group>
@@ -196,7 +198,9 @@
       <else>
         <names variable="editor translator" delimiter=". ">
           <label form="verb" text-case="capitalize-first" suffix=" "/>
-          <name and="text"/>
+          <name and="text">
+            <name-part name="family" prefix="&#xE012;" suffix="&#xE013;"/>
+          </name>
         </names>
       </else>
     </choose>

@@ -61,7 +61,9 @@
 #let names-in-bibliography(repeated, marked) = {
   let (_, key, names, ..label) = marked.text.split(regex("[\u{E008}-\u{E00A}]"))
   let is-italic = names.starts-with("\u{E00C}") and key not in repeated
-  let start = if key in repeated { "———" } else { curly(names.replace(regex("[\u{E00C}\u{E00D}\u{E012}\u{E013}]"), "")) }
+  let start = if key in repeated { "———" } else {
+    curly(names.replace(regex("[\u{E00C}\u{E00D}\u{E012}\u{E013}]"), "").replace(regex("(and|en) others$"), "et al."))
+  }
   // The label, such as ", red.", and the full stop after it
   let rest = label.join()
   if rest == "." { rest = with-stop(start, ".").slice(start.len()) }
@@ -121,6 +123,9 @@
 /// A name in a citation as our style marks it: initials and prefix, then the
 /// surname, as in "[A. de] {Koning}" with invisible characters as brackets.
 #let marked-name = regex("(\u{E000}[^\u{E001}]*\u{E001}\s)?\u{E002}[^\u{E003}]*\u{E003}")
+
+/// The words "and others" after marked names, which .bib files have for "et al.".
+#let marked-others = regex("(and|en) [\u{E002}\u{E012}]others[\u{E003}\u{E013}]\.?")
 
 /// Prints the surname of a marked name, with a capital: "De Koning". A surname in
 /// `shared` gets the initials: "A. de Koning".
@@ -221,5 +226,6 @@
   show cite.where(form: "year"): it => it + letters.at(str(it.key), default: "")
   show marked-pages: pages-in-citation
   show marked-name: name-in-citation.with(shared-surnames(works))
+  show marked-others: "et al."
   if variant == "thesis" { thesis(body) } else { body }
 }
