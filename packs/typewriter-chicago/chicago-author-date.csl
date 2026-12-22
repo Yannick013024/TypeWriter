@@ -78,6 +78,7 @@
     <date variable="issued">
       <date-part name="year"/>
     </date>
+    <text variable="year-suffix"/>
   </macro>
   <!-- A work that stands on its own, such as a book -->
   <macro name="own-title">
@@ -195,7 +196,7 @@
     </group>
   </macro>
 
-  <citation>
+  <citation disambiguate-add-year-suffix="true">
     <layout prefix="(" suffix=")" delimiter="; ">
       <group delimiter=", ">
         <group delimiter=" ">

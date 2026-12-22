@@ -8,7 +8,8 @@
 /// The word for the language of the text around it.
 #let translate(nl: "", en: "") = context if text.lang == "nl" { nl } else { en }
 
-#let title-page(title, subtitle, author, student-number) = page(numbering: none, align(center + horizon, {
+#let title-page(title, subtitle, author, student-number, invisible) = page(numbering: none, align(center + horizon, {
+  invisible
   text(20pt, strong(title))
   if subtitle != none { parbreak() + text(16pt, subtitle) }
   parbreak() + author
@@ -51,6 +52,14 @@
     citation
   }
 }
+
+/// Cites `works` invisibly in the order of their titles. Typst gives the letters
+/// after a year (1983a, 1983b) in the order in which works are first cited.
+#let cite-by-title(works) = place({
+  for (key, _) in works.pairs().sorted(key: ((_, work)) => lower(work.at("title", default: ""))) {
+    cite(label(key), form: none)
+  }
+})
 
 /// A name in a citation as our style marks it: initials and prefix, then the
 /// surname, as in "[A. de] {Koning}" with invisible characters as brackets.
@@ -119,7 +128,8 @@
   show heading: set text(size: 12pt)
   show heading.where(level: if variant == "thesis" { 3 } else { 2 }): set text(weight: "regular", style: "italic")
   show heading: set block(above: 8.7pt + 20.7pt, below: 8.7pt)
-  title-page(title, subtitle, author, student-number)
+  let works = cited-works(body)
+  title-page(title, subtitle, author, student-number, cite-by-title(works))
   show quote.where(block: false): inline-quote
   show quote.where(block: true): quotation => block(
     above: 8.7pt + 20.7pt,
@@ -128,7 +138,7 @@
   )
   set bibliography(style: read("chicago-author-date.csl", encoding: none))
   show cite: citation-in-text
-  show marked-name: name-in-citation.with(shared-surnames(cited-works(body)))
+  show marked-name: name-in-citation.with(shared-surnames(works))
   // Apostrophes in a bibliography file are straight
   show bibliography: it => { show "'": "’"; it }
   // Typst leaves this command in a note as it is

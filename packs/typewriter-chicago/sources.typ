@@ -84,7 +84,7 @@
   for list in elements(body).filter(it => it.func() == bibliography) {
     let sources = if type(list.sources) == array { list.sources } else { (list.sources,) }
     for source in sources.filter(source => type(source) == bytes) {
-      works += read-bib(str(source), ("author", "editor", "translator"))
+      works += read-bib(str(source), ("author", "editor", "translator", "title"))
     }
   }
   works.pairs().filter(((key, _)) => key in cited).to-dict()
