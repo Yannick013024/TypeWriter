@@ -79,3 +79,16 @@ fn ibid_works_inside_other_elements() {
         pdf.assert_contains(&format!("(ibid., {page})"));
     }
 }
+
+/// Such a citation only puts a work in the bibliography, for example for a
+/// source within a source that is typed by hand.
+#[test]
+fn an_invisible_citation_does_not_count() {
+    let pdf = cite(
+        "",
+        "Een @okely. (Smit in Moss 2011, 27)#cite(<moss>, form: none) Twee @okely.",
+    );
+
+    pdf.assert_contains("Een (Okely 1983). (Smit in Moss 2011, 27) Twee (ibid.).");
+    pdf.assert_contains("Moss, Kim. 2011. Water.");
+}
