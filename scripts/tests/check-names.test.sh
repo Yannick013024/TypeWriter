@@ -50,4 +50,11 @@ new_repo
 : >"$repo/spec/forbidden-names.txt"
 expect "fails when the list of names is empty" 2 "forbidden-names.txt"
 
+new_repo
+echo "Acmeville" >"$repo/spec/mission.md"
+expect "ignores the spec folder" 0
+
+new_repo
+expect "passes on a clean repository" 0
+
 exit $((failures > 0))
