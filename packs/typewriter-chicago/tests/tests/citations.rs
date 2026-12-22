@@ -902,3 +902,17 @@ fn a_full_bibliography_gives_no_initials_for_works_that_are_not_cited() {
     assert_eq!(entries(&pdf).len(), 4);
     assert!(entries(&pdf)[0].starts_with("Jansen"));
 }
+
+#[test]
+fn no_marks_of_the_style_stay_behind() {
+    let file = "@book{rule, author = {Moss, Kim}, date = {2001}, title = {The $a^2$ Rule}}
+      @book{emph, author = {Moss, Kim}, date = {2002}, title = {On \\emph{Who Walks?}}}
+      @misc{none, title = {Leaflet}}";
+
+    let pdf = cite(file, "@rule @emph @none");
+
+    let mark = |character: char| ('\u{E000}'..='\u{F8FF}').contains(&character);
+    assert!(!pdf.text().contains(mark), "{:?}", pdf.text());
+    pdf.assert_contains("On Who Walks?");
+    assert!(!pdf.contains("Walks?."), "{}", pdf.text());
+}
