@@ -22,7 +22,7 @@
 | 4 | Writing tools and public beta: WYSIWYG, style checker, references, spell check, beta release | 5 | todo |
 | 5 | Style packs and history: pack editor, pack sharing, plugin explorer, snapshots, citations in WYSIWYG | 5 | todo |
 | 6 | Git and measurement: git/GitHub integration, performance suite | 2 | todo |
-| 7 | Validation and documentation: accessibility audit, performance tuning, real-document validation, user docs | 4 | todo |
+| 7 | Validation and documentation: performance tuning, real-document validation, user docs | 3 | todo |
 | 8 | Release 1.0: bug burn-down and release | 1 | todo |
 
 ---
@@ -378,25 +378,17 @@
 
 ## Phase 7: Validation and documentation
 
-**Goal:** TypeWriter meets the accessibility, performance and real-document quality bars, and its documentation is complete.
+**Goal:** TypeWriter meets the performance and real-document quality bars, and its documentation is complete.
 **Depends on:** Phase 6
 
-### P7.1 Accessibility audit
-
-- **Status:** todo
-- **Delivers:** A full WCAG 2.2 AA audit of every screen with VoiceOver and Orca, and fixes for every failure found.
-- **Acceptance criteria:**
-  - [ ] `docs/accessibility-audit.md` lists every applicable WCAG 2.2 A and AA success criterion per screen with pass/fail and evidence.
-  - [ ] All items pass after fixes, including keyboard-only completion of the end-to-end flow (new document → write → cite → check → export) with VoiceOver on macOS and Orca on Linux.
-
-### P7.2 Performance tuning
+### P7.1 Performance tuning
 
 - **Status:** todo
 - **Delivers:** Optimisations until every performance budget passes on both reference machines.
 - **Acceptance criteria:**
   - [ ] `just bench` passes every budget on the M1 MacBook Air and on the mid-range Linux laptop; results are updated in `docs/performance.md`.
 
-### P7.3 Real-document validation
+### P7.2 Real-document validation
 
 - **Status:** todo
 - **Delivers:** The owner writes a complete Short essay and a complete Thesis in TypeWriter with TypeWriter Chicago, and both exported PDFs are checked against the conformance checklist.
@@ -405,7 +397,7 @@
   - [ ] Both exported PDFs pass every item of `docs/chicago-conformance-checklist.md` (recorded item by item in `docs/validation-report.md`).
   - [ ] Every defect found is filed as a GitHub issue with a severity label.
 
-### P7.4 User documentation
+### P7.3 User documentation
 
 - **Status:** todo
 - **Delivers:** `README.md` and `docs/` covering installation on macOS (with "Open Anyway") and Linux, a user guide for every feature, and "Write your own style pack" (structure, `[tool.typewriter]` schema, rule types, variants, sharing, publishing to Typst Universe), in English with a Dutch user guide.
@@ -425,7 +417,7 @@
 ### P8.1 Release readiness and version 1.0
 
 - **Status:** todo
-- **Delivers:** Triage of all open GitHub issues (from the beta, validation and audits), fixes for every critical and high bug, then `v1.0.0` tagged on `main` and published through the release pipeline to GitHub Releases, the Sparkle stable channel and Flathub stable.
+- **Delivers:** Triage of all open GitHub issues (from the beta and validation), fixes for every critical and high bug, then `v1.0.0` tagged on `main` and published through the release pipeline to GitHub Releases, the Sparkle stable channel and Flathub stable.
 - **Acceptance criteria:**
   - [ ] Every open issue carries a severity label (critical/high/medium/low), and zero open issues are labelled critical or high.
   - [ ] `just bench` and the full CI still pass on `developer` after the fixes.
@@ -444,7 +436,6 @@ The project is done when every box below is checked. Each item can be verified b
 - [ ] The owner has written a real Short essay and a real Thesis in TypeWriter, and both exported PDFs pass every item of `docs/chicago-conformance-checklist.md` (`docs/validation-report.md`).
 - [ ] Zero open GitHub issues labelled critical or high; all CI checks green on `main`; Rust line coverage ≥ 80% and Flutter line coverage ≥ 70%.
 - [ ] `just bench` passes every performance budget on the M1 MacBook Air and the mid-range Linux laptop (`docs/performance.md`).
-- [ ] The WCAG 2.2 AA audit in `docs/accessibility-audit.md` passes for every screen with VoiceOver and Orca.
 - [ ] `README.md` covers installation (including macOS "Open Anyway"), and `docs/` contains the user guide (English and Dutch) and the "Write your own style pack" guide.
 - [ ] The repository contains no CAOS- or Radboud-named pack, text or asset.
 - [ ] The owner signs off that the project is done (recorded in the changelog below).
@@ -456,3 +447,4 @@ The project is done when every box below is checked. Each item can be verified b
 | Date | Change |
 |---|---|
 | 2026-12-22 | Roadmap created from the constitution interview. |
+| 2026-12-22 | Removed the accessibility audit feature (formerly P7.1) and its Definition of Done item at the owner's request; Phase 7 features renumbered. Per-feature WCAG 2.2 AA acceptance remains. |
