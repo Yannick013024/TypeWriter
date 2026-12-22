@@ -1110,3 +1110,41 @@ issue: { type: article, title: Bb, date: 2011, parent: { title: Los, publisher: 
         assert!(entry.starts_with(start), "{start} in {entries:#?}");
     }
 }
+
+#[test]
+fn a_work_without_people_has_the_place_of_the_name_that_is_printed() {
+    // Typst ignores the fields that don't belong to the kind of entry
+    let file = "@misc{title, title = {Molens}, booktitle = {Aa}, journaltitle = {Bb}, date = {2001}}
+      @article{special, title = {Cc}, journaltitle = {Etnofoor}, issuetitle = {Nieuwe Molens},
+        institution = {Aa}, date = {2001}}
+      @article{issue, title = {Dd}, journaltitle = {Molens}, organization = {Aa}, date = {2001}}
+      @incollection{chapter, title = {Zuid}, organization = {Aa}, publisher = {Ons Huis}, date = {2001}}
+      @report{report, title = {Aa}, institution = {Raad}, publisher = {Aa}, date = {2001}}
+      @online{site, title = {Aa}, organization = {Raad}, institution = {Aa}, date = {2001}}
+      @book{book, title = {Aa}, publisher = {Prent and {Zoon and Co}}, date = {2001}}";
+
+    let pdf = cite(
+        file,
+        "@title, @special, @issue, @chapter, @report, @site, @book",
+    );
+
+    pdf.assert_contains("(Molens 2001b), (Nieuwe Molens 2001), (Molens 2001a), (Ons Huis 2001),");
+    pdf.assert_contains("(Raad 2001a), (Raad 2001b), (Prent, Zoon and Co 2001)");
+    // The dash is for a repeated name, not for a title
+    let names: Vec<_> = entries(&pdf)
+        .iter()
+        .map(|entry| entry.split(". 2001").next().unwrap().to_string())
+        .collect();
+    assert_eq!(
+        names,
+        [
+            "Molens",
+            "Molens",
+            "Nieuwe Molens",
+            "Ons Huis",
+            "Prent, Zoon and Co",
+            "Raad",
+            "———"
+        ]
+    );
+}
