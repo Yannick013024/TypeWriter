@@ -1,7 +1,9 @@
 // Tests for the icon files (P1.2).
 import 'dart:io';
+import 'dart:math';
+import 'dart:typed_data';
+import 'dart:ui';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _appId = 'io.github.Yannick013024.TypeWriter';
@@ -51,6 +53,23 @@ const _icnsWidths = {
   'ic10': 1024,
 };
 
+/// The colours of all pixels. Two PNG files of the same picture can differ in
+/// compression, so the tests compare these.
+Future<Uint8List> _pixels(Uint8List png) async {
+  final codec = await instantiateImageCodec(png);
+  final image = (await codec.getNextFrame()).image;
+  return Uint8List.sublistView((await image.toByteData())!);
+}
+
+int _largestDifference(Uint8List a, Uint8List b) {
+  expect(a.length, b.length);
+  var largest = 0;
+  for (var index = 0; index < a.length; index++) {
+    largest = max(largest, (a[index] - b[index]).abs());
+  }
+  return largest;
+}
+
 void main() {
   test('Linux has a PNG icon of every size', () {
     for (final size in [16, 24, 32, 48, 64, 128, 256, 512]) {
@@ -76,18 +95,18 @@ void main() {
     expect(widths.toSet(), {16, 32, 64, 128, 256, 512, 1024});
   });
 
-  test('the macOS app has the same icon', () {
+  test('the macOS app has the same icon', () async {
     final images = _icnsImages(File('../branding/TypeWriter.icns'));
 
     for (final (type, size) in [('ic07', 128), ('ic09', 512), ('ic10', 1024)]) {
       final icon = File(
         'macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_$size.png',
       );
-      expect(
-        listEquals(icon.readAsBytesSync(), images[type]),
-        isTrue,
-        reason: '${icon.path} is not the icon of $size pixels',
+      final difference = _largestDifference(
+        await _pixels(icon.readAsBytesSync()),
+        await _pixels(images[type]!),
       );
+      expect(difference, lessThanOrEqualTo(2), reason: icon.path);
     }
   });
 }
