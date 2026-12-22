@@ -1,8 +1,8 @@
 // TypeWriter Chicago: essays and theses in the Chicago author-date style.
 
 #import "ibid.typ": with-ibid
-#import "word-count.typ": count-words
-#import "sources.typ": cited-works, shared-surnames
+#import "word-count.typ": count-words, plain
+#import "sources.typ": cited-keys, cited-works, shared-surnames
 
 #let margin = 2.54cm
 #let variants = ("short-essay", "thesis")
@@ -39,6 +39,16 @@
     quotation.body
   }
   marks.last()
+}
+
+/// The source of a quotation, in parentheses.
+#let quotation-source(quotation) = {
+  let source = quotation.attribution
+  if source == none { return }
+  if type(source) == label { return [ #cite(source)] }
+  // A citation has parentheses of its own, also after it became "(ibid.)"
+  let complete = cited-keys(source).len() > 0 or plain(source).trim().starts-with("(")
+  if complete [ #source] else [ (#source)]
 }
 
 /// The pages in a citation as our style marks them.
@@ -130,7 +140,7 @@
   show quote.where(block: true): quotation => block(
     above: 8.7pt + 20.7pt,
     below: 8.7pt + 20.7pt,
-    pad(x: 1.27cm, quotation.body),
+    pad(x: 1.27cm, quotation.body + quotation-source(quotation)),
   )
   show figure: it => {
     set block(spacing: 8.7pt)

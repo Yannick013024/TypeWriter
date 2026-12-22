@@ -5,13 +5,24 @@
 /// The people that a citation can name; the first of these that a work has.
 #let roles = ("author", "editor", "translator")
 
+/// The parts of `it` that can have citations, as pairs of a name and content, in
+/// the order in which they are printed: the source of a quotation comes last.
+#let parts(it) = {
+  let fields = it.fields()
+  if it.func() == quote and type(fields.at("attribution", default: none)) == label {
+    fields.attribution = cite(fields.attribution)
+  }
+  let fields = fields.pairs().filter(((_, part)) => type(part) in (array, content))
+  fields.filter(((name, _)) => name != "attribution") + fields.filter(((name, _)) => name == "attribution")
+}
+
 /// All elements inside `content`, in the order of the document. Those of the
 /// kinds in `whole` are not opened.
 #let elements(content, whole: ()) = {
   if type(content) == array { return content.map(elements.with(whole: whole)).flatten() }
   if type(content) != std.content { return () }
   if content.func() in whole { return (content,) }
-  (content,) + content.fields().values().map(elements.with(whole: whole)).flatten()
+  (content,) + parts(content).map(((_, part)) => elements(part, whole: whole)).flatten()
 }
 
 /// The keys that may be cited in `body`. A reference to a figure is also here.

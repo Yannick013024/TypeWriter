@@ -2,7 +2,7 @@
 // it out. Looking up the previous citation during the layout takes more passes
 // than Typst allows.
 
-#import "sources.typ": elements
+#import "sources.typ": elements, parts
 
 #let sequence = [a #none b].func()
 #let space = [ ].func()
@@ -47,30 +47,37 @@
   if pages in (none, auto) [(ibid.)] else [(ibid., #{ show "-": "–"; pages })]
 }
 
-/// Elements that can be made again with another body.
+/// Elements that can be made again with other parts.
 #let containers = (strong, emph, footnote, heading, quote, list.item, enum.item, block, box, pad)
 
 /// `it` with "ibid." for its citations that are true in `repeats`, a list with
 /// one value for each citation in `it`.
 #let replace(it, repeats, works) = {
   if true not in repeats { return it }
+  if type(it) == array {
+    let new = ()
+    for part in it {
+      let count = citations(part, works).len()
+      new.push(replace(part, repeats.slice(0, count), works))
+      repeats = repeats.slice(count)
+    }
+    return new
+  }
   if citation-key(it, works) != none { return ibid(it) }
-  let parts = if it.func() == sequence { it.children } else if it.func() == styled { (it.child,) } else if it.func() in containers { (it.body,) }
   // Anything else keeps its full citations
-  if parts == none { return it }
+  if it.func() not in (sequence, styled, ..containers) { return it }
 
-  let replaced = ()
-  for part in parts {
+  let fields = it.fields()
+  for (name, part) in parts(it) {
     let count = citations(part, works).len()
-    replaced.push(replace(part, repeats.slice(0, count), works))
+    fields.insert(name, replace(part, repeats.slice(0, count), works))
     repeats = repeats.slice(count)
   }
-  if it.func() == sequence { return replaced.join() }
-  if it.func() == styled { return styled(replaced.first(), it.styles) }
-  let fields = it.fields()
-  let _ = fields.remove("body")
+  if it.func() == sequence { return fields.children.join() }
+  if it.func() == styled { return styled(fields.child, fields.styles) }
+  let body = fields.remove("body")
   let name = fields.remove("label", default: none)
-  let new = (it.func())(..fields, replaced.first())
+  let new = (it.func())(..fields, body)
   if name == none { new } else [#new#name]
 }
 
