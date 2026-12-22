@@ -1390,3 +1390,33 @@ fn a_title_in_the_place_of_a_name_keeps_its_italics() {
     pdf.assert_contains("On Water. 2001.");
     assert_eq!(pdf.markup.matches("<i>Water").count(), 2, "{}", pdf.markup);
 }
+
+#[test]
+fn only_an_editor_with_the_role_of_editor_takes_the_place_of_the_author() {
+    let file =
+        "@book{a, editor = {Li, Wei}, editortype = {director}, title = {Water}, date = {2001}}
+      @book{b, editor = {Li, Wei}, editortype = {compiler}, editora = {Moss, Kim},
+        editorb = {Bos, An}, editorbtype = {redactor}, title = {Aa}, date = {2001}}
+      @book{c, author = {Moss, Kim and Bos, An}, title = {Bb}, date = {2001}}";
+
+    let pdf = cite(file, "@a, @b, @c");
+
+    pdf.assert_contains("(Water 2001), (Moss and Bos 2001a), (Moss and Bos 2001b)");
+    assert!(
+        entries(&pdf)[2].starts_with("Water"),
+        "{:#?}",
+        entries(&pdf)
+    );
+}
+
+#[test]
+fn a_title_keeps_its_three_dots_and_question_mark() {
+    let file = "@book{a, title = {Wait...}, date = {2001}}
+      @article{b, author = {Moss, Kim}, title = {Tt}, journaltitle = {Who Cares?}, date = {2001},
+        url = {https://example.org}}";
+
+    let pdf = cite(file, "@a, @b");
+
+    pdf.assert_contains("Wait... 2001.");
+    pdf.assert_contains("Who Cares? https:");
+}
