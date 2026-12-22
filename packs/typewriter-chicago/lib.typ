@@ -22,7 +22,8 @@
 /// What a thesis has on top of an essay.
 #let thesis(body) = {
   // Chapters and sections have numbers, subsections don't
-  set heading(numbering: (..numbers) => if numbers.pos().len() < 3 { numbering("1.1", ..numbers) })
+  set heading(numbering: "1.1")
+  show heading.where(level: 3): set heading(numbering: none)
   show heading.where(level: 1): it => pagebreak(weak: true) + it
   outline()
   pagebreak(weak: true)
