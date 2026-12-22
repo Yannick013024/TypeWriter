@@ -80,15 +80,18 @@ fn ibid_works_inside_other_elements() {
     }
 }
 
-/// Such a citation only puts a work in the bibliography, for example for a
-/// source within a source that is typed by hand.
+/// Such a citation puts a work in the bibliography that is typed by hand in the
+/// text. For the reader that work is the last one mentioned, so "ibid." after it
+/// would point to the wrong source.
 #[test]
-fn an_invisible_citation_does_not_count() {
+fn an_invisible_citation_breaks_the_chain() {
     let pdf = cite(
         "",
-        "Een @okely. (Smit in Moss 2011, 27)#cite(<moss>, form: none) Twee @okely.",
+        "Een @okely[5]. (Smit in Moss 2011, 27)#cite(<moss>, form: none) Twee @okely[9]. \
+         Drie @okely.",
     );
 
-    pdf.assert_contains("Een (Okely 1983). (Smit in Moss 2011, 27) Twee (ibid.).");
+    pdf.assert_contains("(Okely 1983, 5). (Smit in Moss 2011, 27) Twee (Okely 1983, 9).");
+    pdf.assert_contains("Drie (ibid.).");
     pdf.assert_contains("Moss, Kim. 2011. Water.");
 }
