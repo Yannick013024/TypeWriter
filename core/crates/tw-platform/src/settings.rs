@@ -45,6 +45,17 @@ pub struct Settings {
     pub shortcuts: BTreeMap<String, String>,
 }
 
+/// Why the settings could not be read or saved.
+#[derive(Debug, thiserror::Error)]
+pub enum SettingsError {
+    /// A newer version of the app wrote the file. It is read, but not changed.
+    #[error("the settings were saved by a newer version of TypeWriter (format {version})")]
+    NewerVersion {
+        /// The version in the file.
+        version: i64,
+    },
+}
+
 /// Light, dark or like the system.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Theme {
@@ -179,13 +190,14 @@ pub fn load(dir: &Path) -> Settings {
 ///
 /// The file is read again first, so changes that were made outside the app are
 /// kept.
-pub fn update(dir: &Path, change: impl FnOnce(&mut Settings)) {
+pub fn update(dir: &Path, change: impl FnOnce(&mut Settings)) -> Result<(), SettingsError> {
     let mut document = read(dir);
     let old = parse(&document);
     let mut new = old.clone();
     change(&mut new);
     write_changes(&mut document, &old, &new);
     fs::write(dir.join(FILE_NAME), document.to_string()).unwrap();
+    Ok(())
 }
 
 fn read(dir: &Path) -> DocumentMut {

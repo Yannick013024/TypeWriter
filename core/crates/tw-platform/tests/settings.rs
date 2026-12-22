@@ -6,7 +6,9 @@ use std::collections::BTreeMap;
 use std::fs;
 
 use support::TempDir;
-use tw_platform::settings::{self, EditingMode, Language, LogLevel, SeedColor, Settings, Theme};
+use tw_platform::settings::{
+    self, EditingMode, Language, LogLevel, SeedColor, Settings, SettingsError, Theme,
+};
 
 const DEFAULT_FILE: &str = r#"version = 1
 theme = "system"
@@ -96,7 +98,7 @@ fn an_invalid_value_falls_back_to_the_default_of_that_key() {
 fn every_key_survives_a_round_trip() {
     let dir = TempDir::new();
 
-    settings::update(dir.path(), |settings| *settings = custom_settings());
+    settings::update(dir.path(), |settings| *settings = custom_settings()).unwrap();
 
     assert_eq!(settings::load(dir.path()), custom_settings());
 }
@@ -147,7 +149,8 @@ key = "value"
         for (command, shortcut) in [("file.export", "Ctrl+Shift+E"), ("file.open", "Ctrl+O")] {
             settings.shortcuts.insert(command.into(), shortcut.into());
         }
-    });
+    })
+    .unwrap();
 
     assert_eq!(fs::read_to_string(&path).unwrap(), AFTER);
 }
@@ -180,4 +183,21 @@ fn an_earlier_damaged_file_is_not_overwritten() {
         fs::read_to_string(dir.path().join(name)).unwrap_or_default()
     });
     assert_eq!(contents, ["first =", "second =", "third ="]);
+}
+
+#[test]
+fn a_file_from_a_newer_version_is_read_but_never_overwritten() {
+    const NEWER: &str = "version = 2\ntheme = \"dark\"\nlanguage = \"fr\"\n";
+    let dir = TempDir::new();
+    let path = dir.path().join("settings.toml");
+    fs::write(&path, NEWER).unwrap();
+
+    assert_eq!(settings::load(dir.path()).theme, Theme::Dark);
+    let result = settings::update(dir.path(), |settings| settings.theme = Theme::Light);
+
+    assert!(
+        matches!(result, Err(SettingsError::NewerVersion { version: 2 })),
+        "{result:?}"
+    );
+    assert_eq!(fs::read_to_string(&path).unwrap(), NEWER);
 }
