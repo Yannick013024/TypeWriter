@@ -1017,3 +1017,44 @@ fn a_surname_prefix_with_a_capital_or_apostrophe_is_ignored_when_sorting() {
         assert!(entry.starts_with(name), "{name} in {entries:#?}");
     }
 }
+
+#[test]
+fn a_date_gives_the_year_that_typst_prints() {
+    let entry = |key: &str, date: &str| {
+        format!(
+            "@book{{{key}, author = {{Ree, A.}}, title = {{T{key}}}, {date}, publisher = {{P}}}}\n"
+        )
+    };
+    let file = entry("a", "date = {1999/2001}")
+        + &entry("b", "date = {1999}")
+        + &entry("c", "date = {2001}")
+        + &entry("d", "date = {2002-05/2003-06-07}")
+        + &entry("e", "date = {2003~}")
+        + &entry("f", "date = {2004/}")
+        + &entry("g", "date = {/2004}")
+        + &entry("h", "date = {2004/..}")
+        + &entry("i", "date = {200X}")
+        + &entry("j", "date = {2009-03-05?}")
+        + &entry("k", "year = {2010/2012}")
+        + &entry("l", "year = 2010, month = may")
+        + &entry("m", "date = {2013-21}")
+        + &entry("n", "date = {2013--2014}")
+        + &entry("o", "date = {circa 2013}, year = 2013");
+
+    let pdf = cite(&file, "@a @b @c @d @e @f @g @h @i @j @k @l @m @n @o");
+
+    // Typst doesn't understand the last three, so they have no year
+    let years: Vec<_> = entries(&pdf)
+        .iter()
+        .map(|entry| entry.split(". ").nth(1).unwrap().to_string())
+        .collect();
+    assert_eq!(
+        years,
+        [
+            "1999", "2001a", "2001b", "2003a", "2003b", "2004a", "2004b", "2004c", "2009a",
+            "2009b", "2010a", "2010b", "Tm", "Tn", "To"
+        ],
+        "{:#?}",
+        entries(&pdf)
+    );
+}
