@@ -123,6 +123,7 @@
     let fields = entry-fields(file, key)
     let people(name) = if name in fields { split-at-top(fields.at(name), "\\s+and\\s+").map(person) } else { () }
     fields += (author: people("author"), editor: editor-fields(fields).map(people).flatten(), translator: people("translator"))
+    if fields.kind == "proceedings" and fields.at("issuetitle", default: "").trim() != "" { fields.title = fields.issuetitle }
     let stand-in = stand-in-field(fields)
     if stand-in != none { fields.stand-in = fields.at(stand-in) }
     works.insert(key, work(fields))
@@ -226,7 +227,7 @@
     let full = without-empty(entries)
     return if full == entries { source } else { bytes(yaml.encode(full)) }
   }
-  let empty = regex("(?i)([,\s])(?:(?:author|editor|translator|date)\s*=\s*(?:\{\s*\}|\"\s*\")\s*,?\s*(?:%[^\n]*\s*)?)+")
+  let empty = regex("(?i)([,\s])(?:[\w-]+\s*=\s*(?:\{\s*\}|\"\s*\")\s*,?\s*(?:%[^\n]*\s*)?)+")
   let letter = regex("\\{\\\\(?:[`'^~=.\"]\\s*\\{?\\p{L}\\}?|[urHvdck]\\s*\\{\\p{L}\\}|(?:o|O|l|L|ae|AE|oe|OE|aa|AA))\\}")
   bytes(str(source).replace(empty, found => found.captures.first()).replace(letter, found => without-tex(found.text)))
 }
