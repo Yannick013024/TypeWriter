@@ -40,6 +40,8 @@ class _TypeWriterAppState extends State<TypeWriterApp> {
                 ),
                 if (snapshot.data case final start?)
                   Text('Version ${start.version}'),
+                if (snapshot.data?.settingsProblem case final problem?)
+                  _ErrorText('Your settings are not available: $problem'),
                 if (snapshot.error case final error?)
                   _ErrorText('TypeWriter could not start: $error'),
               ],
