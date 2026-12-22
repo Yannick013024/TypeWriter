@@ -322,3 +322,16 @@ fn a_write_keeps_the_file_permissions() {
     let mode = fs::metadata(&path).unwrap().permissions().mode() & 0o777;
     assert_eq!(format!("{mode:o}"), "600");
 }
+
+#[test]
+fn a_leftover_of_a_failed_write_does_not_block_the_next_one() {
+    let dir = TempDir::new();
+    let leftover = dir.path().join("settings.toml.tmp");
+    fs::write(&leftover, "half a fi").unwrap();
+    fs::set_permissions(&leftover, Permissions::from_mode(0o444)).unwrap();
+
+    let result = settings::update(dir.path(), |settings| settings.theme = Theme::Dark);
+
+    assert!(result.is_ok(), "{result:?}");
+    assert_eq!(settings::load(dir.path()).settings.theme, Theme::Dark);
+}
