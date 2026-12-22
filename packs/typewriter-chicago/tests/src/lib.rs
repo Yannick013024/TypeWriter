@@ -62,15 +62,22 @@ impl Project {
             .unwrap()
     }
 
-    /// Compiles a document and gives the error message if that fails.
+    /// Compiles a document and gives the error message if that fails. Panics on
+    /// a warning, such as a layout that does not converge.
     pub fn try_compile(&self, document: &str) -> Result<PathBuf, String> {
         fs::write(self.dir.join("main.typ"), document).unwrap();
         let output = self.typst(&["compile", "main.typ", "main.pdf"]);
-        if output.status.success() {
-            Ok(self.dir.join("main.pdf"))
-        } else {
-            Err(String::from_utf8(output.stderr).unwrap())
+        let messages = String::from_utf8(output.stderr).unwrap();
+        if !output.status.success() {
+            return Err(messages);
         }
+        // The bundled fonts replace this one, so its absence is expected
+        let unexpected = messages
+            .split("warning: ")
+            .skip(1)
+            .find(|warning| !warning.starts_with("unknown font family: times new roman"));
+        assert!(unexpected.is_none(), "{messages}");
+        Ok(self.dir.join("main.pdf"))
     }
 
     /// Compiles `body` with the template and gives the contents of the PDF.
