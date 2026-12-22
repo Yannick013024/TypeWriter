@@ -581,3 +581,60 @@ fn letters_ignore_braces_accents_and_capitals_like_the_bibliography() {
     );
     pdf.assert_contains("(Vos 2001e), (Vos 2001b), (Vos 2001c), (Vos 2001a), (Vos 2001d)");
 }
+
+#[test]
+fn many_groups_of_works_get_letters() {
+    let mut file = String::new();
+    let mut body = String::new();
+    // Alone, and with other co-authors behind the same "et al."
+    for (group, authors) in [
+        ("A", ["", ""]),
+        ("B", ["", ""]),
+        ("C", ["", ""]),
+        ("D", ["", ""]),
+        ("E", ["", ""]),
+        (
+            "F",
+            [
+                " and Bos, A. and Cole, B. and Dunn, C.",
+                " and Aal, A. and Cole, B. and Dunn, C.",
+            ],
+        ),
+        (
+            "G",
+            [
+                " and Bos, A. and Cole, B. and Dunn, C.",
+                " and Aal, A. and Cole, B. and Dunn, C.",
+            ],
+        ),
+        (
+            "H",
+            [
+                " and Bos, A. and Cole, B. and Dunn, C.",
+                " and Aal, A. and Cole, B. and Dunn, C.",
+            ],
+        ),
+    ] {
+        for (title, others) in [("Zee", authors[0]), ("Aarde", authors[1])] {
+            file += &format!(
+                "@book{{{group}{title}, author = {{Name{group}, Kim{others}}}, date = {{2001}},
+                  title = {{{title}}}}}\n"
+            );
+            body += &format!("@{group}{title}[1]. ");
+        }
+    }
+    let pdf = cite(&file, &body);
+
+    for group in ["A", "B", "C", "D", "E", "F", "G", "H"] {
+        let others = if group > "E" { " et al." } else { "" };
+        pdf.assert_contains(&format!(
+            "(Name{group}{others} 2001b, 1). (Name{group}{others} 2001a, 1)."
+        ));
+    }
+    let entries = entries(&pdf);
+    assert_eq!(entries.len(), 16);
+    for (index, entry) in entries.iter().enumerate() {
+        let year = ["2001a. Aarde.", "2001b. Zee."][index % 2];
+        assert!(entry.ends_with(year), "{entry}");
+    }
+}
