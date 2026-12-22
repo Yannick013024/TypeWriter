@@ -18,10 +18,10 @@
 |---|---|---|---|
 | 1 | Foundation: the monorepo builds and runs an empty app on macOS and Linux; branding and the TypeWriter Chicago Typst package exist | 3 | todo |
 | 2 | Shared groundwork: CI, project/compile core, app shell and design system, logging | 4 | todo |
-| 3 | Core editing: source editor, live preview, project panels, saving and recovery, PDF export, fonts, word count, packaging | 8 | todo |
+| 3 | Core editing: source editor, live preview, project panels, saving and recovery, PDF export, fonts, word count, packaging, custom shortcuts | 9 | todo |
 | 4 | Writing tools and public beta: WYSIWYG, style checker, references, spell check, beta release | 5 | todo |
-| 5 | Style packs and history: pack editor, pack sharing, plugin explorer, snapshots, citations in WYSIWYG | 5 | todo |
-| 6 | Git and measurement: git/GitHub integration, performance suite | 2 | todo |
+| 5 | Style packs and history: pack editor, pack sharing, plugin explorer, snapshots, citations in WYSIWYG, first-launch choice and tips | 6 | todo |
+| 6 | Git, measurement and second beta: git/GitHub integration, performance suite, second beta release | 3 | todo |
 | 7 | Validation and documentation: performance tuning, real-document validation, user docs | 3 | todo |
 | 8 | Release 1.0: bug burn-down and release | 1 | todo |
 
@@ -32,10 +32,19 @@
 **Goal:** A public monorepo with a Flutter + Rust skeleton that builds and runs on macOS and Linux; the brand assets exist; the TypeWriter Chicago style pack exists as a standalone Typst package that compiles with the Typst CLI.
 **Depends on:** nothing
 
+Requirements:
+
+- R-001 (technical): The project MUST run the full test suite on every pull request into developer and main.
+  Accepted when: a pull request with a failing test gets a red check, and one with only passing tests gets a green check.
+- R-002 (W-003): The TypeWriter Chicago pack MUST compile without TypeWriter.
+  Accepted when: Typst CLI 0.15.1 compiles both variants on a machine without TypeWriter.
+- R-003 (technical): The repository MUST NOT contain CAOS or Radboud names outside `spec/`.
+  Accepted when: a search outside `spec/` finds none.
+
 ### P1.1 Monorepo skeleton and Rust↔Dart bridge
 
 - **Status:** todo
-- **Delivers:** The repository layout from tech-stack.md: Flutter 3.50.3 desktop app (`app/`, macOS 14 arm64 + Linux targets) and the Cargo workspace (`core/`) with empty crates, wired through flutter_rust_bridge 2.13 with one round-trip call; `tw-platform` resolving the app directories and reading/writing `settings.toml` (schema version 1 with every key from tech-stack.md, including log level and beta updates); FVM, `rust-toolchain.toml`, `justfile`, lint configs, Apache-2.0 `LICENSE`, `README.md` stub, `.gitignore`, and the public GitHub repository with `main` and `developer` branches.
+- **Delivers:** The repository layout from tech-stack.md: Flutter 3.50.3 desktop app (`app/`, macOS 14 arm64 + Linux targets) and the Cargo workspace (`core/`) with empty crates, wired through flutter_rust_bridge 2.13 with one round-trip call; `tw-platform` resolving the app directories and reading/writing `settings.toml` (schema version 1 with every key from tech-stack.md, including log level and beta updates); FVM, `rust-toolchain.toml`, `justfile`, lint configs, Apache-2.0 `LICENSE`, `README.md` stub, `.gitignore`, a minimal GitHub Actions workflow that runs the full test suite on pull requests into `developer` and `main` (extended in P2.1), and the public GitHub repository with `main` and `developer` branches.
 - **Acceptance criteria:**
   - [ ] `github.com/Yannick013024/TypeWriter` exists, is public, has `main` and `developer` branches and contains `spec/`.
   - [ ] On a fresh clone, `just setup && just run` opens an empty TypeWriter window on macOS 14+ (Apple Silicon) and on Ubuntu 24.04 (Wayland and X11).
@@ -75,10 +84,23 @@
 **Goal:** CI runs on every push; the Rust core can open a project, hold its buffers, compile it and report diagnostics; the app has its shell, M3 Expressive theme and component library; logs and crash reports work.
 **Depends on:** Phase 1
 
+Requirements:
+
+- R-004 (W-001): The program MUST offer a dark mode.
+  Accepted when: choosing Dark changes every shell screen without a restart.
+- R-005 (W-001): The program SHOULD follow the system theme by default.
+  Accepted when: on a fresh install, switching the system to dark also switches the app.
+- R-006 (W-002): The program MUST recompile within 100 ms after a one-character edit.
+  Accepted when: the 30-page benchmark passes on the M1 reference machine.
+- R-007 (W-005): The program MUST register every user command in one central list.
+  Accepted when: a test fails if a menu item or toolbar button uses an unregistered command.
+- R-008 (technical): The program MUST NOT write document text to logs.
+  Accepted when: a marker string in a test document never appears in the logs.
+
 ### P2.1 CI pipeline
 
 - **Status:** todo
-- **Delivers:** `.github/workflows/ci.yml` running lint, core tests with coverage gate, app tests with coverage gate and goldens, end-to-end test harness on Linux (xvfb) and macOS, the benchmark job skeleton, build artifacts, `cargo deny`, and Dependabot.
+- **Delivers:** The minimal test workflow from P1.1 extended into `.github/workflows/ci.yml`, running lint, core tests with coverage gate, app tests with coverage gate and goldens, end-to-end test harness on Linux (xvfb) and macOS, the benchmark job skeleton, build artifacts, `cargo deny`, and Dependabot.
 - **Acceptance criteria:**
   - [ ] Every push and pull request runs the jobs `lint`, `test-core`, `test-app`, `e2e-linux`, `e2e-macos`, `build` on `ubuntu-24.04` and `macos-15`, and they pass on `developer`.
   - [ ] A pull request with Rust line coverage below 80% or Flutter coverage below 70% fails CI (demonstrated with a test PR).
@@ -104,7 +126,7 @@
 ### P2.3 App shell and design system
 
 - **Status:** todo
-- **Delivers:** The main window layout (navigation rail, source pane, preview pane, Problems panel, status bar, resizable split), the M3 Expressive theme from `material_ui` with the `tw_expressive` component package, dynamic colour (system accent on macOS and Linux, user seed choice, brand fallback), light/dark/system mode, macOS menu bar, settings screen (theme, colour, language, debug logging) editing `settings.toml` through `tw-platform`, English/Dutch localisation scaffold, and the accessibility baseline.
+- **Delivers:** The main window layout (navigation rail, source pane, preview pane, Problems panel, status bar, resizable split), the M3 Expressive theme from `material_ui` with the `tw_expressive` component package, dynamic colour (system accent on macOS and Linux, user seed choice, brand fallback), light/dark/system mode, macOS menu bar, a central list of commands with default shortcuts that every menu item and toolbar button uses, settings screen (theme, colour, language, debug logging) editing `settings.toml` through `tw-platform`, English/Dutch localisation scaffold, and the accessibility baseline.
 - **Acceptance criteria:**
   - [ ] The shell shows the navigation rail entries Files, Outline, References, Packages, Snapshots and Git as placeholders, plus the source/preview split, Problems panel and status bar; pane sizes persist across restarts.
   - [ ] `tw_expressive` provides at least: button group, split button, expressive loading indicator, FAB menu and shape-morphing container, each with widget and golden tests and a demo in a debug-only gallery screen.
@@ -128,8 +150,29 @@
 
 ## Phase 3: Core editing
 
-**Goal:** A person can open or create a TypeWriter Chicago document, write it in the source editor with a live preview, never lose work, see the word count, and export a correct PDF; release builds can be produced for both platforms.
+**Goal:** A person can open or create a TypeWriter Chicago document, write it in the source editor with a live preview, never lose work, see the word count, set their own keyboard shortcuts, and export a correct PDF; release builds can be produced for both platforms.
 **Depends on:** Phase 2
+
+Requirements:
+
+- R-009 (W-004): The source editor MUST suggest Typst functions while typing.
+  Accepted when: typing `#tab` offers `table`.
+- R-010 (W-002): The source editor MUST show typed characters within 16 ms.
+  Accepted when: the performance test passes on the benchmark document.
+- R-011 (W-002): The preview MUST update within 200 ms of a keystroke.
+  Accepted when: the performance test passes on the benchmark document.
+- R-012 (W-005): The program MUST let the user change the shortcut of every registered command.
+  Accepted when: after a restart, a new shortcut for Export PDF works and the old one does not.
+- R-013 (W-005): The program MUST warn when a chosen shortcut is already in use.
+  Accepted when: the warning names the other command, and nothing changes until the user confirms.
+- R-014 (W-005): The program MUST let the user restore default shortcuts.
+  Accepted when: after a reset, every command has its default shortcut.
+- R-015 (W-003): The program MUST transfer app settings between computers through one file.
+  Accepted when: importing the file on a second computer gives the same theme, language and shortcuts.
+- R-016 (technical): The settings file for transfer MUST NOT contain tokens or recent project paths.
+  Accepted when: a test export with both present on the computer contains neither.
+- R-017 (technical): The program MUST NOT lose more than 60 seconds of typing in a crash.
+  Accepted when: after a forced stop, the restored text is at most 60 seconds old.
 
 ### P3.1 Source editor
 
@@ -221,12 +264,33 @@
   - [ ] An installed older build detects and installs a newer test release through Sparkle; with "beta updates" off, beta items are ignored.
   - [ ] The Flathub submission manifest passes `flatpak-builder-lint`.
 
+### P3.9 Keyboard shortcuts and settings transfer
+
+- **Status:** todo
+- **Delivers:** A settings screen to change the shortcut of every command in the central command list (P2.3), with conflict warnings and reset to defaults, stored in `settings.toml`; export and import of the app settings, including shortcuts, as one file.
+- **Acceptance criteria:**
+  - [ ] R-012, R-013 and R-014 (changing, conflict warning, reset) pass on macOS and Linux.
+  - [ ] R-015 and R-016 (settings transfer without tokens or recent project paths) pass.
+
 ---
 
 ## Phase 4: Writing tools and public beta
 
 **Goal:** The preview is editable, style packs are checked live, references and spelling are managed in the app, and a public beta is out.
 **Depends on:** Phase 3
+
+Requirements:
+
+- R-018 (W-006): The program MUST let the user type directly in the preview.
+  Accepted when: text typed in the preview appears in the source.
+- R-019 (W-006): The program MUST let the user format text in the preview without writing markup.
+  Accepted when: bold, heading, list and block quote each work from the toolbar with the source pane hidden.
+- R-020 (W-002): The preview MUST show typed characters within 16 ms.
+  Accepted when: the performance test passes on the benchmark document.
+- R-021 (technical): A preview edit MUST NOT change source text outside the edited range.
+  Accepted when: source comparisons before and after each edit type show only the intended change.
+- R-022 (technical): The program MUST NOT send a DOI or ISBN lookup without a user action.
+  Accepted when: a test records no lookup requests until the user starts one.
 
 ### P4.1 WYSIWYG editing in the preview
 
@@ -277,7 +341,7 @@
 ### P4.5 Public beta release
 
 - **Status:** todo
-- **Delivers:** The first public beta (`v0.5.0-beta.1`), built from `developer` as it stood when Phase 3 was completed (editing, live preview, TypeWriter Chicago, PDF export), on GitHub Releases (DMG, Sparkle beta channel) and the Flathub beta channel, with install instructions and the feedback channels live.
+- **Delivers:** The first public beta (`v0.5.0-beta.1`), aimed at source-editor users, built from `developer` as it stood when Phase 3 was completed (editing, live preview, TypeWriter Chicago, PDF export), on GitHub Releases (DMG, Sparkle beta channel) and the Flathub beta channel, with install instructions and the feedback channels live.
 - **Acceptance criteria:**
   - [ ] Tag `v0.5.0-beta.1` on `main` (merged from `developer` with the owner's consent) produces a GitHub pre-release with the DMG and Flatpak bundle.
   - [ ] The app is submitted to Flathub and available on its beta branch.
@@ -289,8 +353,27 @@
 
 ## Phase 5: Style packs and history
 
-**Goal:** Users can create, edit and share style packs, browse Typst Universe, use local snapshots, and insert citations in the preview.
+**Goal:** Users can create, edit and share style packs, browse Typst Universe, use local snapshots, insert citations in the preview, and get started through a first-launch choice and tips.
 **Depends on:** Phase 4
+
+Requirements:
+
+- R-023 (W-007): The program MUST ask on first launch whether the user prefers visual or source editing.
+  Accepted when: the choice appears on a fresh install and not on the second launch.
+- R-024 (W-006): Visual editing MUST hide the source pane.
+  Accepted when: after choosing it, a new document opens with only the preview.
+- R-025 (W-007): The program MUST let the user change the editing mode later.
+  Accepted when: switching it from the View menu works without a restart.
+- R-026 (W-007): The program MUST show at most 5 tips after the first-launch choice.
+  Accepted when: a fresh install shows between 1 and 5 tips.
+- R-027 (W-007): The program MUST let the user skip all tips at once.
+  Accepted when: one action closes them and they stay away after a restart.
+- R-028 (W-007): The program SHOULD let the user reopen the tips.
+  Accepted when: the Help menu starts them again.
+- R-029 (W-003): The program MUST transfer a style pack through one file without changing it.
+  Accepted when: the exported and imported packs are identical byte for byte.
+- R-030 (technical): Snapshots MUST NOT create or change a `.git` folder in the project.
+  Accepted when: the project's `.git` state is identical before and after a snapshot.
 
 ### P5.1 Style pack editor
 
@@ -346,12 +429,29 @@
   - [ ] Editing the page supplement of an existing citation from the preview updates the source.
   - [ ] The flow is keyboard-operable and announced by screen readers.
 
+### P5.6 First-launch choice and tips
+
+- **Status:** todo
+- **Delivers:** A first-launch choice between visual editing (source pane hidden) and source editing, stored in `settings.toml` and changeable from the View menu, followed by at most 5 short, skippable tips that can be reopened from the Help menu.
+- **Acceptance criteria:**
+  - [ ] R-023, R-024 and R-025 (first-launch choice, hidden source pane, changing the mode later) pass.
+  - [ ] R-026, R-027 and R-028 (number of tips, skipping, reopening) pass.
+
 ---
 
-## Phase 6: Git and measurement
+## Phase 6: Git, measurement and second beta
 
-**Goal:** Optional git/GitHub integration works and the performance suite measures every budget.
+**Goal:** Optional git/GitHub integration works, the performance suite measures every budget, and a second public beta with visual editing is out.
 **Depends on:** Phase 5
+
+Requirements:
+
+- R-031 (W-002): The project MUST measure every performance budget with one command.
+  Accepted when: `just bench` shows pass or fail for each budget.
+- R-032 (W-006): The second beta MUST support a complete document without the source editor.
+  Accepted when: using the public download, a document is created, written and exported with the source pane hidden.
+- R-033 (technical): The program MUST NOT store the GitHub token outside the system keychain.
+  Accepted when: after sign-in, a search of app files and logs does not find the token.
 
 ### P6.1 Git and GitHub integration
 
@@ -374,12 +474,29 @@
   - [ ] The CI `bench` job runs the suite on Linux and macOS runners and stores the report as an artifact.
   - [ ] Results on the M1 MacBook Air and the mid-range Linux laptop are recorded in `docs/performance.md`.
 
+### P6.3 Second public beta
+
+- **Status:** todo
+- **Delivers:** The second public beta (`v0.6.0-beta.1`), built from `developer` as it stood when Phase 5 was completed (including visual editing, the first-launch choice and tips), aimed at users who prefer visual editing, on the same channels as P4.5.
+- **Acceptance criteria:**
+  - [ ] Tag `v0.6.0-beta.1` on `main` (merged from `developer` with the owner's consent) produces a GitHub pre-release with the DMG and Flatpak bundle, and the Flathub beta branch is updated.
+  - [ ] R-032 (a complete document without the source editor) passes on the public artifacts on both platforms.
+
 ---
 
 ## Phase 7: Validation and documentation
 
 **Goal:** TypeWriter meets the performance and real-document quality bars, and its documentation is complete.
 **Depends on:** Phase 6
+
+Requirements:
+
+- R-034 (W-002): The program MUST start to an editable document within 2 seconds.
+  Accepted when: the cold start test passes on both reference machines.
+- R-035 (W-007): A non-technical first-time user SHOULD be able to export a short essay within 15 minutes without help.
+  Accepted when: at least 2 of 3 test users succeed.
+- R-036 (technical): The program MUST NOT use more than 600 MB of memory on the benchmark document.
+  Accepted when: the memory test passes on both reference machines.
 
 ### P7.1 Performance tuning
 
@@ -413,6 +530,13 @@
 
 **Goal:** TypeWriter 1.0 is publicly available on macOS and Linux.
 **Depends on:** Phase 7
+
+Requirements:
+
+- R-037 (technical): Version 1.0 MUST NOT be released with open critical or high issues.
+  Accepted when: GitHub shows zero open issues with those labels at release.
+- R-038 (W-002): Version 1.0 MUST meet every performance budget.
+  Accepted when: `just bench` passes on the release commit.
 
 ### P8.1 Release readiness and version 1.0
 
@@ -448,3 +572,4 @@ The project is done when every box below is checked. Each item can be verified b
 |---|---|
 | 2026-12-22 | Roadmap created from the constitution interview. |
 | 2026-12-22 | Removed the accessibility audit feature (formerly P7.1) and its Definition of Done item at the owner's request; Phase 7 features renumbered. Per-feature WCAG 2.2 AA acceptance remains. |
+| 2026-12-22 | Processed user wishes W-001 to W-007: added requirements R-001 to R-038 and features P3.9 (shortcuts and settings transfer), P5.6 (first-launch choice and tips) and P6.3 (second public beta); P1.1, P2.1, P2.3 and P4.5 adjusted to match. |

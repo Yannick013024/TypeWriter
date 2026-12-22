@@ -56,6 +56,8 @@ TypeWriter closes that gap:
 - Optionally (off by default) use git and GitHub from inside the app: commit, diff, history, branches, push/pull, clone a repository, publish a project as a new GitHub repository, signing in with GitHub.
 - Get warned when a style pack needs a font that is not installed, with an automatic metric-compatible fallback and a notice.
 - Use the app in English or Dutch, with light, dark or system theme and a colour scheme derived from the system accent colour or a colour of choice, fully operable by keyboard and screen reader (WCAG 2.2 AA).
+- Change the keyboard shortcut of every command, and move app settings, including shortcuts, to another computer as one file.
+- Choose visual or source editing on first launch, with short, skippable tips.
 - Receive updates automatically (macOS via the built-in updater, Linux via Flathub) and report crashes to GitHub with one click.
 
 ### Out of scope
