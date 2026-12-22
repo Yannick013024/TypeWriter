@@ -26,4 +26,13 @@ void main() {
       expect(_pngSize(File(path)), (size, size), reason: path);
     }
   });
+
+  test('Linux has a scalable icon that is the logo', () {
+    final icon = File('../branding/hicolor/scalable/apps/$_appId.svg');
+
+    expect(
+      icon.existsSync() ? icon.readAsStringSync() : null,
+      File('../branding/logo.svg').readAsStringSync(),
+    );
+  });
 }
