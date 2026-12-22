@@ -23,6 +23,14 @@
   body
 }
 
+/// Prints a quotation between single marks. Quotations inside it alternate
+/// between double and single marks.
+#let inline-quote(marks: ("‘", "’"), inner: ("“", "”"), quotation) = {
+  marks.first()
+  quotation.body
+  marks.last()
+}
+
 /// Leaves out the indent of a paragraph at the top of a page.
 ///
 /// The paragraph must keep its number of lines. With one line less it could fit
@@ -69,6 +77,7 @@
   show heading.where(level: if variant == "thesis" { 3 } else { 2 }): set text(weight: "regular", style: "italic")
   show heading: set block(above: 8.7pt + 20.7pt, below: 8.7pt)
   title-page(title, subtitle, author, student-number)
+  show quote.where(block: false): inline-quote
   show par: flush-at-page-top
   if variant == "thesis" { thesis(body) } else { body }
 }
