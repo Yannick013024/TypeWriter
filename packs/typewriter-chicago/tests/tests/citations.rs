@@ -889,3 +889,16 @@ site:
     );
     pdf.assert_contains("“Water.” Accessed February 28, 2010. https://example.org/water.");
 }
+
+#[test]
+fn a_full_bibliography_gives_no_initials_for_works_that_are_not_cited() {
+    let body =
+        "@moss, @anne\n\n#bibliography(read(\"references.bib\", encoding: none), full: true)";
+    let pdf = Project::new()
+        .file("references.bib", KONING)
+        .render("lang: \"en\"", body);
+
+    pdf.assert_contains("(Moss 2011), (De Koning 2013)");
+    assert_eq!(entries(&pdf).len(), 4);
+    assert!(entries(&pdf)[0].starts_with("Jansen"));
+}
