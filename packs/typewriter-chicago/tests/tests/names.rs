@@ -326,3 +326,20 @@ fn a_citation_next_to_any_name_in_the_sentence_keeps_its_parentheses() {
         pdf.assert_contains(&line);
     }
 }
+
+#[test]
+fn a_citation_next_to_only_a_name_keeps_its_parentheses() {
+    let mut body = String::new();
+    let mut expected = Vec::new();
+    for (key, name, _) in NAMES {
+        let author = format!("#cite(<{key}>, form: \"author\")");
+        body += &format!("A {author} @moss b. C @moss {author} d.\n\n");
+        expected.push(format!("A {name} (Moss 2011) b. C (Moss 2011) {name} d."));
+    }
+
+    let pdf = cite(NAMED, &body);
+
+    for line in expected {
+        pdf.assert_contains(&line);
+    }
+}
