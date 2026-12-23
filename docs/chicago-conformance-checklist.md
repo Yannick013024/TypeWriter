@@ -77,7 +77,7 @@ The guide's advice on writing style and argument is not part of this list.
 | C-03 | Can the author be named in the sentence, with year and pages in parentheses? | `ibid::a_repeated_citation_with_the_name_in_the_sentence_becomes_ibid`, `names::a_name_that_stands_in_for_an_author_can_be_in_the_sentence`, `random_ibid::random_series_of_citations_follow_the_rules` |
 | C-04 | Are two or three authors all named, with "and" or "en" before the last? | `names::two_authors`, `names::two_authors_in_dutch`, `names::four_authors_are_shortened_in_the_text_only` |
 | C-05 | Are four or more authors shortened to the first author and "et al."? | `names::four_authors_are_shortened_in_the_text_only`, `names::et_al_is_the_same_in_dutch` |
-| C-06 | Is a repeated citation of the same work shortened to "ibid.", with the pages if given? | `ibid::a_repeated_citation_becomes_ibid`, `ibid::next_to_another_citation_the_full_form_is_used`, `ibid::citations_in_a_footnote_follow_the_text`, `ibid::an_invisible_citation_breaks_the_chain`, `ibid::a_repeated_citation_with_the_name_in_the_sentence_becomes_ibid`, `ibid::ibid_works_in_a_list_with_typed_numbers`, `random_ibid::random_series_of_citations_follow_the_rules` |
+| C-06 | Is a repeated citation of the same work shortened to "ibid.", with the pages if given? | `ibid::a_repeated_citation_becomes_ibid`, `ibid::next_to_another_citation_the_full_form_is_used`, `ibid::citations_in_a_footnote_follow_the_text`, `ibid::an_invisible_citation_breaks_the_chain`, `ibid::a_repeated_citation_with_the_name_in_the_sentence_becomes_ibid`, `ibid::ibid_works_in_a_list_with_typed_numbers`, `random_ibid::random_series_of_citations_follow_the_rules`; next to each other: deviations 6 and 7 |
 | C-07 | Do authors with the same surname get their initials? | `names::authors_with_the_same_surname_get_initials`, `names::a_yaml_file_gets_initials_too` |
 | C-08 | Do works by the same author from the same year get a, b, c after the year? | `years::letters_follow_the_order_of_the_titles`, `years::a_yaml_file_gets_letters_too`, `years::many_groups_of_works_get_letters`, `entries::a_bib_file_is_read_as_it_is_printed`, `entries::a_yaml_file_is_read_as_it_is_printed` |
 | C-09 | Is a newspaper or magazine article, website, blog or report without an author cited by the name of its newspaper, magazine or organisation, in italics? | `source_types::a_newspaper_is_in_italics_in_the_text_and_in_the_bibliography`, `source_types::a_website_without_an_author_goes_by_its_organisation`, `names::a_name_that_stands_in_for_an_author_can_be_in_the_sentence` |
@@ -159,6 +159,14 @@ The guide's advice on writing style and argument is not part of this list.
    bibliography.
 5. **B-06, formulas in a name.** A repeated author with a formula in the name is
    printed again instead of replaced by a dash.
+6. **C-06, "ibid." next to another citation.** Two citations next to each other
+   have the full form, but not if the second one is in italics or bold, or if a
+   footnote, a non-breaking space or a line break stands between them. After an
+   earlier citation of the same work they are then "(ibid., 2) (ibid., 3)". Both
+   still point to the right work.
+7. **C-06, a citation directly after only a name.** With `form: "author"`, a
+   citation of the same work right after the name is always complete: "Okely
+   (Okely 1983, 5)", also where "(ibid., 5)" was possible.
 
 ## Choices where the guide is silent or contradicts itself
 
