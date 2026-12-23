@@ -116,7 +116,6 @@ Not fixed, because it is small or rare:
 
 - Feature 2: the tests compare the picture inside `TypeWriter.icns` at three of its seven sizes. The app itself uses separate PNG files, and those are all checked.
 - Feature 2: the message of commit `be9d766` names the wrong cause; `ae06dbd` has the right one.
-- Feature 3: when a citation directly follows a name in the sentence, with only a space between them, it loses its parentheses: "Clifford (1997); The Guardian 2016". The reviewer proposes a small fix: let the template print every name itself, and remove `typst-names-it`. No test covers that code for authors and editors.
 - Feature 3: no test covers `article-magazine` in the macro `publisher`. The reviewer found no input that reaches it.
 
 ### Decisions by the programmer during the build
@@ -141,7 +140,27 @@ The programmer asked whether the helpers of the pack tests were structured well,
 - `citations.rs` (1705 lines) is split into six files by subject. The lines inside the tests are the same, and the checklist links to the new files.
 - The reader of PDFs has 8 tests of its own. They passed at once, and each of 14 deliberate faults made at least one fail.
 
-This cleanup had no independent review.
+An independent agent reviewed this cleanup on 2026-12-23, during replanning. It found no test or assertion that was lost or weakened.
+
+### Changes during replanning (2026-12-23)
+
+The programmer reviewed the phase and had no requested changes. They approved a fix for an open finding and an extra test for *ibid.*:
+
+- **A citation next to a name in the sentence keeps its parentheses:** "Clifford (1997) (The Guardian 2016)". The template now prints every name itself. An author without a year no longer leaves "()".
+- **Set rules on `cite`:** `form` and `supplement` in a `#set cite(…)` no longer stop the document from compiling. The first version of the fix above caused this for authors and editors; the review found it.
+- **A random test for *ibid.*** (`random_ibid.rs`): 360 series of citations with fixed seeds, compared with separate rules. It found no *ibid.* that points to the wrong work, but two other bugs: the letter of a year was also printed after the pages, "(1983b, 5b)", and a repeated citation in a list with typed numbers stopped the document from compiling. Both are fixed.
+- **Deviations 6 and 7** in the conformance checklist: the programmer decided to leave these cases of neighbouring citations as they are.
+- **Constitution:** acceptance criteria for P2.1, P2.2 and P2.3, and a rule in `tech-stack.md` to update all parts of Typst together.
+
+Reviews by independent agents that did not write the code:
+
+| Change | Round | Blocking findings | What happened |
+|---|---|---|---|
+| Name in the sentence | 1 | One: `#set cite(form: …)` stopped the document from compiling | Fixed test-first |
+| Name in the sentence | 2 and 3 | None | Smaller findings fixed or documented; merged |
+| Random test and its two fixes | 1 | One: no seed or source was shown when a series did not compile | Fixed |
+
+Test output after these changes, on macOS: style pack 199 of 199, Rust core 24 of 24, Flutter app 15 of 15, real app 1 of 1, and `just lint` without problems.
 
 ### Manual checks
 
@@ -159,6 +178,7 @@ Before that, the programmer asked Claude to do check 6. Claude made a short essa
 - `settings.toml`: comments inside a multi-line `recent-projects` or above an invalid `shortcuts` value are lost; a symbolic link is replaced by a file; the app doesn't tell the user that a damaged file was set aside; the file after a damaged one gets default permissions; two running copies of the app share the name of the temporary file.
 - The Linux start check doesn't recognise an error window; the screenshots show it. On Wayland the icon comes from the desktop file, which is part of P3.8.
 - Pack: *ibid.*, letters and initials need `bibliography(read(…, encoding: none))`; without it, there is a clear error. Two works by one author without a year can't be told apart. The README lists the rest.
+- Pack: citing only the year of a work without a year prints "(no date, 6)" or "(zonder datum, 6)". *Ibid.* leaves out pages that come from a `#set cite(supplement: …)` rule. With another citation style than Chicago, the letters after a year can be wrong.
 - Pack: its reader copies rules of Typst 0.15.1. The tests in `entries.rs` must pass on every update of Typst.
 
 ### For yannick-replanning
@@ -383,3 +403,14 @@ Taken from the commits. "Not red first" marks a test that passed at once; unless
 | P1.3 | extra space after a quotation keeps the indent | found 72 instead of 108 | a038cc0 | b82ddce |
 | P1.3 | names in a sentence, publishers, organisations and percent signs | Not red first: The broad test now also has the prose and author forms, and a publisher and place on every kind of entry. Passed at once, mutation checked: the fixes fo… | 0ef3476 | – |
 | P1.3 | a name in the sentence stays outside the parentheses next to it | expected "A (Moss 2011) The Guardian (2016) (Moss 2011) b." in: Reizen en regels Sam Voorbeeld Word count: 4 A (Moss 2011; The Guardian 2016) (2016) (Moss 2011) b. C (… | b104a1b | 217c017 |
+| P1.3 | a citation next to any name in the sentence keeps its parentheses | expected "A Clifford (1997) (Moss 2011) b.", got "A Clifford (1997); Moss 2011 b." | 5bf2032 | ad4ed07 |
+| P1.3 | a citation next to only a name keeps its parentheses | expected "A Clifford (Moss 2011) b.", got "A Clifford; Moss 2011 b." | c1ef553 | ad4ed07 |
+| P1.3 | an author without a year has no empty parentheses | expected "A Loos b.", got "A Loos () b." | f5d6c03 | ad4ed07 |
+| P1.3 | a set rule can put every name in the sentence | error: maximum show rule depth exceeded | d9e2526 | 6caddcd |
+| P1.3 | a name in the sentence ignores the form in a set rule | expected "A Clifford (1997) b", got "A 1997 (1997) b" | 538935b | 6caddcd |
+| P1.3 | a work cited only inside context can be in the sentence | Not red first: records existing behaviour. Checked by removing the guard: "cannot access fields on type none". | df11ddb | – |
+| P1.3 | a name in the sentence takes its pages from a set rule | error: maximum show rule depth exceeded | c18f192 | 2a15c5a |
+| P1.3 | a year takes its pages from a set rule | error: maximum show rule depth exceeded | 842e137 | 2a15c5a |
+| P1.3 | a year with a letter and pages has one letter | expected "(1983b, 5)", got "(1983b, 5b)" | 5b2e542 | 91c2e04 |
+| P1.3 | ibid. works in a list with typed numbers | error: unexpected argument: number | f65e805 | d7ce5ff |
+| P1.3 | random series of citations follow the rules | Not red first for *ibid.* itself; it fails without either of the two fixes above. Checked with 12 faults in `ibid.typ`: each made it fail. | f2de3f8, bd630f4 | – |
