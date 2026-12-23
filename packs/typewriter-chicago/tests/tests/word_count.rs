@@ -1,6 +1,6 @@
 //! The number of words on the title page (P1.3).
 
-use typewriter_chicago_tests::{Pdf, Project, render};
+use typewriter_chicago_tests::{Pdf, Project, cite_with, render};
 
 /// The number of words on the title page of a Dutch document.
 #[track_caller]
@@ -128,10 +128,22 @@ fn a_term_is_not_part_of_the_first_word_of_its_description() {
 }
 
 #[test]
-fn the_source_of_a_quotation_is_not_part_of_its_first_word() {
-    let quotation = "#quote(block: true, attribution: [Jan Smit])[Een lang citaat]";
+fn the_source_of_a_quotation_does_not_count() {
+    let sources = ["[Jan Smit]", "[Jan Smit, in @moss[p. 5]]", "<moss>"];
+    let quotations = ["block: true", "block: false"];
 
-    assert_eq!(count(&render("", quotation)), 5);
+    let counts = quotations.map(|form| {
+        sources.map(|source| {
+            let quotation = format!("#quote({form}, attribution: {source})[Een lang citaat] hier.");
+            count(&cite_with(
+                "",
+                "@book{moss, author = {Moss, Kim}, date = {2011}, title = {Water en vuur}}",
+                &quotation,
+            ))
+        })
+    });
+
+    assert_eq!(counts, [[4; 3]; 2]);
 }
 
 #[test]

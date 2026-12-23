@@ -135,11 +135,11 @@ The guide's advice on writing style and argument is not part of this list.
 | ID | Question | Checked by |
 |---|---|---|
 | W-01 | Do headings and footnotes count? | `word_count::headings_and_footnotes_count_but_illustrations_and_citations_do_not` |
-| W-02 | Are captions, source lines, tables, citations, the bibliography, the table of contents and the front page left out? | `word_count::headings_and_footnotes_count_but_illustrations_and_citations_do_not`, `word_count::a_table_of_contents_with_a_title_of_the_writer_does_not_count`, `word_count::the_word_for_a_heading_in_references_does_not_count` |
+| W-02 | Are captions, source lines, the sources of quotations, tables, citations, the bibliography, the table of contents and the front page left out? | `word_count::headings_and_footnotes_count_but_illustrations_and_citations_do_not`, `word_count::a_table_of_contents_with_a_title_of_the_writer_does_not_count`, `word_count::the_word_for_a_heading_in_references_does_not_count`, `word_count::the_source_of_a_quotation_does_not_count` |
 | W-03 | Does a word count from the editor replace the pack's own count? | `word_count::a_count_from_the_editor_replaces_that_of_the_template` |
 | W-04 | Do the words in a box count, without its title and source line? | `word_count::the_words_in_a_box_count_but_not_its_title_and_source_line` |
 | W-05 | Does a word with markup, a raised or lowered part or a box in it count once? | `word_count::a_raised_or_lowered_part_does_not_split_a_word`, `word_count::markup_inside_a_word_does_not_split_it`, `word_count::a_box_in_the_line_does_not_split_a_word` |
-| W-06 | Do words of separate parts, such as a term and its description, count apart? | `word_count::a_term_is_not_part_of_the_first_word_of_its_description`, `word_count::the_source_of_a_quotation_is_not_part_of_its_first_word`, `word_count::the_parts_of_a_stack_are_not_one_word`, `word_count::boxes_with_a_width_are_not_part_of_one_word` |
+| W-06 | Do words of separate parts, such as a term and its description, count apart? | `word_count::a_term_is_not_part_of_the_first_word_of_its_description`, `word_count::the_parts_of_a_stack_are_not_one_word`, `word_count::boxes_with_a_width_are_not_part_of_one_word` |
 | W-07 | Does a number count as a word? | `word_count::a_number_counts_as_a_word` |
 
 ## Known deviations
