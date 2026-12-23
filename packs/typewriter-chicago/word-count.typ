@@ -27,7 +27,8 @@
   if it.func() == smartquote { return "'" }
   if it.has("text") { return it.text }
   let parts = it.fields().values().map(plain).join(default: "")
-  if it.func() in inline { parts } else { " " + parts + " " }
+  // A box with a width is a column
+  if it.func() in inline and it.at("width", default: auto) == auto { parts } else { " " + parts + " " }
 }
 
 /// The number of words in `body`: pieces between spaces with a letter or digit.
