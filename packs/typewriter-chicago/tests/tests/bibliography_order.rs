@@ -323,3 +323,22 @@ fn a_preposition_with_a_capital_before_t_is_part_of_the_prefix() {
     ];
     assert_eq!(pdf.entries(), expected);
 }
+
+/// Word processors and reference managers type these marks.
+#[test]
+fn a_prefix_with_a_curly_mark_is_printed_after_the_first_name() {
+    let file = "@book{a, author = {’t Aa, Kim}, title = {T}, date = {2001}}
+      @book{b, author = {‘t Bb, Kim}, title = {T}, date = {2001}}
+      @book{c, author = {van ’t Cc, Kim}, title = {T}, date = {2001}}
+      @book{d, author = {Van ‘t Dd, Kim}, title = {T}, date = {2001}}";
+
+    let pdf = cite(file, "@a @b @c @d");
+
+    let expected = [
+        "Aa, Kim ’t. 2001. T.",
+        "Bb, Kim ‘t. 2001. T.",
+        "Cc, Kim van ’t. 2001. T.",
+        "Dd, Kim Van ‘t. 2001. T.",
+    ];
+    assert_eq!(pdf.entries(), expected);
+}
