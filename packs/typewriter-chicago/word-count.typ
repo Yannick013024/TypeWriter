@@ -19,7 +19,6 @@
 
 /// The text of `it`, with spaces around everything that ends a word.
 #let plain(it) = {
-  if type(it) == array { return it.map(plain).join(default: "") }
   if type(it) == content and it.func() == figure and it.at("kind", default: none) == "box" {
     return " " + plain(frame-of(it)) + " "
   }
@@ -28,7 +27,7 @@
   if it.has("text") { return it.text }
   // A box with a width is a column
   let is-inline = it.func() in inline and it.at("width", default: auto) == auto
-  let parts = it.fields().values().map(plain)
+  let parts = it.fields().values().flatten().map(plain)
   if is-inline { parts.join(default: "") } else { " " + parts.join(" ", default: "") + " " }
 }
 
