@@ -49,6 +49,17 @@ fn the_subtitle_is_smaller_than_the_title_but_larger_than_the_text() {
 }
 
 #[test]
+fn an_empty_subtitle_leaves_no_space() {
+    let top = |arguments: &str| render(arguments, "Tekst.").line("Reizen en regels").top;
+
+    let without = top("");
+
+    for empty in ["\"\"", "[]"] {
+        assert_close(top(&format!("subtitle: {empty}")), without);
+    }
+}
+
+#[test]
 fn the_title_page_shows_the_author() {
     let pdf = render("", "Tekst.");
 
