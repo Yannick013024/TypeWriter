@@ -182,13 +182,13 @@ Payments, email, SMS/push, AI/LLM, maps and webhooks: not applicable (out of sco
 - **Environments:** local development; CI on every pull request; releases. Beta releases (`vX.Y.Z-beta.N`, GitHub pre-release, Sparkle `beta` channel, Flathub `beta` branch) and stable releases (`vX.Y.Z`).
 - **Domains/DNS/TLS/CDN:** not applicable (GitHub-hosted URLs only).
 - **Infrastructure as code:** not applicable beyond workflow files (`.github/workflows/`) and the Flatpak manifest (`packaging/flatpak/io.github.Yannick013024.TypeWriter.yml`).
-- **CI pipeline** (`.github/workflows/ci.yml`, on every pull request; the macOS jobs only on pull requests into `developer` and `main`, because GitHub often has few macOS machines):
+- **CI pipeline** (`.github/workflows/ci.yml`, on every pull request; the macOS jobs only on pull requests into `developer` and `main`, because GitHub often has few macOS machines). `tests-passed` is the check that merging requires. It accepts one exception, in `scripts/check-results.sh`: if GitHub had no machine for the `macos` job, it passes with a warning. Then run `just test` and `just e2e` on a Mac, on the commit that will be merged, before merging into `developer` or `main`:
   1. `lint`: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `dart format --set-exit-if-changed`, `fvm flutter analyze` (very_good_analysis 11.1), generated-bindings-up-to-date check, `cargo deny check`.
   2. `test-core` (ubuntu): `cargo nextest run`, `cargo llvm-cov nextest --fail-under-lines 80`.
   3. `test-app` (ubuntu): `flutter test --coverage` with a ≥ 70% line-coverage gate on `app/lib` (excluding generated code); golden tests (Linux only).
-  4. `e2e-linux` (ubuntu, xvfb) and `e2e-macos` (macos-15): `flutter test integration_test` critical flows.
+  4. `e2e-linux` (ubuntu, xvfb): `flutter test integration_test` critical flows. `macos` (one job on macos-15, macos-26 from P2.1): the core and app tests, the same critical flows and the macOS build.
   5. `bench` (on spec-branch and developer PRs): criterion core benchmarks and the integration performance test against the budgets below.
-  6. `build`: `flutter build macos --release` and a Flatpak build with `flatpak-builder` (via `flatpak/flatpak-github-actions`), uploaded as workflow artifacts.
+  6. `build`: `flutter build macos --release` and a Flatpak build with `flatpak-builder` (via `flatpak/flatpak-github-actions`), uploaded as workflow artifacts. The macOS part runs in the `macos` job.
 - **Release pipeline** (`.github/workflows/release.yml`, on tags `v*` pushed to `main` by the owner):
   1. Run the full CI.
   2. macOS: build release, ad-hoc sign, package `TypeWriter-<version>-arm64.dmg` with `create-dmg`, sign the DMG for Sparkle with `sign_update` using `SPARKLE_EDDSA_PRIVATE_KEY`.
