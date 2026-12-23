@@ -16,7 +16,7 @@
 
 | Phase | Goal | Features | Status |
 |---|---|---|---|
-| 1 | Foundation: the monorepo builds and runs an empty app on macOS and Linux; branding and the TypeWriter Chicago Typst package exist | 3 | in review |
+| 1 | Foundation: the monorepo builds and runs an empty app on macOS and Linux; branding and the TypeWriter Chicago Typst package exist | 3 | done |
 | 2 | Shared groundwork: CI, project/compile core, app shell and design system, logging | 4 | todo |
 | 3 | Core editing: source editor, live preview, project panels, saving and recovery, PDF export, fonts, word count, packaging, custom shortcuts | 9 | todo |
 | 4 | Writing tools and public beta: WYSIWYG, style checker, references, spell check, beta release | 5 | todo |
@@ -43,45 +43,45 @@ Requirements:
 
 ### P1.1 Monorepo skeleton and Rust↔Dart bridge
 
-- **Status:** todo
+- **Status:** done
 - **Delivers:** The repository layout from tech-stack.md: Flutter 3.50.3 desktop app (`app/`, macOS 14 arm64 + Linux targets) and the Cargo workspace (`core/`) with empty crates, wired through flutter_rust_bridge 2.13 with one round-trip call; `tw-platform` resolving the app directories and reading/writing `settings.toml` (schema version 1 with every key from tech-stack.md, including log level and beta updates); FVM, `rust-toolchain.toml`, `justfile`, lint configs, Apache-2.0 `LICENSE`, `README.md` stub, `.gitignore`, a minimal GitHub Actions workflow that runs the full test suite on pull requests into `developer` and `main` (extended in P2.1), and the public GitHub repository with `main` and `developer` branches.
 - **Acceptance criteria:**
-  - [ ] `github.com/Yannick013024/TypeWriter` exists, is public, has `main` and `developer` branches and contains `spec/`.
-  - [ ] On a fresh clone, `just setup && just run` opens an empty TypeWriter window on macOS 14+ (Apple Silicon) and on Ubuntu 24.04 (Wayland and X11).
-  - [ ] The window shows a version string obtained from a Rust function through the generated bridge.
-  - [ ] `just ci` runs locally and passes (fmt, clippy `-D warnings`, `dart format`, `flutter analyze` with very_good_analysis, unit tests, generated-bindings check).
-  - [ ] `settings.toml` is created in the platform app-data directory on first launch and round-trips every key (unit tests).
-  - [ ] All crates listed in tech-stack.md's repository layout exist in `core/crates/` with a README, and `tw-bridge/src/api/` has one module file per area.
+  - [x] `github.com/Yannick013024/TypeWriter` exists, is public, has `main` and `developer` branches and contains `spec/`.
+  - [x] On a fresh clone, `just setup && just run` opens an empty TypeWriter window on macOS 14+ (Apple Silicon) and on Ubuntu 24.04 (Wayland and X11).
+  - [x] The window shows a version string obtained from a Rust function through the generated bridge.
+  - [x] `just ci` runs locally and passes (fmt, clippy `-D warnings`, `dart format`, `flutter analyze` with very_good_analysis, unit tests, generated-bindings check).
+  - [x] `settings.toml` is created in the platform app-data directory on first launch and round-trips every key (unit tests).
+  - [x] All crates listed in tech-stack.md's repository layout exist in `core/crates/` with a README, and `tw-bridge/src/api/` has one module file per area.
 
 ### P1.2 Branding
 
-- **Status:** todo
+- **Status:** done
 - **Delivers:** TypeWriter's logo, app icon and brand seed colour in M3 Expressive style, in all formats needed by macOS and Linux.
 - **Acceptance criteria:**
-  - [ ] `branding/` contains the logo (SVG), the macOS app icon (`.icns` with all sizes 16–1024 px) and Linux hicolor icons (SVG + PNG 16–512 px).
-  - [ ] `branding/README.md` documents the seed colour (hex) and shows light and dark M3 colour schemes generated from it, each meeting 4.5:1 text contrast for primary/on-primary and surface/on-surface.
-  - [ ] The icon is legible at 16 px and the owner approves the designs.
+  - [x] `branding/` contains the logo (SVG), the macOS app icon (`.icns` with all sizes 16–1024 px) and Linux hicolor icons (SVG + PNG 16–512 px).
+  - [x] `branding/README.md` documents the seed colour (hex) and shows light and dark M3 colour schemes generated from it, each meeting 4.5:1 text contrast for primary/on-primary and surface/on-surface.
+  - [x] The icon is legible at 16 px and the owner approves the designs.
 
 ### P1.3 TypeWriter Chicago Typst package
 
-- **Status:** todo
+- **Status:** done
 - **Delivers:** `packs/typewriter-chicago`, a standard Typst template package implementing the reference style guide's layout and citation rules in two variants, **Short essay** and **Thesis**, with no CAOS or Radboud naming, plus the conformance checklist.
 - **Acceptance criteria:**
-  - [ ] `typst.toml` is a valid Typst package manifest with a `[template]` entry and a `[tool.typewriter]` section listing both variants (id, EN/NL names, template, default word limit), the required font with fallbacks, and word-count defaults (headings on; bibliography, front page and citations off).
-  - [ ] `typst compile` with Typst CLI 0.15.1 succeeds for both variant templates, using the package as `@local/typewriter-chicago`.
-  - [ ] Short essay output: title page with title (bold, larger than body), optional subtitle, author, student number and word count; body 12 pt Times New Roman (fallback TeX Gyre Termes/Liberation Serif) with 1.5 line spacing; page numbers; bold body-size headings with a blank line before; italic sub-subheadings; first-line indents except for the first paragraph after a heading or at the top of a page; no blank lines between paragraphs; left-aligned (justify optional); new sections continue on the same page; no table of contents and no heading numbers.
-  - [ ] Thesis output additionally has a table of contents after the title page, numbered chapters and sections, and each chapter starting on a new page.
-  - [ ] Quotations: inline quotes with single quotes and double quotes when nested; a block-quote function indents both sides, without quote marks.
-  - [ ] Citations and bibliography follow Chicago 17th author-date as the reference guide specifies (author year, page; multiple works separated by "; "; *ibid.*; 3-em dash for repeated authors; a/b suffixes for same author and year; hanging indent; alphabetical with single-author works before multi-author works), verified against the guide's examples for book, edited book, chapter, journal article (print and online with DOI), newspaper, review, thesis, conference paper and website.
-  - [ ] Tables and boxes are numbered separately from figures; table/box captions are above, figure captions below; a source line ("Bron:/Source:" or "Uit:/In:") is supported under the illustration.
-  - [ ] The template prints `sys.inputs.wordcount` when present and otherwise falls back to an in-Typst word count.
-  - [ ] `docs/chicago-conformance-checklist.md` lists every layout and citation rule of the reference guide as a yes/no item, and the package's tests (snapshot PDFs/PNGs of fixture documents) cover each item.
+  - [x] `typst.toml` is a valid Typst package manifest with a `[template]` entry and a `[tool.typewriter]` section listing both variants (id, EN/NL names, template, default word limit), the required font with fallbacks, and word-count defaults (headings on; bibliography, front page and citations off).
+  - [x] `typst compile` with Typst CLI 0.15.1 succeeds for both variant templates, using the package as `@local/typewriter-chicago`.
+  - [x] Short essay output: title page with title (bold, larger than body), optional subtitle, author, student number and word count; body 12 pt Times New Roman (fallback TeX Gyre Termes/Liberation Serif) with 1.5 line spacing; page numbers; bold body-size headings with a blank line before; italic sub-subheadings; first-line indents except for the first paragraph after a heading; no blank lines between paragraphs; left-aligned (justify optional); new sections continue on the same page; no table of contents and no heading numbers.
+  - [x] Thesis output additionally has a table of contents after the title page, numbered chapters and sections, and each chapter starting on a new page.
+  - [x] Quotations: inline quotes with single quotes and double quotes when nested; a block-quote function indents both sides, without quote marks.
+  - [x] Citations and bibliography follow Chicago 17th author-date as the reference guide specifies (author year, page; multiple works separated by "; "; *ibid.*; 3-em dash for repeated authors; a/b suffixes for same author and year; hanging indent; alphabetical with single-author works before multi-author works), verified against the guide's examples for book, edited book, chapter, journal article (print and online with DOI), newspaper, review, thesis, conference paper and website.
+  - [x] Tables and boxes are numbered separately from figures; table/box captions are above, figure captions below; a source line ("Bron:/Source:" or "Uit:/In:") is supported under the illustration.
+  - [x] The template prints `sys.inputs.wordcount` when present and otherwise falls back to an in-Typst word count.
+  - [x] `docs/chicago-conformance-checklist.md` lists every layout and citation rule of the reference guide as a yes/no item, and the package's tests (snapshot PDFs/PNGs of fixture documents) cover each item.
 
 ---
 
 ## Phase 2: Shared groundwork
 
-**Goal:** CI runs on every push; the Rust core can open a project, hold its buffers, compile it and report diagnostics; the app has its shell, M3 Expressive theme and component library; logs and crash reports work.
+**Goal:** CI runs on every pull request; the Rust core can open a project, hold its buffers, compile it and report diagnostics; the app has its shell, M3 Expressive theme and component library; logs and crash reports work.
 **Depends on:** Phase 1
 
 Requirements:
@@ -102,7 +102,7 @@ Requirements:
 - **Status:** todo
 - **Delivers:** The minimal test workflow from P1.1 extended into `.github/workflows/ci.yml`, running lint, core tests with coverage gate, app tests with coverage gate and goldens, end-to-end test harness on Linux (xvfb) and macOS, the benchmark job skeleton, build artifacts, `cargo deny`, and Dependabot.
 - **Acceptance criteria:**
-  - [ ] Every push and pull request runs the jobs `lint`, `test-core`, `test-app`, `e2e-linux`, `e2e-macos`, `build` on `ubuntu-24.04` and `macos-15`, and they pass on `developer`.
+  - [ ] Every pull request runs the Linux jobs (`ubuntu-24.04`) of `lint`, `test-core`, `test-app`, `e2e-linux` and `build`. Pull requests into `developer` and `main` also run the macOS jobs (`macos-15`) of `e2e-macos` and `build`, and `tests-passed` fails there if a macOS job did not succeed. All jobs pass on `developer`.
   - [ ] A pull request with Rust line coverage below 80% or Flutter coverage below 70% fails CI (demonstrated with a test PR).
   - [ ] A pull request with out-of-date generated bindings, a clippy warning, a formatting error or a denied licence fails CI.
   - [ ] `lint` fails if a job in `ci.yml` is missing from the `needs` list of `tests-passed`, the only check that merging requires (demonstrated with a test PR).
@@ -577,3 +577,4 @@ The project is done when every box below is checked. Each item can be verified b
 | 2026-12-22 | Removed the accessibility audit feature (formerly P7.1) and its Definition of Done item at the owner's request; Phase 7 features renumbered. Per-feature WCAG 2.2 AA acceptance remains. |
 | 2026-12-22 | Processed user wishes W-001 to W-007: added requirements R-001 to R-038 and features P3.9 (shortcuts and settings transfer), P5.6 (first-launch choice and tips) and P6.3 (second public beta); P1.1, P2.1, P2.3 and P4.5 adjusted to match. |
 | 2026-12-23 | After the review of Phase 1, added acceptance criteria to P2.1 (`tests-passed` covers every job), P2.2 (one Typst version for app and pack tests) and P2.3 (message about a damaged settings file). |
+| 2026-12-23 | Phase 1 done. P1.3: dropped the rule against an indent at the top of a page, which was unstable in Typst. P2.1: macOS jobs run only on pull requests into `developer` and `main`. The benchmark document has sources and citations. |

@@ -69,7 +69,7 @@ The citation tests matter most: that code is new, and a mistake is hard to spot 
 - [x] Every MUST and MUST NOT has a passing test
 - [x] Every SHOULD and SHOULD NOT is met, or the deviation is explained
 - [x] The full test suite passes
-- [ ] The automated test run on the pull request is green
+- [ ] The automated test run on the pull request is green (checked on the last commit, right before merging)
 - [x] The review has no blocking findings
 - [x] The programmer chose the logo and approved the brand colour
 - [x] Every checklist item is linked to a check or listed as a known deviation
@@ -184,7 +184,9 @@ Before that, the programmer asked Claude to do check 6. Claude made a short essa
 
 ### For yannick-replanning
 
-- `roadmap.md`, P1.3, still asks for no indent at the top of a page.
+These points were handled on 2026-12-23, in `roadmap.md` and `tech-stack.md`.
+
+- `roadmap.md`, P1.3, still asked for no indent at the top of a page.
 - GitHub often had no `macos-15` machine, which cancelled the jobs and blocked merging, sometimes for hours. Another version of macOS, or a rule for this case, needs a decision.
 - A document with 1500 sources and 150 citations takes about 4.4 seconds to compile. That matters for the live preview.
 - `.claude/settings.json` has changed: the programmer removed the rule that asks before `gh api` on purpose, because it got in the way of work on feature and spec branches. The rules in `CLAUDE.md` for `main`, `developer` and the GitHub settings still apply.

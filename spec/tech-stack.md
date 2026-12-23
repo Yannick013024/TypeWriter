@@ -179,10 +179,10 @@ Payments, email, SMS/push, AI/LLM, maps and webhooks: not applicable (out of sco
 ## Infrastructure and deployment
 
 - **Hosting:** none. Repository `github.com/Yannick013024/TypeWriter` (public from day one), GitHub Releases for artifacts, the `appcast` branch for the update feed, Flathub for Linux. Monthly cost ceiling: €0.
-- **Environments:** local development; CI on every push and pull request; releases. Beta releases (`vX.Y.Z-beta.N`, GitHub pre-release, Sparkle `beta` channel, Flathub `beta` branch) and stable releases (`vX.Y.Z`).
+- **Environments:** local development; CI on every pull request; releases. Beta releases (`vX.Y.Z-beta.N`, GitHub pre-release, Sparkle `beta` channel, Flathub `beta` branch) and stable releases (`vX.Y.Z`).
 - **Domains/DNS/TLS/CDN:** not applicable (GitHub-hosted URLs only).
 - **Infrastructure as code:** not applicable beyond workflow files (`.github/workflows/`) and the Flatpak manifest (`packaging/flatpak/io.github.Yannick013024.TypeWriter.yml`).
-- **CI pipeline** (`.github/workflows/ci.yml`, on push and pull request to any branch):
+- **CI pipeline** (`.github/workflows/ci.yml`, on every pull request; the macOS jobs only on pull requests into `developer` and `main`, because GitHub often has few macOS machines):
   1. `lint`: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `dart format --set-exit-if-changed`, `fvm flutter analyze` (very_good_analysis 11.1), generated-bindings-up-to-date check, `cargo deny check`.
   2. `test-core` (ubuntu): `cargo nextest run`, `cargo llvm-cov nextest --fail-under-lines 80`.
   3. `test-app` (ubuntu): `flutter test --coverage` with a ≥ 70% line-coverage gate on `app/lib` (excluding generated code); golden tests (Linux only).
@@ -212,9 +212,9 @@ Payments, email, SMS/push, AI/LLM, maps and webhooks: not applicable (out of sco
 - **Rust core:** unit tests next to code; integration tests per crate in `tests/`; `insta` 1.49 snapshot tests for compile output, checker findings, word counts and generated Typst/TOML; `cargo-nextest` runner; **line coverage ≥ 80%** (`cargo-llvm-cov`), enforced in CI.
 - **Flutter app:** widget tests for every screen/component; golden tests for key screens in light and dark theme (run on Linux only, as font rendering differs per OS); **line coverage ≥ 70%** for `app/lib` excluding generated bindings, enforced in CI.
 - **End-to-end:** Flutter `integration_test` on real macOS and Linux CI runners covering the critical flows: open project → edit in source → edit in preview → checker warning appears and can be dismissed → word count updates → export PDF; new document from TypeWriter Chicago (both variants); crash recovery; snapshot restore; plugin explorer install (against a local fixture index).
-- **Style pack conformance:** `packs/typewriter-chicago` has its own test suite (compile fixtures with the core, assert layout facts such as fonts, sizes, spacing, caption positions, bibliography formatting with snapshot tests) and a written conformance checklist (`docs/chicago-conformance-checklist.md`) derived item by item from the reference style guide's rules.
+- **Style pack conformance:** `packs/typewriter-chicago` has its own test suite (compile fixtures with the Typst CLI, assert layout facts such as fonts, sizes, spacing, caption positions, bibliography formatting with snapshot tests) and a written conformance checklist (`docs/chicago-conformance-checklist.md`) derived item by item from the reference style guide's rules.
 - **Linting/formatting/types:** `rustfmt`, `clippy -D warnings`; `dart format`, `very_good_analysis` 11.1 (strict casts, inference, raw types). Both languages are statically typed; no `dynamic` in Dart outside generated code.
-- **Performance budgets** (fail if missed; measured on an M1 MacBook Air and a mid-range Linux laptop with the fixture "30-page essay with 10 images"): typing echo in source or preview ≤ 16 ms; keystroke → updated preview ≤ 200 ms; checker results ≤ 500 ms after typing stops; cold start to editable document ≤ 2 s; resident memory ≤ 600 MB. CI runs the benchmark suite; final budget sign-off is on the two reference machines.
+- **Performance budgets** (fail if missed; measured on an M1 MacBook Air and a mid-range Linux laptop with the fixture "30-page TypeWriter Chicago essay with 10 images, 40 sources and 100 citations"): typing echo in source or preview ≤ 16 ms; keystroke → updated preview ≤ 200 ms; checker results ≤ 500 ms after typing stops; cold start to editable document ≤ 2 s; resident memory ≤ 600 MB. CI runs the benchmark suite; final budget sign-off is on the two reference machines.
 - **Branching model:** `main` (released versions) ← `developer` (integration) ← one spec branch per roadmap phase ← one branch per feature. Feature branches merge into their phase's spec branch after an independent review; the phase merges into `developer` after the owner's review; `main` ↔ `developer` merges only with the owner's explicit consent. CI must be green before any merge.
 - **Commits:** Conventional Commits (`feat:`, `fix:`, `test:`, `refactor:`, `docs:`, `chore:`, `ci:`); release notes are generated from them.
 - **Code review:** every feature branch gets an independent review (another agent or the owner) before merging into the spec branch; the owner reviews every phase.
@@ -226,7 +226,7 @@ Payments, email, SMS/push, AI/LLM, maps and webhooks: not applicable (out of sco
 Prerequisites (macOS 14+ on Apple Silicon, or Linux x86_64):
 
 - Xcode 16+ and its command-line tools (macOS) or `clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev` (Linux); `flatpak` and `flatpak-builder` for packaging on Linux.
-- `rustup` (the toolchain in `rust-toolchain.toml` installs automatically), FVM 4 (`dart pub global activate fvm`), `just`.
+- `rustup` (the toolchain in `rust-toolchain.toml` installs automatically), FVM 4 (`dart pub global activate fvm`), `just`, and Poppler for the pack tests (`brew install poppler` or `poppler-utils`).
 
 From a fresh clone:
 
@@ -242,7 +242,7 @@ just dmg       # macOS: release build + DMG (ad-hoc signed)
 just flatpak   # Linux: build and install the Flatpak locally
 ```
 
-Seed data: `fixtures/projects/` contains sample projects (short essay, thesis, 30-page benchmark essay with 10 images, a project with `.bib` and one with `.yml` references); `just run` opens the short-essay fixture.
+Seed data: `fixtures/projects/` contains sample projects (short essay, thesis, 30-page TypeWriter Chicago benchmark essay with 10 images, 40 sources and 100 citations, a project with `.bib` and one with `.yml` references); `just run` opens the short-essay fixture.
 
 ## Repository layout
 
