@@ -124,3 +124,8 @@ fn boxes_with_a_width_are_not_part_of_one_word() {
 
     assert_eq!(count(&render("", columns)), 2);
 }
+
+#[test]
+fn a_term_is_not_part_of_the_first_word_of_its_description() {
+    assert_eq!(count(&render("", "/ Etnografie: beschrijving")), 2);
+}
