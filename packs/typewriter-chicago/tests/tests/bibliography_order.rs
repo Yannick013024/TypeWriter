@@ -342,3 +342,18 @@ fn a_prefix_with_a_curly_mark_is_printed_after_the_first_name() {
     ];
     assert_eq!(pdf.entries(), expected);
 }
+
+/// Reference managers put such braces around a surname.
+#[test]
+fn a_prefix_inside_the_braces_of_a_surname_is_ignored_when_sorting() {
+    let file = "@book{a, author = {{Van 't Aa}, Kim}, title = {T}, date = {2001}}
+      @book{b, author = {{van 't Bb Smit}, Kim}, title = {T}, date = {2001}}";
+
+    let pdf = cite(file, "@a @b");
+
+    let expected = [
+        "Aa, Kim Van ’t. 2001. T.",
+        "Bb Smit, Kim van ’t. 2001. T.",
+    ];
+    assert_eq!(pdf.entries(), expected);
+}
