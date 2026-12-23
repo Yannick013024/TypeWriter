@@ -141,3 +141,10 @@ fn the_source_of_a_quotation_is_not_part_of_its_first_word() {
 fn the_parts_of_a_stack_are_not_one_word() {
     assert_eq!(count(&render("", "#stack(dir: ltr)[Links][Rechts]")), 2);
 }
+
+#[test]
+fn the_word_for_a_heading_in_references_does_not_count() {
+    let heading = "#heading(supplement: [Bijlage A])[Vragen]";
+
+    assert_eq!(count(&render("", heading)), 1);
+}
