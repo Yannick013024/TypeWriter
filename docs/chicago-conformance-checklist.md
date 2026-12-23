@@ -162,10 +162,17 @@ The guide's advice on writing style and argument is not part of this list.
 5. **B-06, formulas in a name.** A repeated author with a formula in the name is
    printed again instead of replaced by a dash.
 6. **C-06, "ibid." next to another citation.** Two citations next to each other
-   have the full form, but not if the second one is in italics or bold, or if a
-   footnote, a non-breaking space or a line break stands between them. After an
-   earlier citation of the same work they are then "(ibid., 2) (ibid., 3)". Both
-   still point to the right work.
+   have the full form, with these exceptions. "Ibid." still points to the right
+   work.
+   - If the second one is in italics or bold, or if a footnote, a non-breaking
+     space or a line break stands between them, both count as standing alone. So
+     there can be "(ibid., 2) (ibid., 3)" or "(Okely 1983) (ibid., 5)", and also
+     "(ibid.)" after "(Okely 1983; Moss 2011, 5)", which then means Moss.
+   - A citation at the end of a footnote and one directly after that footnote
+     count as neighbours, so both are complete.
+   - A citation at the end of a block quotation is joined with the source of the
+     quotation: "(Okely 1983; Moss 2011)". That doesn't show which one is the
+     source. With a full stop or a word after the first one they stay apart.
 7. **C-06, a citation directly after only a name.** With `form: "author"`, a
    citation of the same work right after the name is always complete: "Okely
    (Okely 1983, 5)", also where "(ibid., 5)" was possible.
@@ -176,8 +183,12 @@ The guide's advice on writing style and argument is not part of this list.
    examples and the 17th edition. One remark in the guide asks for initials.
 2. "Ibid." is used only if this citation and the one before both stand alone.
    With the name in the sentence it is "Okely (ibid., 3)". A year without pages
-   stays a year, because it can be part of the sentence. Citations in tables,
-   figures and source lines stay complete.
+   stays a year, because it can be part of the sentence, but "ibid." can point to
+   it. After an invisible citation or only the name of another work, the next
+   citation is complete; only the name of the same work changes nothing. A
+   citation next to an invisible one or to only a name is complete, and "ibid."
+   can't point to it. Citations in tables, figures, source lines, term lists
+   (`/ Term: …`) and lists typed as `#list[…]` or `#enum[…]` stay complete.
 3. Two people with the same surname and the same initials are not told apart.
 4. A surname prefix has a capital in a citation without initials: "(De Koning
    2013)", but "(A. de Koning 2013)".
