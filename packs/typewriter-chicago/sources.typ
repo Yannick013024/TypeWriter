@@ -224,10 +224,11 @@
 }
 
 /// "'t" at the start of a surname, also after a preposition.
-#let prefix-with-t = regex("^\s*(\{?)((?:(?i:aan|bij|in|onder|op|over|uit|van|voor)\s+)?['’‘]t)\s")
+#let prefix-with-t = regex("^(\s*)(\{?)((?:(?i:aan|bij|in|onder|op|over|uit|van|voor)\s+)?['’‘]t)\s")
 
 /// `text` from a .bib file with braces around prefixes such as "Van 't". Without
-/// them Typst takes only "Van" as the prefix. In a title they change nothing.
+/// them Typst takes only "Van" as the prefix. This also happens after a comma in
+/// other fields, such as a title, where Typst prints the same with the braces.
 #let with-marked-prefixes(text) = {
   // Most files have no such name, and reading all names takes time
   if not text.contains(regex("['’‘]t\s")) { return text }
@@ -235,9 +236,9 @@
     let surname = split-at-top(found.text, "\\s+and\\s+").last()
     let before = found.text.slice(0, found.text.len() - surname.len())
     before + surname.replace(prefix-with-t, found => {
-      let (brace, prefix) = found.captures
+      let (space, brace, prefix) = found.captures
       // Typst doesn't make the apostrophe curly itself in a separate prefix
-      "{" + prefix.replace("'", "’") + "} " + brace
+      space + "{" + prefix.replace("'", "’") + "} " + brace
     })
   })
 }
