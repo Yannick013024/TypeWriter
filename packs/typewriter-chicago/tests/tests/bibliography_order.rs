@@ -434,3 +434,14 @@ fn a_prefix_with_t_of_a_second_author_is_ignored_when_sorting() {
     ];
     assert_eq!(pdf.entries(), expected);
 }
+
+#[test]
+fn an_organisation_with_van_t_in_a_yaml_file_keeps_its_name() {
+    let file = "{ moss: { type: book, title: T, date: 2001, author: 'Moss, Kim' },
+      hoff: { type: book, title: T, date: 2001, author: \"Van 't Hoff Instituut\" } }";
+
+    let pdf = cite_yaml(file, "@hoff @moss");
+
+    let expected = ["Moss, Kim. 2001. T.", "Van ’t Hoff Instituut. 2001. T."];
+    assert_eq!(pdf.entries(), expected);
+}
