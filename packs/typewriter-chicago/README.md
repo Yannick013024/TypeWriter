@@ -239,6 +239,8 @@ citations and the bibliography don't count. An editor can pass its own count wit
   `@okely[4]` is then "(ibid., 4)" and not "Okely (ibid., 4)".
 - Two works by the same author without a year have the same citation.
 - A repeated author with a formula in the name isn't replaced by a dash.
+- A tie after `'t` in the name of an author isn't read: `Van 't~Hof, Kim` is sorted
+  and printed under T. Type a space there.
 - Citations in tables and illustrations are always complete too.
 - Kinds of sources that this page doesn't name, such as `@manual`, look like an
   article: the title is between quotation marks.
