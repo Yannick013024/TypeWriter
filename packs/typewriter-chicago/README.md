@@ -191,6 +191,7 @@ an error that names the entry.
 
 Type a name with a prefix as `Van 't Hof, Kim`, with the surname first. In
 `Kim Van 't Hof`, Typst takes a prefix with a capital as part of the first name.
+Write `'t` with a small letter: `VAN 'T HOF, Kim` is sorted and printed under T.
 If you split a name into fields in a `.yml` file, `Van 't` goes in `prefix`.
 
 ## Quotations and illustrations
