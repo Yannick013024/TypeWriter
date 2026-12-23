@@ -136,3 +136,8 @@ fn the_source_of_a_quotation_is_not_part_of_its_first_word() {
 
     assert_eq!(count(&render("", quotation)), 5);
 }
+
+#[test]
+fn the_parts_of_a_stack_are_not_one_word() {
+    assert_eq!(count(&render("", "#stack(dir: ltr)[Links][Rechts]")), 2);
+}
