@@ -88,6 +88,8 @@ fn markup_inside_a_word_does_not_split_it() {
         "strong",
         "emph",
         "underline",
+        "overline",
+        "strike",
         "highlight",
         "smallcaps",
         "text(red)",
