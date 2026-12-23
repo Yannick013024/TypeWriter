@@ -134,6 +134,17 @@ fn ibid_works_inside_other_elements() {
     }
 }
 
+#[test]
+fn ibid_works_in_a_list_with_typed_numbers() {
+    let pdf = cite_with(
+        "",
+        ENTRIES,
+        "Een @okely.\n\n3. Twee @okely[1].\n4. Drie @okely[2].",
+    );
+
+    pdf.assert_contains("3. Twee (ibid., 1). 4. Drie (ibid., 2).");
+}
+
 /// Such a citation puts a work in the bibliography that is typed by hand in the
 /// text. For the reader that work is the last one mentioned, so "ibid." after it
 /// would point to the wrong source.
