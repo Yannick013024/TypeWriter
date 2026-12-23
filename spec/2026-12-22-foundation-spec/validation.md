@@ -69,7 +69,7 @@ The citation tests matter most: that code is new, and a mistake is hard to spot 
 - [x] Every MUST and MUST NOT has a passing test
 - [x] Every SHOULD and SHOULD NOT is met, or the deviation is explained
 - [x] The full test suite passes
-- [ ] The automated test run on the pull request is green (checked on the last commit, right before merging)
+- [ ] The automated test run on the pull request is green. **Not met on the last commit:** GitHub had no machine for `test (macos-15)`. The programmer approved merging without it; see *Changes during replanning*
 - [x] The review has no blocking findings
 - [x] The programmer chose the logo and approved the brand colour
 - [x] Every checklist item is linked to a check or listed as a known deviation
@@ -162,6 +162,8 @@ Reviews by independent agents that did not write the code:
 | Random test and its two fixes | 2 | None | Two texts in the checklist completed. Not changed: if series fail only together, the test doesn't say which 60 |
 
 Test output after these changes, on macOS: style pack 199 of 199, Rust core 24 of 24, Flutter app 15 of 15, real app 1 of 1, and `just lint` without problems.
+
+**Merge into `developer`:** on the last commit (`09f697e`), GitHub had no machine for `test (macos-15)` in three attempts, so that job never started. All other jobs were green, including the start of the app on macOS. Every test passed on the programmer's Mac on the same commit. With the programmer's approval, the rule `require-tests` was off for a moment to merge pull request 6, and was then turned on again unchanged. After the merge, all checks passed on `developer` on that Mac.
 
 ### Manual checks
 
