@@ -420,3 +420,17 @@ fn a_work_in_a_yaml_file_can_have_the_key_author() {
         assert_eq!(pdf.entries(), ["Hof, Kim Van ’t. 2001. T."], "{key}");
     }
 }
+
+#[test]
+fn a_prefix_with_t_of_a_second_author_is_ignored_when_sorting() {
+    let file = "@book{moss, author = {Kok, An and Moss, Kim}, title = {T}, date = {2001}}
+      @book{aa, author = {Kok, An and Van 't Aa, Li}, title = {T}, date = {2001}}";
+
+    let pdf = cite(file, "@moss @aa");
+
+    let expected = [
+        "Kok, An, and Li Van ’t Aa. 2001. T.",
+        "Kok, An, and Kim Moss. 2001. T.",
+    ];
+    assert_eq!(pdf.entries(), expected);
+}
