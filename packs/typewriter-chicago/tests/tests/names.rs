@@ -429,7 +429,8 @@ fn a_name_with_a_straight_or_curly_apostrophe_is_the_same_name() {
 
 #[test]
 fn an_editor_with_t_in_the_name_has_a_curly_apostrophe() {
-    let file = "@book{a, author = {Moss, Kim}, editor = {Van 't Hof, Jan}, title = {Aa}, date = {2001}}";
+    let file =
+        "@book{a, author = {Moss, Kim}, editor = {Van 't Hof, Jan}, title = {Aa}, date = {2001}}";
     let yaml = "a: { type: book, title: Aa, date: 2001, author: 'Moss, Kim', editor: \"Van 't Hof, Jan\" }";
 
     for pdf in [cite(file, "@a"), cite_yaml(yaml, "@a")] {

@@ -351,10 +351,7 @@ fn a_prefix_inside_the_braces_of_a_surname_is_ignored_when_sorting() {
 
     let pdf = cite(file, "@a @b");
 
-    let expected = [
-        "Aa, Kim Van ’t. 2001. T.",
-        "Bb Smit, Kim van ’t. 2001. T.",
-    ];
+    let expected = ["Aa, Kim Van ’t. 2001. T.", "Bb Smit, Kim van ’t. 2001. T."];
     assert_eq!(pdf.entries(), expected);
 }
 

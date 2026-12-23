@@ -104,10 +104,7 @@ fn markup_inside_a_word_does_not_split_it() {
 
 #[test]
 fn a_raised_or_lowered_part_does_not_split_a_word() {
-    for (text, words) in [
-        ("In de 19#super[e] eeuw.", 4),
-        ("Men dronk H#sub[2]O.", 3),
-    ] {
+    for (text, words) in [("In de 19#super[e] eeuw.", 4), ("Men dronk H#sub[2]O.", 3)] {
         assert_eq!(count(&render("", text)), words, "{text}");
     }
 }
