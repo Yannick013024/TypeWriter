@@ -111,3 +111,8 @@ fn a_raised_or_lowered_part_does_not_split_a_word() {
         assert_eq!(count(&render("", text)), words, "{text}");
     }
 }
+
+#[test]
+fn a_box_in_the_line_does_not_split_a_word() {
+    assert_eq!(count(&render("", "Zie #box[oud]e huis.")), 3);
+}
