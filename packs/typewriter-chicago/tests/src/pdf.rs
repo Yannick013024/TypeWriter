@@ -61,8 +61,11 @@ impl Pdf {
 
     /// Whether the text contains `expected`, wherever the lines break.
     pub fn contains(&self, expected: &str) -> bool {
-        let squeeze = |text: &str| text.split_whitespace().collect::<String>();
-        squeeze(&self.text()).contains(&squeeze(expected))
+        let text = self.text();
+        let expected: Vec<_> = expected.split_whitespace().collect();
+        let expected = expected.join(" ");
+        text.char_indices()
+            .any(|(start, _)| starts_with(&text[start..], &expected))
     }
 
     /// Fails unless the text contains `expected`, wherever the lines break.
@@ -101,6 +104,21 @@ impl Pdf {
         let lines: Vec<_> = self.lines.iter().map(|line| line.text.as_str()).collect();
         lines.join("\n")
     }
+}
+
+/// Whether `text` starts with `expected`. A line break in `text` stands for a
+/// space or for nothing.
+fn starts_with(text: &str, expected: &str) -> bool {
+    let mut text = text.chars().peekable();
+    for letter in expected.chars() {
+        if text.next_if_eq(&'\n').is_some() && letter == ' ' {
+            continue;
+        }
+        if text.next() != Some(letter) {
+            return false;
+        }
+    }
+    true
 }
 
 /// Fails unless two measures are equal, apart from rounding.
