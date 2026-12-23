@@ -212,8 +212,8 @@ paragraph and starts at the margin.
 `source` is for your own work based on others and prints "Source:"; `copied-from`
 prints "In:". Tables, boxes and figures have their own numbers. If a table is
 inside something else, such as `align`, add `kind: table`. After a name in the
-sentence (`form: "prose"`) in a source line, type the "; " or "and" before the
-next work yourself.
+sentence (`form: "prose"`) in a source line, type "and" or a semicolon before the
+next work yourself. Type the semicolon twice, because the first one ends `#cite(…)`.
 
 ## Word count
 
