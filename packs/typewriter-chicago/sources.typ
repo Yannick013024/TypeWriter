@@ -217,6 +217,23 @@
   }
 }
 
+/// The text before a comma in a .bib file, such as "Moss, " or "Kim Moss and Hof, ".
+#let before-comma = {
+  let in-braces = "\\{(?:[^{},]|\\{[^{},]*\\})*\\}"
+  regex("(?:\\\\.|[^\\\\,{}\"]|" + in-braces + ")+,")
+}
+
+/// A preposition and "'t" at the start of a surname.
+#let prefix-with-t = regex("^\s*(?i:aan|bij|in|onder|op|over|uit|van|voor)\s+'t\s")
+
+/// `text` from a .bib file with braces around prefixes such as "Van 't". Without
+/// them Typst takes only "Van" as the prefix. In a title they change nothing.
+#let with-marked-prefixes(text) = text.replace(before-comma, found => {
+  let surname = split-at-top(found.text, "\\s+and\\s+").last()
+  let before = found.text.slice(0, found.text.len() - surname.len())
+  before + surname.replace(prefix-with-t, prefix => "{" + prefix.text.trim() + "} ")
+})
+
 /// A bibliography file without what Typst misunderstands: empty names and dates,
 /// and accented letters in braces, such as "{\\'A}" at the start of a surname.
 #let clean(source) = {
@@ -228,7 +245,8 @@
   }
   let empty = regex("(?i)([,\s])(?:[\w-]+\s*=\s*(?:\{\s*\}|\"\s*\")\s*,?\s*(?:%[^\n]*\s*)?)+")
   let letter = regex("\\{\\\\(?:[`'^~=.\"]\\s*\\{?\\p{L}\\}?|[urHvdck]\\s*\\{\\p{L}\\}|(?:o|O|l|L|ae|AE|oe|OE|aa|AA))\\}")
-  bytes(str(source).replace(empty, found => found.captures.first()).replace(letter, found => without-tex(found.text)))
+  let text = str(source).replace(empty, found => found.captures.first()).replace(letter, found => without-tex(found.text))
+  bytes(with-marked-prefixes(text))
 }
 
 /// `body` with clean files in its bibliographies.
