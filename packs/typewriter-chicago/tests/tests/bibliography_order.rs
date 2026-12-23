@@ -379,3 +379,24 @@ d: { type: chapter, title: T, date: 2001, parent: { title: B, editor: \"Van 't D
         assert!(entry.starts_with(names), "{names} in {entries:#?}");
     }
 }
+
+#[test]
+fn a_name_with_van_t_has_one_place_with_a_dash_letters_and_initials() {
+    let file = "@book{a, author = {Van 't Hof, Kim}, title = {Aa}, date = {2001}}
+      @book{b, author = {{Van 't} Hof, Kim}, title = {Bb}, date = {2001}}
+      @book{c, author = {Kok, An and Van 't Hof, Li}, title = {Cc}, date = {2001}}
+      @book{d, author = {van 't Hof, Jan}, title = {In 't Veld, een studie}, date = {2001}}";
+
+    let pdf = cite(file, "@b, @a, @c, @d");
+
+    pdf.assert_contains(
+        "(K. Van ’t Hof 2001b), (K. Van ’t Hof 2001a), (Kok and L. Van ’t Hof 2001), (J. van ’t Hof 2001)",
+    );
+    let expected = [
+        "Hof, Jan van ’t. 2001. In ’t Veld, een studie.",
+        "Hof, Kim Van ’t. 2001a. Aa.",
+        "———. 2001b. Bb.",
+        "Kok, An, and Li Van ’t Hof. 2001. Cc.",
+    ];
+    assert_eq!(pdf.entries(), expected);
+}
