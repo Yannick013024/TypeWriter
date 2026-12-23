@@ -447,3 +447,15 @@ fn an_editor_with_t_in_the_name_has_a_curly_apostrophe() {
         pdf.assert_contains("Moss, Kim. 2001. Aa. Edited by Jan Van ’t Hof.");
     }
 }
+
+const INITIALS: &str = "@book{a, author = {King, Martin Luther}, title = {Aa}, date = {1961}}
+  @book{b, author = {King, Jean-Paul}, title = {Bb}, date = {1962}}
+  @book{c, editor = {de King, J.-P. F.}, title = {Cc}, date = {1963}}
+  @book{d, author = {de King, Anna Maria Bo}, title = {Dd}, date = {1964}}";
+
+#[test]
+fn initials_of_a_hyphenated_name_keep_the_hyphen_without_a_space() {
+    let pdf = cite(INITIALS, "@a, @b");
+
+    pdf.assert_contains("(J.-P. King 1962)");
+}
