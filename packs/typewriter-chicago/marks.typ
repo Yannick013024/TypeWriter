@@ -103,7 +103,7 @@
   let family = parts.at(-2)
   let suffix = suffixes.find(suffix => family.ends-with(" " + suffix))
   if suffix != none { family = family.slice(0, -suffix.len() - 1) }
-  let surname = (prefix, family).filter(part => part != "").join(" ")
+  let surname = (prefix, family).filter(part => part != "").join(" ").replace("'", "’")
   if lower(surname) in shared and initials != "" {
     initials + " " + curly(surname)
   } else if prefix != "" {

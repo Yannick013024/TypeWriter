@@ -11,6 +11,8 @@
 
 /// A person. `name` is the surname without its prefix, for sorting.
 #let person-from(prefix, surname, given, suffix: "") = {
+  // Both are printed as a curly apostrophe
+  let (prefix, surname) = (prefix, surname).map(name => name.replace("'", "’"))
   let words = surname.split(" ")
   // Without another name it is an organisation, which keeps its article
   let counts = if prefix == "" and given == "" { () } else { range(1, words.len()).rev() }
