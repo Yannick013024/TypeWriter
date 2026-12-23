@@ -230,6 +230,7 @@
         <names variable="editor translator" delimiter=". ">
           <label form="verb" text-case="capitalize-first" suffix=" "/>
           <name and="text">
+            <name-part name="given" prefix="&#xE012;" suffix="&#xE013;"/>
             <name-part name="family" prefix="&#xE012;" suffix="&#xE013;"/>
           </name>
         </names>
