@@ -189,6 +189,11 @@ The bibliography is sorted by surname without its prefix. An article such as
 count either. A mistake in the file, or an entry without any name or title, gives
 an error that names the entry.
 
+Type a name with a prefix as `Van 't Hof, Kim`, with the surname first. In
+`Kim Van 't Hof`, Typst takes a prefix with a capital as part of the first name.
+Write `'t` with a small letter: `VAN 'T HOF, Kim` is sorted and printed under T.
+If you split a name into fields in a `.yml` file, `Van 't` goes in `prefix`.
+
 ## Quotations and illustrations
 
 ```typ
@@ -219,8 +224,8 @@ first one ends the code.
 ## Word count
 
 The title page shows the number of words in the text, headings, footnotes and
-boxes. Titles and source lines of illustrations, tables, citations and the
-bibliography don't count. An editor can pass its own count with
+boxes. Titles and source lines of illustrations, sources of quotations, tables,
+citations and the bibliography don't count. An editor can pass its own count with
 `--input wordcount=1234`.
 
 ## Limits
@@ -234,6 +239,8 @@ bibliography don't count. An editor can pass its own count with
   `@okely[4]` is then "(ibid., 4)" and not "Okely (ibid., 4)".
 - Two works by the same author without a year have the same citation.
 - A repeated author with a formula in the name isn't replaced by a dash.
+- A tie after `'t` in the name of an author isn't read: `Van 't~Hof, Kim` is sorted
+  and printed under T. Type a space there.
 - Citations in tables and illustrations are always complete too.
 - Kinds of sources that this page doesn't name, such as `@manual`, look like an
   article: the title is between quotation marks.

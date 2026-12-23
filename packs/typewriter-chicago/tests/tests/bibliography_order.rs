@@ -1,7 +1,7 @@
 //! The order and layout of the bibliography, and the 3-em dash (P1.3).
 
 use typewriter_chicago_tests::samples::{KELLY, KONING, OKELY};
-use typewriter_chicago_tests::{assert_close, cite, cite_with};
+use typewriter_chicago_tests::{assert_close, cite, cite_with, cite_yaml};
 
 #[test]
 fn the_bibliography_ignores_a_surname_prefix_when_sorting() {
@@ -243,4 +243,245 @@ fn an_organisation_is_sorted_by_all_of_its_name() {
         "Zee, Els. 2001. Tt.",
     ];
     assert_eq!(pdf.entries(), expected);
+}
+
+/// With capitals, the whole prefix is part of the surname until the template
+/// recognises it.
+#[test]
+fn a_prefix_of_several_words_is_ignored_when_sorting() {
+    let prefixes = [
+        "Auf Der",
+        "De La",
+        "De Las",
+        "De Los",
+        "Op De",
+        "Und Der",
+        "Van De",
+        "Van Den",
+        "Van Der",
+        "Van Het",
+        "Von Den",
+        "Von Der",
+        "Von Und Zu",
+    ];
+    // The surnames are Mb, Mc and so on, between Ma and Mz
+    let mut file = String::from(
+        "@book{first, author = {Ma, Kim}, title = {T}, date = {2001}}
+         @book{last, author = {Mz, Kim}, title = {T}, date = {2001}}\n",
+    );
+    let mut body = String::from("@last @first ");
+    let mut expected = vec!["Ma".to_owned()];
+    for (letter, prefix) in ('b'..).zip(prefixes) {
+        file += &format!(
+            "@book{{{letter}, author = {{{prefix} M{letter}, Kim}}, title = {{T}}, date = {{2001}}}}\n"
+        );
+        body += &format!("@{letter} ");
+        expected.push(format!("M{letter}"));
+    }
+    expected.push("Mz".to_owned());
+
+    let pdf = cite(&file, &body);
+
+    let surnames: Vec<_> = pdf
+        .entries()
+        .iter()
+        .map(|entry| entry.split(',').next().unwrap().to_owned())
+        .collect();
+    assert_eq!(surnames, expected);
+}
+
+#[test]
+fn a_prefix_with_a_curly_apostrophe_is_ignored_when_sorting() {
+    let file = "@book{a, author = {Adams, A.}, title = {Een}, date = {2001}}
+      @book{hart, author = {’t Hart, Maarten}, title = {Twee}, date = {2001}}
+      @book{moss, author = {Moss, Kim}, title = {Drie}, date = {2001}}";
+
+    let pdf = cite(file, "@moss @hart @a");
+
+    let entries = pdf.entries();
+    for (entry, title) in entries.iter().zip(["Een.", "Twee.", "Drie."]) {
+        assert!(entry.ends_with(title), "{entries:#?}");
+    }
+}
+
+#[test]
+fn a_preposition_with_a_capital_before_t_is_part_of_the_prefix() {
+    let file = "@book{a, author = {Adams, A.}, title = {T}, date = {2001}}
+      @book{hof, author = {Van 't Hof, Kim}, title = {T}, date = {2001}}
+      @book{moss, author = {Moss, Kim}, title = {T}, date = {2001}}
+      @book{veld, author = {In 't Veld, Roel}, title = {T}, date = {2001}}
+      @book{zeeman, author = {Zeeman, D.}, title = {T}, date = {2001}}";
+
+    let pdf = cite(file, "@zeeman @veld @moss @hof @a");
+
+    let expected = [
+        "Adams, A. 2001. T.",
+        "Hof, Kim Van ’t. 2001. T.",
+        "Moss, Kim. 2001. T.",
+        "Veld, Roel In ’t. 2001. T.",
+        "Zeeman, D. 2001. T.",
+    ];
+    assert_eq!(pdf.entries(), expected);
+}
+
+/// Word processors and reference managers type these marks.
+#[test]
+fn a_prefix_with_a_curly_mark_is_printed_after_the_first_name() {
+    let file = "@book{a, author = {’t Aa, Kim}, title = {T}, date = {2001}}
+      @book{b, author = {‘t Bb, Kim}, title = {T}, date = {2001}}
+      @book{c, author = {van ’t Cc, Kim}, title = {T}, date = {2001}}
+      @book{d, author = {Van ‘t Dd, Kim}, title = {T}, date = {2001}}";
+
+    let pdf = cite(file, "@a @b @c @d");
+
+    let expected = [
+        "Aa, Kim ’t. 2001. T.",
+        "Bb, Kim ‘t. 2001. T.",
+        "Cc, Kim van ’t. 2001. T.",
+        "Dd, Kim Van ‘t. 2001. T.",
+    ];
+    assert_eq!(pdf.entries(), expected);
+}
+
+/// Reference managers put such braces around a surname.
+#[test]
+fn a_prefix_inside_the_braces_of_a_surname_is_ignored_when_sorting() {
+    let file = "@book{a, author = {{Van 't Aa}, Kim}, title = {T}, date = {2001}}
+      @book{b, author = {{van 't Bb Smit}, Kim}, title = {T}, date = {2001}}";
+
+    let pdf = cite(file, "@a @b");
+
+    let expected = ["Aa, Kim Van ’t. 2001. T.", "Bb Smit, Kim van ’t. 2001. T."];
+    assert_eq!(pdf.entries(), expected);
+}
+
+#[test]
+fn a_prefix_with_t_in_a_yaml_file_is_ignored_when_sorting() {
+    let file = "a: { type: book, title: T, date: 2001, author: \"Van 't Aa, Kim\" }
+b: { type: book, title: T, date: 2001, author: ['’t Bb, Jr., Kim', \"In 't Veld, Roel\"] }
+c: { type: book, title: T, date: 2001, affiliated: { role: translator, names: \"Op 't Cc, Kim\" } }
+d: { type: chapter, title: T, date: 2001, parent: { title: B, editor: \"Van 't Dd, Kim\" } }";
+
+    let pdf = cite_yaml(file, "@a @b @c @d");
+
+    let entries = pdf.entries();
+    let expected = [
+        "Aa, Kim Van ’t. 2001.",
+        "Bb, Kim ’t, Jr., and Roel In ’t Veld. 2001.",
+        "Cc, Kim Op ’t, trans. 2001.",
+        "Dd, Kim Van ’t, ed. 2001.",
+    ];
+    assert_eq!(entries.len(), expected.len(), "{entries:#?}");
+    for (entry, names) in entries.iter().zip(expected) {
+        assert!(entry.starts_with(names), "{names} in {entries:#?}");
+    }
+}
+
+#[test]
+fn a_name_with_van_t_has_one_place_with_a_dash_letters_and_initials() {
+    let file = "@book{a, author = {Van 't Hof, Kim}, title = {Aa}, date = {2001}}
+      @book{b, author = {{Van 't} Hof, Kim}, title = {Bb}, date = {2001}}
+      @book{c, author = {Kok, An and Van 't Hof, Li}, title = {Cc}, date = {2001}}
+      @book{d, author = {van 't Hof, Jan}, title = {In 't Veld, een studie}, date = {2001}}";
+
+    let pdf = cite(file, "@b, @a, @c, @d");
+
+    pdf.assert_contains(
+        "(K. Van ’t Hof 2001b), (K. Van ’t Hof 2001a), (Kok and L. Van ’t Hof 2001), (J. van ’t Hof 2001)",
+    );
+    let expected = [
+        "Hof, Jan van ’t. 2001. In ’t Veld, een studie.",
+        "Hof, Kim Van ’t. 2001a. Aa.",
+        "———. 2001b. Bb.",
+        "Kok, An, and Li Van ’t Hof. 2001. Cc.",
+    ];
+    assert_eq!(pdf.entries(), expected);
+}
+
+#[test]
+fn a_prefix_with_a_tie_before_t_is_ignored_when_sorting() {
+    let file = "@book{hof, author = {Van~'t Hof, Kim}, title = {T}, date = {2001}}
+      @book{moss, author = {Moss, Kim}, title = {T}, date = {2001}}";
+
+    let pdf = cite(file, "@moss @hof");
+
+    let expected = ["Hof, Kim Van ’t. 2001. T.", "Moss, Kim. 2001. T."];
+    assert_eq!(pdf.entries(), expected);
+}
+
+#[test]
+fn a_work_in_a_yaml_file_can_have_the_key_author() {
+    for key in ["author", "editor", "names"] {
+        let file =
+            format!("{key}: {{ type: book, title: T, date: 2001, author: \"Van 't Hof, Kim\" }}");
+
+        let pdf = cite_yaml(&file, &format!("@{key}"));
+
+        assert_eq!(pdf.entries(), ["Hof, Kim Van ’t. 2001. T."], "{key}");
+    }
+}
+
+#[test]
+fn a_prefix_with_t_of_a_second_author_is_ignored_when_sorting() {
+    let file = "@book{moss, author = {Kok, An and Moss, Kim}, title = {T}, date = {2001}}
+      @book{aa, author = {Kok, An and Van 't Aa, Li}, title = {T}, date = {2001}}";
+
+    let pdf = cite(file, "@moss @aa");
+
+    let expected = [
+        "Kok, An, and Li Van ’t Aa. 2001. T.",
+        "Kok, An, and Kim Moss. 2001. T.",
+    ];
+    assert_eq!(pdf.entries(), expected);
+}
+
+#[test]
+fn an_organisation_with_van_t_in_a_yaml_file_keeps_its_name() {
+    let file = "{ moss: { type: book, title: T, date: 2001, author: 'Moss, Kim' },
+      hoff: { type: book, title: T, date: 2001, author: \"Van 't Hoff Instituut\" } }";
+
+    let pdf = cite_yaml(file, "@hoff @moss");
+
+    let expected = ["Moss, Kim. 2001. T.", "Van ’t Hoff Instituut. 2001. T."];
+    assert_eq!(pdf.entries(), expected);
+}
+
+#[test]
+fn every_preposition_before_t_is_ignored_when_sorting() {
+    let prepositions = [
+        "Aan", "Bij", "In", "Onder", "Op", "Over", "Uit", "Van", "Voor",
+    ];
+    // The surnames are Mb, Mc and so on, between Ma and Mz
+    let mut file = String::from(
+        "@book{first, author = {Ma, Kim}, title = {T}, date = {2001}}
+         @book{last, author = {Mz, Kim}, title = {T}, date = {2001}}\n",
+    );
+    let mut body = String::from("@last @first ");
+    let mut expected = vec!["Ma, Kim. 2001. T.".to_owned()];
+    for (letter, preposition) in ('b'..).zip(prepositions) {
+        file += &format!(
+            "@book{{{letter}, author = {{{preposition} 't M{letter}, Kim}}, title = {{T}}, date = {{2001}}}}\n"
+        );
+        body += &format!("@{letter} ");
+        expected.push(format!("M{letter}, Kim {preposition} ’t. 2001. T."));
+    }
+    expected.push("Mz, Kim. 2001. T.".to_owned());
+
+    assert_eq!(cite(&file, &body).entries(), expected);
+}
+
+/// Typst prints the prefix first here, so this only looks at the order.
+#[test]
+fn a_prefix_from_the_list_can_have_a_curly_apostrophe() {
+    let file = "@book{moss, author = {Moss, Kim}, title = {Een}, date = {2001}}
+      @book{oro, author = {Dell’ Oro, Jan}, title = {Twee}, date = {2001}}
+      @book{pot, author = {Pot, Li}, title = {Drie}, date = {2001}}";
+
+    let pdf = cite(file, "@pot @oro @moss");
+
+    let entries = pdf.entries();
+    assert_eq!(entries.len(), 3, "{entries:#?}");
+    for (entry, title) in entries.iter().zip(["Een.", "Twee.", "Drie."]) {
+        assert!(entry.ends_with(title), "{entries:#?}");
+    }
 }

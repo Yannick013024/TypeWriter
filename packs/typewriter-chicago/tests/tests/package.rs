@@ -78,6 +78,17 @@ fn a_missing_author_is_an_error() {
 }
 
 #[test]
+fn an_empty_title_or_author_is_missing_too() {
+    for empty in [r#""""#, "[]"] {
+        let error = error_with(&format!(r#"title: {empty}, author: "A""#));
+        assert!(error.contains("the title is missing"), "{empty}: {error}");
+
+        let error = error_with(&format!(r#"title: "T", author: {empty}"#));
+        assert!(error.contains("the author is missing"), "{empty}: {error}");
+    }
+}
+
+#[test]
 fn a_misspelled_argument_is_an_error() {
     let error = error_with(r#"title: "T", author: "A", subtitel: "S""#);
 
@@ -114,7 +125,7 @@ fn the_starter_document_of_an_essay_compiles() {
 
     pdf.assert_contains("Titel van je essay");
     pdf.assert_contains("Bibliografie");
-    assert!(!pdf.contains("Inhoudsopgave"));
+    assert!(pdf.lacks("Inhoudsopgave"));
 }
 
 #[test]

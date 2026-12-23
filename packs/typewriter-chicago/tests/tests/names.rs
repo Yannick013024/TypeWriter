@@ -414,3 +414,101 @@ fn a_year_takes_its_pages_from_a_set_rule() {
 
     cite(NAMED, body).assert_contains("A 1997, 3–5 b 2016, 3–5 c.");
 }
+
+#[test]
+fn a_name_with_a_straight_or_curly_apostrophe_is_the_same_name() {
+    let file = "@book{a, author = {O'Brien, Kim}, title = {Aa}, date = {2001}}
+      @book{b, author = {O’Brien, Kim}, title = {Bb}, date = {2001}}
+      @book{c, author = {O’Brien, Li}, title = {Cc}, date = {2001}}";
+
+    let pdf = cite(file, "@a, @b, @c");
+
+    pdf.assert_contains("(K. O’Brien 2001a), (K. O’Brien 2001b), (L. O’Brien 2001)");
+    pdf.assert_contains("O’Brien, Kim. 2001a. Aa. ———. 2001b. Bb. O’Brien, Li. 2001. Cc.");
+}
+
+#[test]
+fn an_apostrophe_in_a_first_name_can_be_straight_or_curly() {
+    let file = "@book{a, author = {Smit, D'Arcy}, title = {Aa}, date = {2001}}
+      @book{b, author = {Smit, D’Arcy}, title = {Bb}, date = {2002}}";
+
+    let pdf = cite(file, "@a, @b");
+
+    assert_eq!(pdf.entries(), ["Smit, D’Arcy. 2001. Aa.", "———. 2002. Bb."]);
+}
+
+#[test]
+fn an_editor_with_t_in_the_name_has_a_curly_apostrophe() {
+    let file =
+        "@book{a, author = {Moss, Kim}, editor = {Van 't Hof, Jan}, title = {Aa}, date = {2001}}";
+    let yaml = "a: { type: book, title: Aa, date: 2001, author: 'Moss, Kim', editor: \"Van 't Hof, Jan\" }";
+
+    for pdf in [cite(file, "@a"), cite_yaml(yaml, "@a")] {
+        pdf.assert_contains("Moss, Kim. 2001. Aa. Edited by Jan Van ’t Hof.");
+    }
+}
+
+const INITIALS: &str = "@book{a, author = {King, Martin Luther}, title = {Aa}, date = {1961}}
+  @book{b, author = {King, Jean-Paul}, title = {Bb}, date = {1962}}
+  @book{c, editor = {de King, J.-P. F.}, title = {Cc}, date = {1963}}
+  @book{d, author = {de King, Anna Maria Bo}, title = {Dd}, date = {1964}}";
+
+#[test]
+fn initials_have_a_space_between_them() {
+    let pdf = cite(INITIALS, "@a, @b. #cite(<d>, form: \"prose\"), @c.");
+
+    pdf.assert_contains("(M. L. King 1961),");
+    pdf.assert_contains("A. M. B. de King (1964), (J.-P. F. de King 1963).");
+}
+
+#[test]
+fn initials_of_a_hyphenated_name_keep_the_hyphen_without_a_space() {
+    let pdf = cite(INITIALS, "@a, @b");
+
+    pdf.assert_contains("(J.-P. King 1962)");
+}
+
+/// Typst passes these prefixes on apart from the surname.
+#[test]
+fn a_separate_prefix_with_t_of_an_editor_has_a_curly_apostrophe() {
+    let mut entries = Vec::new();
+    for name in [
+        "Jan van 't Hof",
+        "{van 't} Hof, Jan",
+        "family=Hof, given=Jan, prefix=van 't",
+    ] {
+        let file = format!(
+            "@book{{a, author = {{Moss, Kim}}, editor = {{{name}}}, title = {{Aa}}, date = {{2001}}}}"
+        );
+        entries.extend(cite(&file, "@a").entries());
+    }
+    let yaml = "a: { type: book, title: Aa, date: 2001, author: 'Moss, Kim',
+      editor: { name: Hof, given-name: Jan, prefix: \"van 't\" } }";
+    entries.extend(cite_yaml(yaml, "@a").entries());
+
+    assert_eq!(
+        entries,
+        ["Moss, Kim. 2001. Aa. Edited by Jan van ’t Hof."; 4]
+    );
+}
+
+#[test]
+fn a_separate_prefix_with_t_in_the_book_of_a_chapter_has_a_curly_apostrophe() {
+    let file = "@incollection{a, author = {Moss, Kim}, editor = {Jan van 't Hof and Li in 't Veld},
+        translator = {{Van 't} Aa, Bo}, booktitle = {Bb}, title = {Aa}, date = {2001}}";
+
+    cite(file, "@a").assert_contains(
+        "In Bb, edited by Jan van ’t Hof and Li in ’t Veld, translated by Bo Van ’t Aa.",
+    );
+}
+
+#[test]
+fn only_the_title_of_the_book_of_a_chapter_is_in_italics() {
+    let file = "@incollection{a, author = {Moss, Kim}, editor = {Jan van 't Hof},
+        booktitle = {Bb}, title = {Aa}, date = {2001}}";
+    let pdf = cite(file, "@a");
+
+    let italic: Vec<_> = pdf.markup.split("<i>").skip(1).collect();
+    assert_eq!(italic.len(), 1, "{}", pdf.markup);
+    assert!(italic[0].starts_with("Bb"), "{}", pdf.markup);
+}

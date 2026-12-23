@@ -217,18 +217,75 @@
   }
 }
 
+/// The text before a comma in a .bib file, such as "Moss, " or "Kim Moss and Hof, ".
+#let before-comma = {
+  let in-braces = "\\{(?:[^{},]|\\{[^{},]*\\})*\\}"
+  regex("(?:\\\\.|[^\\\\,{}\"]|" + in-braces + ")+,")
+}
+
+/// "'t" at the start of a surname, also after a preposition.
+#let prefix-with-t = regex("^(\s*)(\{?)((?:(?i:aan|bij|in|onder|op|over|uit|van|voor)[\s~]+)?['’‘]t)\s")
+
+/// `text` from a .bib file with braces around prefixes such as "Van 't". Without
+/// them Typst takes only "Van" as the prefix. This also happens after a comma in
+/// other fields, such as a title, where Typst prints the same with the braces.
+#let with-marked-prefixes(text) = {
+  // Most files have no such name, and reading all names takes time
+  if not text.contains(regex("['’‘]t\s")) { return text }
+  text.replace(before-comma, found => {
+    let surname = split-at-top(found.text, "\\s+and\\s+").last()
+    let before = found.text.slice(0, found.text.len() - surname.len())
+    before + surname.replace(prefix-with-t, found => {
+      let (space, brace, prefix) = found.captures
+      // Typst doesn't make the apostrophe curly itself in a separate prefix
+      space + "{" + prefix.replace("'", "’") + "} " + brace
+    })
+  })
+}
+
+/// A person in a YAML file such as "Van 't Hof, Kim", with the prefix in a field of
+/// its own.
+#let with-prefix-field(person) = {
+  if type(person) != str { return person }
+  let parts = person.split(",").map(part => part.trim())
+  let found = parts.first().match(prefix-with-t)
+  if parts.len() == 1 or found == none { return person }
+  let suffix = if parts.len() > 2 { (suffix: parts.at(1)) }
+  let prefix = found.captures.last().replace("'", "’")
+  (name: parts.first().slice(found.end).trim(), prefix: prefix, given-name: parts.last()) + suffix
+}
+
+/// `value` from a YAML file with such fields for all people in it.
+#let with-prefix-fields(value) = {
+  if type(value) == array { return value.map(with-prefix-fields) }
+  if type(value) != dictionary { return value }
+  for (name, part) in value {
+    // A dictionary is a work with this key, or a person with fields
+    value.at(name) = if name not in ("author", "editor", "names") or type(part) == dictionary {
+      with-prefix-fields(part)
+    } else if type(part) == array {
+      part.map(with-prefix-field)
+    } else {
+      with-prefix-field(part)
+    }
+  }
+  value
+}
+
 /// A bibliography file without what Typst misunderstands: empty names and dates,
-/// and accented letters in braces, such as "{\\'A}" at the start of a surname.
+/// prefixes such as "Van 't", and accented letters in braces, such as "{\\'A}" at
+/// the start of a surname.
 #let clean(source) = {
   if type(source) != bytes { return source }
   if not is-bib(source) {
     let entries = yaml(source)
-    let full = without-empty(entries)
-    return if full == entries { source } else { bytes(yaml.encode(full)) }
+    let cleaned = with-prefix-fields(without-empty(entries))
+    return if cleaned == entries { source } else { bytes(yaml.encode(cleaned)) }
   }
   let empty = regex("(?i)([,\s])(?:[\w-]+\s*=\s*(?:\{\s*\}|\"\s*\")\s*,?\s*(?:%[^\n]*\s*)?)+")
   let letter = regex("\\{\\\\(?:[`'^~=.\"]\\s*\\{?\\p{L}\\}?|[urHvdck]\\s*\\{\\p{L}\\}|(?:o|O|l|L|ae|AE|oe|OE|aa|AA))\\}")
-  bytes(str(source).replace(empty, found => found.captures.first()).replace(letter, found => without-tex(found.text)))
+  let text = str(source).replace(empty, found => found.captures.first()).replace(letter, found => without-tex(found.text))
+  bytes(with-marked-prefixes(text))
 }
 
 /// `body` with clean files in its bibliographies.

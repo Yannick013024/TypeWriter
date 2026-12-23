@@ -81,6 +81,7 @@ fn an_invalid_value_falls_back_to_the_default_of_that_key() {
         "seed-color = \"teal\"",
         "seed-color = \"#00695\"",
         "seed-color = \"#+0695C\"",
+        "seed-color = \"#00695C80\"",
         "language = 3",
         "log-level = \"loud\"",
         "beta-updates = \"yes\"",
@@ -161,6 +162,42 @@ key = "value"
     .unwrap();
 
     assert_eq!(fs::read_to_string(&path).unwrap(), AFTER);
+}
+
+#[test]
+fn a_shortcut_can_be_saved_when_shortcuts_is_not_a_table() {
+    let dir = TempDir::new();
+    let path = dir.path().join("settings.toml");
+    fs::write(&path, "shortcuts = \"none\"\ntheme = \"dark\"\n").unwrap();
+
+    settings::update(dir.path(), |settings| {
+        settings
+            .shortcuts
+            .insert("file.export".into(), "Ctrl+E".into());
+    })
+    .unwrap();
+
+    let saved = settings::load(dir.path()).settings;
+    assert_eq!(saved.shortcuts["file.export"], "Ctrl+E");
+    assert_eq!(saved.theme, Theme::Dark);
+}
+
+#[test]
+fn a_new_shortcut_keeps_the_others_in_an_inline_table() {
+    let dir = TempDir::new();
+    let path = dir.path().join("settings.toml");
+    fs::write(&path, "shortcuts = { \"file.save\" = \"Ctrl+S\" }\n").unwrap();
+
+    settings::update(dir.path(), |settings| {
+        settings
+            .shortcuts
+            .insert("file.export".into(), "Ctrl+E".into());
+    })
+    .unwrap();
+
+    let saved = settings::load(dir.path()).settings.shortcuts;
+    let expected = [("file.export", "Ctrl+E"), ("file.save", "Ctrl+S")];
+    assert_eq!(saved, expected.map(|(k, v)| (k.into(), v.into())).into());
 }
 
 #[test]

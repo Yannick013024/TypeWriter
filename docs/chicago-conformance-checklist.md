@@ -18,9 +18,9 @@ The guide's advice on writing style and argument is not part of this list.
 | ID | Question | Checked by |
 |---|---|---|
 | T-01 | Is the title on the first page, bold and larger than the body text? | `layout::the_title_is_alone_on_the_first_page`, `layout::the_title_is_bold`, `layout::the_title_is_larger_than_the_text` |
-| T-02 | Is the subtitle, if there is one, smaller than the title and larger than the body text? | `layout::the_subtitle_is_smaller_than_the_title_but_larger_than_the_text` |
+| T-02 | Is the subtitle, if there is one, smaller than the title and larger than the body text? | `layout::the_subtitle_is_smaller_than_the_title_but_larger_than_the_text`, `layout::an_empty_subtitle_leaves_no_space` |
 | T-03 | Does the first page show the author's name? | `layout::the_title_page_shows_the_author` |
-| T-04 | Does the first page show the student number? | `layout::the_title_page_shows_the_student_number` |
+| T-04 | Does the first page show the student number? | `layout::the_title_page_shows_the_student_number`, `layout::a_missing_student_number_leaves_out_its_line`, `layout::an_empty_student_number_leaves_out_its_line` |
 | T-05 | Does the first page show the word count? | `word_count::the_title_page_shows_the_number_of_words` |
 
 ## Page and text
@@ -78,7 +78,7 @@ The guide's advice on writing style and argument is not part of this list.
 | C-04 | Are two or three authors all named, with "and" or "en" before the last? | `names::two_authors`, `names::two_authors_in_dutch`, `names::four_authors_are_shortened_in_the_text_only` |
 | C-05 | Are four or more authors shortened to the first author and "et al."? | `names::four_authors_are_shortened_in_the_text_only`, `names::et_al_is_the_same_in_dutch` |
 | C-06 | Is a repeated citation of the same work shortened to "ibid.", with the pages if given? | `ibid::a_repeated_citation_becomes_ibid`, `ibid::next_to_another_citation_the_full_form_is_used`, `ibid::citations_in_a_footnote_follow_the_text`, `ibid::an_invisible_citation_breaks_the_chain`, `ibid::a_repeated_citation_with_the_name_in_the_sentence_becomes_ibid`, `ibid::ibid_works_in_a_list_with_typed_numbers`, `random_ibid::random_series_of_citations_follow_the_rules`; next to each other: deviations 6 and 7 |
-| C-07 | Do authors with the same surname get their initials? | `names::authors_with_the_same_surname_get_initials`, `names::a_yaml_file_gets_initials_too` |
+| C-07 | Do authors with the same surname get their initials? | `names::authors_with_the_same_surname_get_initials`, `names::a_yaml_file_gets_initials_too`, `names::initials_have_a_space_between_them`, `names::initials_of_a_hyphenated_name_keep_the_hyphen_without_a_space` |
 | C-08 | Do works by the same author from the same year get a, b, c after the year? | `years::letters_follow_the_order_of_the_titles`, `years::a_yaml_file_gets_letters_too`, `years::many_groups_of_works_get_letters`, `entries::a_bib_file_is_read_as_it_is_printed`, `entries::a_yaml_file_is_read_as_it_is_printed` |
 | C-09 | Is a newspaper or magazine article, website, blog or report without an author cited by the name of its newspaper, magazine or organisation, in italics? | `source_types::a_newspaper_is_in_italics_in_the_text_and_in_the_bibliography`, `source_types::a_website_without_an_author_goes_by_its_organisation`, `names::a_name_that_stands_in_for_an_author_can_be_in_the_sentence` |
 | C-10 | Is a Dutch surname prefix part of the name in a citation? | `names::a_surname_prefix_is_part_of_the_name` |
@@ -97,14 +97,14 @@ The guide's advice on writing style and argument is not part of this list.
 | B-03 | Do works by one author come before works by that author with others? | `bibliography_order::a_repeated_author_becomes_a_long_dash` |
 | B-04 | Are works by the same author from the same year in alphabetical order of title? | `years::letters_follow_the_order_of_the_titles` |
 | B-05 | Are all lines of an entry indented except the first? | `bibliography_order::entries_have_a_hanging_indent_and_the_line_distance_of_the_text` |
-| B-06 | Is a repeated author, or group of authors, replaced by a 3-em dash? | `bibliography_order::a_repeated_author_becomes_a_long_dash`, `bibliography_order::a_repeated_group_or_translator_becomes_one_dash`, `bibliography_order::repeated_editors_and_translators_become_one_dash` |
+| B-06 | Is a repeated author, or group of authors, replaced by a 3-em dash? | `bibliography_order::a_repeated_author_becomes_a_long_dash`, `bibliography_order::a_repeated_group_or_translator_becomes_one_dash`, `bibliography_order::repeated_editors_and_translators_become_one_dash`, `names::a_name_with_a_straight_or_curly_apostrophe_is_the_same_name`, `names::an_apostrophe_in_a_first_name_can_be_straight_or_curly` |
 | B-07 | Is only the first author's name inverted? | `names::two_authors` |
 | B-08 | Are all authors listed, also when there are four or more? | `names::four_authors_are_shortened_in_the_text_only` |
-| B-09 | Book: author, year, title in italics, place, publisher? | `source_types::book_in_the_bibliography` |
+| B-09 | Book: author, year, title in italics, place, publisher? | `source_types::book_in_the_bibliography`, `source_types::a_comma_before_t_keeps_its_space_in_every_field` |
 | B-10 | Book with only an editor or translator: that person first, with the role? | `source_types::a_translator_can_take_the_place_of_the_author`, `source_types::an_edited_collection_is_a_book` |
-| B-11 | Book with an author and an editor or translator: the second person after the title? | `source_types::a_translator_next_to_an_author_follows_the_title` |
+| B-11 | Book with an author and an editor or translator: the second person after the title? | `source_types::a_translator_next_to_an_author_follows_the_title`, `names::an_editor_with_t_in_the_name_has_a_curly_apostrophe`, `names::a_separate_prefix_with_t_of_an_editor_has_a_curly_apostrophe`, `names::a_separate_prefix_with_t_in_the_book_of_a_chapter_has_a_curly_apostrophe` |
 | B-12 | Later edition: the edition after the title? | `source_types::a_later_edition_follows_the_title` |
-| B-13 | Chapter: title in quotation marks, then the book in italics, its editors and the pages? | `source_types::a_chapter_names_its_book` |
+| B-13 | Chapter: title in quotation marks, then the book in italics, its editors and the pages? | `source_types::a_chapter_names_its_book`, `names::only_the_title_of_the_book_of_a_chapter_is_in_italics` |
 | B-14 | Journal article: title in quotation marks, journal in italics, volume, issue if given, and pages, without publisher and place? | `source_types::an_article_in_a_printed_journal`, `source_types::the_issue_of_a_journal_follows_the_volume`, `source_types::articles_and_theses_leave_out_the_publisher_and_place`, `source_types::articles_and_theses_in_a_yaml_file_leave_them_out_too` |
 | B-15 | Online article: access date, and the DOI or else the URL? | `source_types::an_online_article_has_an_access_date_and_a_doi`, `source_types::an_online_article_without_a_doi_has_a_url` |
 | B-16 | Newspaper or magazine article: title in quotation marks, newspaper in italics, and the day, without publisher and place? | `source_types::a_newspaper_article_has_a_day`, `source_types::dates_follow_the_language`, `source_types::a_newspaper_is_in_italics_in_the_text_and_in_the_bibliography`, `source_types::articles_and_theses_leave_out_the_publisher_and_place`, `source_types::articles_and_theses_in_a_yaml_file_leave_them_out_too` |
@@ -112,7 +112,7 @@ The guide's advice on writing style and argument is not part of this list.
 | B-18 | Thesis: title in quotation marks, the kind of thesis and the university, without a separate place? | `source_types::a_thesis_names_its_kind_and_university`, `source_types::articles_and_theses_leave_out_the_publisher_and_place`, `source_types::articles_and_theses_in_a_yaml_file_leave_them_out_too` |
 | B-19 | Conference paper: the conference, the place and the dates? | `source_types::a_conference_paper_names_the_conference`; several days: deviation 2 |
 | B-20 | Website: title in quotation marks, the date of access or of the last change, and the URL? | `source_types::a_website_has_an_access_date_and_a_url` |
-| B-21 | Is a surname prefix ignored when sorting? | `bibliography_order::the_bibliography_ignores_a_surname_prefix_when_sorting`, `bibliography_order::a_surname_prefix_with_a_capital_or_apostrophe_is_ignored_when_sorting` |
+| B-21 | Is a surname prefix ignored when sorting? | `bibliography_order::the_bibliography_ignores_a_surname_prefix_when_sorting`, `bibliography_order::a_surname_prefix_with_a_capital_or_apostrophe_is_ignored_when_sorting`, `bibliography_order::a_prefix_with_a_curly_apostrophe_is_ignored_when_sorting`, `bibliography_order::a_preposition_with_a_capital_before_t_is_part_of_the_prefix`, `bibliography_order::a_prefix_with_a_curly_mark_is_printed_after_the_first_name`, `bibliography_order::a_prefix_inside_the_braces_of_a_surname_is_ignored_when_sorting`, `bibliography_order::a_prefix_with_t_in_a_yaml_file_is_ignored_when_sorting`, `bibliography_order::a_name_with_van_t_has_one_place_with_a_dash_letters_and_initials`, `bibliography_order::a_prefix_with_a_tie_before_t_is_ignored_when_sorting`, `bibliography_order::a_work_in_a_yaml_file_can_have_the_key_author`, `bibliography_order::a_prefix_with_t_of_a_second_author_is_ignored_when_sorting`, `bibliography_order::an_organisation_with_van_t_in_a_yaml_file_keeps_its_name`, `bibliography_order::every_preposition_before_t_is_ignored_when_sorting`, `bibliography_order::a_prefix_from_the_list_can_have_a_curly_apostrophe` |
 | B-22 | Online video: title in quotation marks, the kind of video, the date and the URL? | `source_types::a_video_describes_its_kind` |
 | B-23 | Classic work: the year of the first edition with the entry? | `source_types::the_note_of_a_book_follows_the_publisher`; in the text: deviation 3 |
 | B-24 | Is the article at the start of a title or the name of an organisation ignored when sorting? | `bibliography_order::an_article_does_not_count_when_sorting_newspapers_organisations_and_titles` |
@@ -135,9 +135,12 @@ The guide's advice on writing style and argument is not part of this list.
 | ID | Question | Checked by |
 |---|---|---|
 | W-01 | Do headings and footnotes count? | `word_count::headings_and_footnotes_count_but_illustrations_and_citations_do_not` |
-| W-02 | Are captions, source lines, tables, citations, the bibliography, the table of contents and the front page left out? | `word_count::headings_and_footnotes_count_but_illustrations_and_citations_do_not` |
+| W-02 | Are captions, source lines, the sources of quotations, tables, citations, the bibliography, the table of contents and the front page left out? | `word_count::headings_and_footnotes_count_but_illustrations_and_citations_do_not`, `word_count::a_table_of_contents_with_a_title_of_the_writer_does_not_count`, `word_count::the_word_for_a_heading_in_references_does_not_count`, `word_count::the_source_of_a_quotation_does_not_count` |
 | W-03 | Does a word count from the editor replace the pack's own count? | `word_count::a_count_from_the_editor_replaces_that_of_the_template` |
 | W-04 | Do the words in a box count, without its title and source line? | `word_count::the_words_in_a_box_count_but_not_its_title_and_source_line` |
+| W-05 | Does a word with markup, a raised or lowered part or a box in it count once? | `word_count::a_raised_or_lowered_part_does_not_split_a_word`, `word_count::markup_inside_a_word_does_not_split_it`, `word_count::a_box_in_the_line_does_not_split_a_word` |
+| W-06 | Do words of separate parts, such as a term and its description, count apart? | `word_count::a_term_is_not_part_of_the_first_word_of_its_description`, `word_count::the_parts_of_a_stack_are_not_one_word`, `word_count::boxes_with_a_width_are_not_part_of_one_word` |
+| W-07 | Does a number count as a word? | `word_count::a_number_counts_as_a_word` |
 
 ## Known deviations
 

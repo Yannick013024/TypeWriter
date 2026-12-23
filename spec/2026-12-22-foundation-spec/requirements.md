@@ -58,7 +58,7 @@ The acceptance criteria of P1.1, P1.2 and P1.3 in the roadmap also apply. The de
 - A book without an author, editor or translator is cited by its title.
 - Works by the same author in the same year get a, b, c in alphabetical order of title.
 - Article titles in the bibliography have double quotes, as in the reference guide's examples. A DOI is printed as `doi:…`. An access date is printed when the entry has one.
-- Without `sys.inputs.wordcount`, the pack counts words itself. Headings, footnotes and the text in boxes count. Captions, source lines, table contents, citations, bibliography, table of contents and front page do not.
+- Without `sys.inputs.wordcount`, the pack counts words itself. Headings, footnotes and the text in boxes count. Captions, source lines, the sources of quotations, table contents, citations, bibliography, table of contents and front page do not.
 - Errors: an unknown variant or a missing title or author stops compilation with a message that names the problem. A missing subtitle or student number leaves out that line.
 
 ## Out of scope

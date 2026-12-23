@@ -9,15 +9,18 @@
 #let margin = 2.54cm
 #let variants = ("short-essay", "thesis")
 
+/// The values of a setting that has nothing to print.
+#let empty = (none, "", [])
+
 /// The word for the language of the text around it.
 #let translate(nl: "", en: "") = context if text.lang == "nl" { nl } else { en }
 
 #let title-page(title, subtitle, author, student-number, words, invisible) = page(numbering: none, align(center + horizon, {
   invisible
   text(20pt, strong(title))
-  if subtitle != none { parbreak() + text(16pt, subtitle) }
+  if subtitle not in empty { parbreak() + text(16pt, subtitle) }
   parbreak() + author
-  if student-number != none [#parbreak() #translate(nl: "Studentnummer", en: "Student number"): #student-number]
+  if student-number not in empty [#parbreak() #translate(nl: "Studentnummer", en: "Student number"): #student-number]
   [#parbreak() #translate(nl: "Aantal woorden", en: "Word count"): #words]
 }))
 
@@ -116,7 +119,6 @@
     variant in variants,
     message: "unknown variant " + repr(variant) + ": use " + variants.map(repr).join(" or "),
   )
-  let empty = (none, "", [])
   assert(title not in empty, message: "the title is missing: add title: [Your title]")
   assert(author not in empty, message: "the author is missing: add author: [Your name]")
   set page(paper: "a4", margin: margin, numbering: "1")

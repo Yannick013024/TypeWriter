@@ -61,8 +61,11 @@ impl Pdf {
 
     /// Whether the text contains `expected`, wherever the lines break.
     pub fn contains(&self, expected: &str) -> bool {
-        let squeeze = |text: &str| text.split_whitespace().collect::<String>();
-        squeeze(&self.text()).contains(&squeeze(expected))
+        let text = self.text();
+        let expected: Vec<_> = expected.split_whitespace().collect();
+        let expected = expected.join(" ");
+        text.char_indices()
+            .any(|(start, _)| starts_with(&text[start..], &expected))
     }
 
     /// Fails unless the text contains `expected`, wherever the lines break.
@@ -73,6 +76,12 @@ impl Pdf {
             "expected {expected:?} in:\n{}",
             self.text()
         );
+    }
+
+    /// Whether `unwanted` is nowhere in the text, also with other white space.
+    pub fn lacks(&self, unwanted: &str) -> bool {
+        let squeeze = |text: &str| text.split_whitespace().collect::<String>();
+        !squeeze(&self.text()).contains(&squeeze(unwanted))
     }
 
     /// The entries of an English bibliography, without the space of its line
@@ -101,6 +110,31 @@ impl Pdf {
         let lines: Vec<_> = self.lines.iter().map(|line| line.text.as_str()).collect();
         lines.join("\n")
     }
+}
+
+/// Whether `text` starts with `expected`. A line break in `text` stands for a
+/// space, or for nothing after a hyphen or a dash and inside a URL.
+fn starts_with(text: &str, expected: &str) -> bool {
+    let mut text = text.chars().peekable();
+    let mut word = String::new();
+    for letter in expected.chars() {
+        let can_break = word.ends_with(['-', '–', '—']) || word.starts_with("http");
+        if letter == ' ' {
+            word.clear();
+            if text.next_if_eq(&'\n').is_some() {
+                continue;
+            }
+        } else {
+            word.push(letter);
+            if can_break {
+                text.next_if_eq(&'\n');
+            }
+        }
+        if text.next() != Some(letter) {
+            return false;
+        }
+    }
+    true
 }
 
 /// Fails unless two measures are equal, apart from rounding.
@@ -306,6 +340,74 @@ mod tests {
             named.contains("<text font=\"8 LiberationSerif\">b</text>"),
             "{named}"
         );
+    }
+
+    fn pdf_with(lines: &[&str]) -> Pdf {
+        let line = |text: &&str| Line {
+            page: 1,
+            left: 72.0,
+            right: 500.0,
+            top: 70.0,
+            bottom: 80.0,
+            text: (*text).into(),
+        };
+        Pdf {
+            pages: vec![(595.3, 841.9)],
+            lines: lines.iter().map(line).collect(),
+            markup: String::new(),
+        }
+    }
+
+    #[test]
+    fn a_line_can_end_at_a_space_after_a_hyphen_or_inside_a_url() {
+        for (lines, expected) in [
+            (["Moss, Kim.", "2011. Water."], "Kim. 2011."),
+            (["The Traveller-", "Gypsies."], "Traveller-Gypsies."),
+            (["(Okely 1983, 80–", "86)"], "1983, 80–86)"),
+            (
+                ["See https://example.org/", "a/b. End."],
+                "https://example.org/a/b. End.",
+            ),
+        ] {
+            assert!(pdf_with(&lines).contains(expected), "{expected}");
+        }
+    }
+
+    #[test]
+    fn a_missing_or_extra_space_is_seen() {
+        let accepted: Vec<_> = [
+            ("(M.L. King 1967)", "(M. L. King 1967)"),
+            ("(M. L. King 1967)", "(M.L. King 1967)"),
+            ("(Moss 2011 )", "(Moss 2011)"),
+            ("(Moss 2011)(Hof 2012)", "(Moss 2011) (Hof 2012)"),
+        ]
+        .into_iter()
+        .filter(|(text, expected)| pdf_with(&[text]).contains(expected))
+        .collect();
+
+        assert_eq!(accepted, []);
+    }
+
+    #[test]
+    fn a_line_break_elsewhere_stands_for_a_space() {
+        for (lines, expected) in [
+            (["(Moss 2011)", "(Hof 2012)"], "(Moss 2011)(Hof 2012)"),
+            (["https://example.org. Moss", "2011"], "Moss2011"),
+        ] {
+            assert!(!pdf_with(&lines).contains(expected), "{expected}");
+        }
+    }
+
+    #[test]
+    fn spaces_do_not_hide_unwanted_text() {
+        for (lines, unwanted) in [
+            (["Then?!", "."], "Then?!."),
+            (["Then?! .", "End"], "Then?!."),
+            (["See example.", "org"], "example.org"),
+        ] {
+            assert!(!pdf_with(&lines).lacks(unwanted), "{lines:?}");
+        }
+        assert!(pdf_with(&["Then?!"]).lacks("Then?!."));
     }
 
     #[test]
