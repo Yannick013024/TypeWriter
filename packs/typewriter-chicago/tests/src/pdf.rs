@@ -308,6 +308,37 @@ mod tests {
         );
     }
 
+    fn pdf_with(lines: &[&str]) -> Pdf {
+        let line = |text: &&str| Line {
+            page: 1,
+            left: 72.0,
+            right: 500.0,
+            top: 70.0,
+            bottom: 80.0,
+            text: (*text).into(),
+        };
+        Pdf {
+            pages: vec![(595.3, 841.9)],
+            lines: lines.iter().map(line).collect(),
+            markup: String::new(),
+        }
+    }
+
+    #[test]
+    fn a_line_can_end_at_a_space_after_a_hyphen_or_inside_a_url() {
+        for (lines, expected) in [
+            (["Moss, Kim.", "2011. Water."], "Kim. 2011."),
+            (["The Traveller-", "Gypsies."], "Traveller-Gypsies."),
+            (["(Okely 1983, 80–", "86)"], "1983, 80–86)"),
+            (
+                ["See https://example.org/", "a/b. End."],
+                "https://example.org/a/b. End.",
+            ),
+        ] {
+            assert!(pdf_with(&lines).contains(expected), "{expected}");
+        }
+    }
+
     #[test]
     fn an_entry_continues_on_indented_lines_and_the_next_page() {
         let line = |page, left, top, text: &str| Line {
