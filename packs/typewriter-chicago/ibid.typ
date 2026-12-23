@@ -114,7 +114,9 @@
   if it.func() == styled { return styled(fields.child, fields.styles) }
   let body = fields.remove("body")
   let name = fields.remove("label", default: none)
-  let new = (it.func())(..fields, body)
+  // The number of a list item comes before its body, without a name
+  let number = if "number" in fields { (fields.remove("number"),) }
+  let new = (it.func())(..fields, ..number, body)
   if name == none { new } else [#new#name]
 }
 
