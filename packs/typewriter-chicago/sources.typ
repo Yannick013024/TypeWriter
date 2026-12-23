@@ -224,14 +224,17 @@
 }
 
 /// "'t" at the start of a surname, also after a preposition.
-#let prefix-with-t = regex("^\s*(?:(?i:aan|bij|in|onder|op|over|uit|van|voor)\s+)?['’‘]t\s")
+#let prefix-with-t = regex("^\s*(\{?)((?:(?i:aan|bij|in|onder|op|over|uit|van|voor)\s+)?['’‘]t)\s")
 
 /// `text` from a .bib file with braces around prefixes such as "Van 't". Without
 /// them Typst takes only "Van" as the prefix. In a title they change nothing.
 #let with-marked-prefixes(text) = text.replace(before-comma, found => {
   let surname = split-at-top(found.text, "\\s+and\\s+").last()
   let before = found.text.slice(0, found.text.len() - surname.len())
-  before + surname.replace(prefix-with-t, prefix => "{" + prefix.text.trim() + "} ")
+  before + surname.replace(prefix-with-t, found => {
+    let (brace, prefix) = found.captures
+    "{" + prefix + "} " + brace
+  })
 })
 
 /// A bibliography file without what Typst misunderstands: empty names and dates,
