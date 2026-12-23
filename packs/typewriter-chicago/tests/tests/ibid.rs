@@ -90,6 +90,21 @@ fn a_year_keeps_its_pages_and_becomes_ibid_when_repeated() {
     pdf.assert_contains("Bron: 1983, 7–8");
 }
 
+/// The letter belongs to the year, not to the pages.
+#[test]
+fn a_year_with_a_letter_and_pages_has_one_letter() {
+    let file = "@book{gypsies, author = {Okely, Judith}, date = {1983}, title = {Gypsies}}
+      @book{markets, author = {Okely, Judith}, date = {1983}, title = {Markets}}";
+
+    let pdf = cite_with(
+        "",
+        file,
+        "Okely zegt (#cite(<markets>, form: \"year\", supplement: [5])). Dan @gypsies.",
+    );
+
+    pdf.assert_contains("Okely zegt (1983b, 5). Dan (Okely 1983a).");
+}
+
 #[test]
 fn a_name_alone_is_not_a_citation_that_ibid_can_point_to() {
     let pdf = cite_with(
