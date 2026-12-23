@@ -74,7 +74,7 @@ The guide's advice on writing style and argument is not part of this list.
 |---|---|---|
 | C-01 | Does a citation give surname, year and, after a comma, the pages, all in parentheses? | `source_types::book_in_the_text` |
 | C-02 | Are several works in one citation separated by a semicolon and a space? | `source_types::book_in_the_text`, `names::authors_with_the_same_surname_get_initials` |
-| C-03 | Can the author be named in the sentence, with year and pages in parentheses? | `ibid::a_repeated_citation_with_the_name_in_the_sentence_becomes_ibid`, `names::a_name_that_stands_in_for_an_author_can_be_in_the_sentence`, `names::a_citation_next_to_any_name_in_the_sentence_keeps_its_parentheses`, `names::a_citation_next_to_only_a_name_keeps_its_parentheses`, `names::an_author_in_the_sentence_without_a_year_has_no_empty_parentheses`, `names::a_set_rule_can_put_every_name_in_the_sentence`, `names::a_name_in_the_sentence_ignores_the_form_in_a_set_rule`, `names::a_work_that_is_cited_only_inside_context_can_be_in_the_sentence` |
+| C-03 | Can the author be named in the sentence, with year and pages in parentheses? | `ibid::a_repeated_citation_with_the_name_in_the_sentence_becomes_ibid`, `names::a_name_that_stands_in_for_an_author_can_be_in_the_sentence`, `names::a_citation_next_to_any_name_in_the_sentence_keeps_its_parentheses`, `names::a_citation_next_to_only_a_name_keeps_its_parentheses`, `names::an_author_in_the_sentence_without_a_year_has_no_empty_parentheses`, `names::a_set_rule_can_put_every_name_in_the_sentence`, `names::a_name_in_the_sentence_ignores_the_form_in_a_set_rule`, `names::a_work_that_is_cited_only_inside_context_can_be_in_the_sentence`, `names::a_name_in_the_sentence_takes_its_pages_from_a_set_rule` |
 | C-04 | Are two or three authors all named, with "and" or "en" before the last? | `names::two_authors`, `names::two_authors_in_dutch`, `names::four_authors_are_shortened_in_the_text_only` |
 | C-05 | Are four or more authors shortened to the first author and "et al."? | `names::four_authors_are_shortened_in_the_text_only`, `names::et_al_is_the_same_in_dutch` |
 | C-06 | Is a repeated citation of the same work shortened to "ibid.", with the pages if given? | `ibid::a_repeated_citation_becomes_ibid`, `ibid::next_to_another_citation_the_full_form_is_used`, `ibid::citations_in_a_footnote_follow_the_text`, `ibid::an_invisible_citation_breaks_the_chain`, `ibid::a_repeated_citation_with_the_name_in_the_sentence_becomes_ibid` |
@@ -85,7 +85,7 @@ The guide's advice on writing style and argument is not part of this list.
 | C-11 | Is a personal communication or lecture cited with the person, the occasion and the date, and left out of the bibliography? | Manual: the writer types it as text |
 | C-12 | Does a source within a source name both, with only the source that was read in the bibliography? | Manual: the writer types it as text. `ibid::an_invisible_citation_breaks_the_chain` covers the entry in the bibliography |
 | C-13 | Does the full stop of a sentence come after the closing parenthesis of its citation? | Manual: the writer types the citation before the full stop |
-| C-14 | Can the name stand earlier in the sentence, with only year and pages in parentheses? | `ibid::a_year_keeps_its_pages_and_becomes_ibid_when_repeated` |
+| C-14 | Can the name stand earlier in the sentence, with only year and pages in parentheses? | `ibid::a_year_keeps_its_pages_and_becomes_ibid_when_repeated`, `names::a_year_takes_its_pages_from_a_set_rule` |
 | C-15 | Is any other work without an author, editor or translator cited by its title: in italics for a book, in quotation marks for the rest? | `source_types::only_newspapers_websites_and_reports_go_by_another_name_than_their_title`, `bibliography_order::a_work_without_people_has_the_place_of_the_name_that_is_printed`, `names::a_name_that_stands_in_for_an_author_can_be_in_the_sentence` |
 
 ## Bibliography
@@ -157,7 +157,8 @@ The guide's advice on writing style and argument is not part of this list.
    and `layout`, a citation is always complete, and so is the first one after it.
    A work that is cited only there gets no letter and comes at the end of the
    bibliography. With its name in the sentence (C-03), it is joined with a
-   citation next to it, a missing year leaves "()", and a translator is not named.
+   citation next to it, a missing year leaves "()", and only an author or editor
+   is named.
 5. **B-06, formulas in a name.** A repeated author with a formula in the name is
    printed again instead of replaced by a dash.
 

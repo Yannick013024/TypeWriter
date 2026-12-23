@@ -211,9 +211,10 @@ paragraph and starts at the margin.
 
 `source` is for your own work based on others and prints "Source:"; `copied-from`
 prints "In:". Tables, boxes and figures have their own numbers. If a table is
-inside something else, such as `align`, add `kind: table`. After a name in the
-sentence (`form: "prose"`) in a source line, type "and" or a semicolon before the
-next work yourself. Type the semicolon twice, because the first one ends `#cite(…)`.
+inside something else, such as `align`, add `kind: table`. Between a name in
+the sentence (`form: "prose"`) and another work in a source line, type "and" or a
+semicolon yourself. Directly after `#cite(…)` type the semicolon twice, because the
+first one ends the code.
 
 ## Word count
 
@@ -229,6 +230,8 @@ bibliography don't count. An editor can pass its own count with
   work that is cited only there gets no letter after its year and comes at the end
   of the bibliography. Words there don't count, and a paragraph that starts with
   one after a block quotation isn't indented.
+- *Ibid.* doesn't see a rule such as `#set cite(form: "prose")`: a repeated
+  `@okely[4]` is then "(ibid., 4)" and not "Okely (ibid., 4)".
 - Two works by the same author without a year have the same citation.
 - A repeated author with a formula in the name isn't replaced by a dash.
 - Citations in tables and illustrations are always complete too.
