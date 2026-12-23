@@ -228,14 +228,18 @@
 
 /// `text` from a .bib file with braces around prefixes such as "Van 't". Without
 /// them Typst takes only "Van" as the prefix. In a title they change nothing.
-#let with-marked-prefixes(text) = text.replace(before-comma, found => {
-  let surname = split-at-top(found.text, "\\s+and\\s+").last()
-  let before = found.text.slice(0, found.text.len() - surname.len())
-  before + surname.replace(prefix-with-t, found => {
-    let (brace, prefix) = found.captures
-    "{" + prefix + "} " + brace
+#let with-marked-prefixes(text) = {
+  // Most files have no such name, and reading all names takes time
+  if not text.contains(regex("['’‘]t\s")) { return text }
+  text.replace(before-comma, found => {
+    let surname = split-at-top(found.text, "\\s+and\\s+").last()
+    let before = found.text.slice(0, found.text.len() - surname.len())
+    before + surname.replace(prefix-with-t, found => {
+      let (brace, prefix) = found.captures
+      "{" + prefix + "} " + brace
+    })
   })
-})
+}
 
 /// A person in a YAML file such as "Van 't Hof, Kim", with the prefix in a field of
 /// its own.
