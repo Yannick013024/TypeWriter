@@ -396,3 +396,13 @@ fn a_work_that_is_cited_only_inside_context_can_be_in_the_sentence() {
 
     pdf.assert_contains("A Clifford (1997) b Clifford c.");
 }
+
+#[test]
+fn a_name_in_the_sentence_takes_its_pages_from_a_set_rule() {
+    for (key, name, year) in NAMES {
+        let rule = "#set cite(supplement: [3-5])";
+        let body = format!("A #[{rule}; #cite(<{key}>, form: \"prose\")] b.");
+
+        cite(NAMED, &body).assert_contains(&format!("A {name} ({year}, 3–5) b."));
+    }
+}
