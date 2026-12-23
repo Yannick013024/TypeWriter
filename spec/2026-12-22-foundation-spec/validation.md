@@ -165,6 +165,71 @@ Test output after these changes, on macOS: style pack 199 of 199, Rust core 24 o
 
 **Merge into `developer`:** on the last commit (`09f697e`), GitHub had no machine for `test (macos-15)` in three attempts, so that job never started. All other jobs were green, including the start of the app on macOS. Every test passed on the programmer's Mac on the same commit. With the programmer's approval, the rule `require-tests` was off for a moment to merge pull request 6, and was then turned on again unchanged. After the merge, all checks passed on `developer` on that Mac.
 
+### Fixes after the merge (2026-12-23)
+
+An extra check of phase 1, by planting faults, found gaps in the tests and bugs in the pack. They are fixed on the branch `2026-12-22-foundation-spec-pack-bugs`:
+
+- **Word count:** a word with a raised, lowered, struck or overlined part, or with a box in it, counts once. Terms, stacks and boxes with a width count apart. The word for a heading in references doesn't count.
+- **Names with *'t*:** "Van 't Hof" is sorted under H, also with a curly apostrophe, a tie before *'t*, extra braces or a `.yml` file. Editors and translators get a curly apostrophe too.
+- **Names with an apostrophe:** "O'Brien" and "D'Arcy" are the same person with a straight and a curly one.
+- **Initials** have a space between them: "(M. L. King 1961)". A line can break there.
+- **Title page:** an empty student number or subtitle leaves nothing behind.
+- **Tests:** `assert_contains` ignored all spaces, so no test could see a missing or extra one. Now it does.
+
+Decisions by the programmer:
+
+- The source of a quotation never counts as words, typed or as a citation. This is now in `requirements.md`.
+- Only faults caused by a change, or that can lose work, block a merge. Older faults go on a list for the programmer.
+
+Reviews by independent agents that did not write the code:
+
+| Change | Round | Blocking findings | What happened |
+|---|---|---|---|
+| First part (up to `73f55a1`) | 1 | One, caused by a fix: the space after a comma before *'t* was lost | Fixed test-first |
+| First part | 2 | None caused by the branch; two older faults: the apostrophe of editors, and the tie after *'t* | The first is fixed in the last part, the second is in the README |
+| Last part (up to `e11f7eb`) | 1 | None | It planted 11 faults. One that a user would see was not caught: first names of editors in italics. A test now covers it; that test had no second review |
+
+Older faults, not fixed. The programmer still has to decide on these:
+
+- `Garc{\'\i}a` in a `.bib` file is printed wrongly, without a warning. `{\'{\i}}` works.
+- `King, M.L.` without a space gives "(M. King 1964)" when authors share a surname: the second initial is lost.
+- `'T` with a capital gives an opening quote, also for editors and translators, where it was a straight one before. The README says to type a small letter. ``van `t Hof`` has the same problem.
+- A formula in the name of an editor is printed as typed, with the dollar signs.
+- `student-number: [ ]`, with only a space, still leaves an empty line.
+
+Test output at `e11f7eb`, on macOS: style pack 237 of 237, Rust core 26 of 26, Flutter app 15 of 15, real app 1 of 1, and `just lint` without problems. The commits after it add one test and change only documents.
+
+Ready to merge when:
+
+- [x] The review has no blocking findings
+- [ ] The automated test run on the pull request is green
+- [ ] The programmer repeated manual checks 6 and 8, because the pack changed after they approved it
+- [ ] The programmer approved the merge
+
+TDD: 43 commits add or change a test, and 26 of them failed first. These passed at once:
+
+| Requirement | Test | Why it passed at once | How it was checked | Commit |
+|---|---|---|---|---|
+| P1.1 | a colour of 8 digits; shortcuts that are not a table | The code already handled them | Accepted more digits and left out the check for a table | ff867f1 |
+| P1.3 | an empty title or author is missing too | Already handled | Accepted "" and [] in turn | 0ef871a |
+| P1.3 | markup inside a word does not split it | Already handled | Left out each of 7 kinds of markup in turn | d8dd41d |
+| P1.3 | a prefix of several words is ignored when sorting | Already handled | Removed each of 13 prefixes in turn | 725bd4b |
+| P1.1 | a new shortcut keeps the others in an inline table | Already handled, but not covered | Accepted only a normal table | 4f881fe |
+| P1.3 | the source of a quotation is not part of its first word | The fix for terms covers it | Joined the fields without a space. Later replaced, by the decision above | cf24209 |
+| P1.3 | a number counts as a word | Already handled | Counted only pieces with a letter | a6d4259 |
+| P1.3 | a table of contents with a title of the writer does not count | Already handled | Counted the words in an outline | 8aa0469 |
+| P1.3 | a prefix with a curly apostrophe is ignored when sorting | Already handled | Recognised only a straight one | 2d01201 |
+| P1.3 | a name with Van 't has one place, dash, letters and initials | The fixes for sorting cover it | Left out the braces around the prefix | 3dda422 |
+| P1.3 | a prefix with 't of a second author is ignored when sorting | Already handled, but not covered | Marked only the first name of a list | 7b16d9b |
+| P1.3 | an organisation with Van 't in a YAML file keeps its name | Already handled, but not covered | Gave a name without a comma a prefix too | 2ae421f |
+| P1.3 | every preposition before 't is ignored when sorting | Already handled, but not covered | Left out each of the 9 in turn | af51776 |
+| P1.3 | a prefix from the list can have a curly apostrophe | Already handled, but not covered | Recognised only a straight one | 08821b0 |
+| P1.3 | a line can end at a space, after a hyphen or inside a URL | The old helper ignored all spaces | Joined the lines with a space | 74def48 |
+| P1.3 | initials of a hyphenated name keep the hyphen | The style already did this | Set `initialize-with-hyphen="false"` | 246c207 |
+| P1.3 | only the title of the book of a chapter is in italics | Already right, but not covered | Put the marks for italics around the first name of an editor | 3ec1c62 |
+
+In every check the test failed.
+
 ### Manual checks
 
 The programmer went through all eight checks and approved them on 2026-12-23.
@@ -196,6 +261,7 @@ These points were handled on 2026-12-23, in `roadmap.md` and `tech-stack.md`.
 ### Not tested
 
 - Online editors and other versions of Typst. The automated tests use the bundled fonts; the real Times New Roman was only checked by hand.
+- macOS 14, the oldest version the app supports: GitHub used macOS 15, and the programmer's Mac runs macOS 27.
 - Original exports of Zotero, Mendeley and JabRef; the reviewer wrote files in their style.
 
 ### TDD evidence
