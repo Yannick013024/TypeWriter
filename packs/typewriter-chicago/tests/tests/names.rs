@@ -355,3 +355,19 @@ fn an_author_in_the_sentence_without_a_year_has_no_empty_parentheses() {
 
     pdf.assert_contains("A Loos b. C Loos d.");
 }
+
+#[test]
+fn a_set_rule_can_put_every_name_in_the_sentence() {
+    for (form, author, paper) in [
+        ("prose", "Clifford (1997)", "The Guardian (2016)"),
+        ("author", "Clifford", "The Guardian"),
+    ] {
+        let rule = format!("#set cite(form: \"{form}\")");
+
+        let pdf = cite(NAMED, &format!("{rule}\nA @author b @paper c."));
+        pdf.assert_contains(&format!("A {author} b {paper} c."));
+
+        let pdf = cite(NAMED, &format!("A #[{rule}; @author] b @paper c."));
+        pdf.assert_contains(&format!("A {author} b (The Guardian 2016) c."));
+    }
+}
