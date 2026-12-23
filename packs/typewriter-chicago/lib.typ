@@ -80,7 +80,7 @@
   // Without its own form it would take the one in a set rule
   h(0pt) + cite(it.key, form: "normal", style: name-style) + h(0pt)
   if it.form == "author" { return }
-  let year = if work.year != none { cite(it.key, form: "year") }
+  let year = if work.year != none { cite(it.key, form: "year", supplement: none) }
   let pages = pages-of(it)
   if year != none [ (#with-pages(year, pages))] else if pages != none [ (#with-pages(none, pages))]
 }
@@ -137,9 +137,10 @@
   // Next to another citation it would leave "(; Okely 1983)". The title page
   // already cites these works for the bibliography
   show cite.where(form: none): it => if str(it.key) not in works { it }
-  // Typst leaves out the pages after a year
+  // Typst leaves out the pages after a year. Without `supplement: none` the inner
+  // citation would take those in a set rule, and match this rule again
   show cite.where(form: "year"): it => {
-    if pages-of(it) == none { it } else { with-pages(cite(it.key, form: "year"), it.supplement) }
+    if pages-of(it) == none { it } else { with-pages(cite(it.key, form: "year", supplement: none), it.supplement) }
   }
   show cite.where(form: "author").or(cite.where(form: "prose")): name-in-sentence.with(works)
   show quote.where(block: false): inline-quote
