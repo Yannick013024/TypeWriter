@@ -155,7 +155,7 @@ This cleanup had no independent review.
 - `roadmap.md`, P1.3, still asks for no indent at the top of a page.
 - GitHub often had no `macos-15` machine, which cancelled the jobs and blocked merging, sometimes for hours. Another version of macOS, or a rule for this case, needs a decision.
 - A document with 1500 sources and 150 citations takes about 4.4 seconds to compile. That matters for the live preview.
-- `.claude/settings.json` has a change that was there before this work and is not committed. The programmer removed the rule that asks before `gh api` on purpose, because it got in the way of work on feature and spec branches. The rules in `CLAUDE.md` for `main`, `developer` and the GitHub settings still apply.
+- `.claude/settings.json` has changed: the programmer removed the rule that asks before `gh api` on purpose, because it got in the way of work on feature and spec branches. The rules in `CLAUDE.md` for `main`, `developer` and the GitHub settings still apply.
 
 ### Not tested
 
