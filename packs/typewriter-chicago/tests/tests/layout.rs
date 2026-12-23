@@ -70,6 +70,15 @@ fn a_missing_student_number_leaves_out_its_line() {
 }
 
 #[test]
+fn an_empty_student_number_leaves_out_its_line() {
+    for empty in ["\"\"", "[]"] {
+        let pdf = render(&format!("student-number: {empty}"), "Tekst.");
+
+        assert!(!pdf.text().contains("Studentnummer"), "{}", pdf.text());
+    }
+}
+
+#[test]
 fn the_text_uses_the_bundled_font_at_12_pt() {
     let pdf = render("", "Tekst van het essay.");
 
