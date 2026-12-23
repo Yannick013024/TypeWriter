@@ -136,10 +136,6 @@
   // Next to another citation it would leave "(; Okely 1983)". The title page
   // already cites these works for the bibliography
   show cite.where(form: none): it => if str(it.key) not in works { it }
-  // Typst leaves out the pages after a year
-  show cite.where(form: "year"): it => {
-    if pages-of(it) == none { it } else { with-pages(cite(it.key, form: "year"), it.supplement) }
-  }
   show cite.where(form: "author").or(cite.where(form: "prose")): name-in-sentence.with(works)
   show quote.where(block: false): inline-quote
   show quote.where(block: true): quotation => block(
@@ -154,5 +150,10 @@
   show figure.where(kind: table).or(figure.where(kind: "box")): set figure.caption(position: top)
   set bibliography(style: bytes(chicago-style))
   show: print-marked-parts.with(works)
+  // Typst leaves out the pages after a year. This rule goes before
+  // those above, which would put the letter of the year after the pages too
+  show cite.where(form: "year"): it => {
+    if pages-of(it) == none { it } else { with-pages(cite(it.key, form: "year"), it.supplement) }
+  }
   if variant == "thesis" { thesis(body) } else { body }
 }
