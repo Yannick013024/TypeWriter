@@ -289,3 +289,17 @@ fn a_prefix_of_several_words_is_ignored_when_sorting() {
         .collect();
     assert_eq!(surnames, expected);
 }
+
+#[test]
+fn a_prefix_with_a_curly_apostrophe_is_ignored_when_sorting() {
+    let file = "@book{a, author = {Adams, A.}, title = {Een}, date = {2001}}
+      @book{hart, author = {’t Hart, Maarten}, title = {Twee}, date = {2001}}
+      @book{moss, author = {Moss, Kim}, title = {Drie}, date = {2001}}";
+
+    let pdf = cite(file, "@moss @hart @a");
+
+    let entries = pdf.entries();
+    for (entry, title) in entries.iter().zip(["Een.", "Twee.", "Drie."]) {
+        assert!(entry.ends_with(title), "{entries:#?}");
+    }
+}
