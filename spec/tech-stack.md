@@ -2,7 +2,7 @@
 
 > Part of the project constitution. See also [mission.md](mission.md) and [roadmap.md](roadmap.md).
 > Audience: the engineering team. A new engineer should be able to set up, build, test and ship the project from this document alone.
-> Last updated: 2026-12-22
+> Last updated: 2026-12-23
 
 ## At a glance
 
@@ -64,6 +64,7 @@ TypeWriter is a single-process desktop app: a Flutter UI on top of a Rust core l
 - **Rust 1.100** stable, pinned in `rust-toolchain.toml` (with `clippy`, `rustfmt`, `llvm-tools-preview` components); edition 2024; Cargo workspace in `core/` with a committed `Cargo.lock`.
 - **flutter_rust_bridge 2.13** (crate and Dart package at the same version; codegen installed with `cargo install flutter_rust_bridge_codegen --version 2.13.0`).
 - **just 1.x** as task runner (`justfile` at the repository root).
+- **One Typst version:** the Typst libraries in `core/`, the Typst CLI in `justfile` and CI, and the version in the pack's toolchain test are updated together, in one pull request. TypeWriter Chicago copies some of Typst's rules for reading bibliographies, so `just pack-test` must pass on the new version, in particular `entries.rs`.
 - Package managers: `pub` (Dart, `pubspec.lock` committed) and Cargo.
 
 ## Frontend

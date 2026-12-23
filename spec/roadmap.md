@@ -2,7 +2,7 @@
 
 > Part of the project constitution. See also [mission.md](mission.md) and [tech-stack.md](tech-stack.md).
 > This is a living document: update a feature's status when it changes, and add a line to the changelog.
-> Last updated: 2026-12-22
+> Last updated: 2026-12-23
 
 ## How to read this roadmap
 
@@ -105,6 +105,7 @@ Requirements:
   - [ ] Every push and pull request runs the jobs `lint`, `test-core`, `test-app`, `e2e-linux`, `e2e-macos`, `build` on `ubuntu-24.04` and `macos-15`, and they pass on `developer`.
   - [ ] A pull request with Rust line coverage below 80% or Flutter coverage below 70% fails CI (demonstrated with a test PR).
   - [ ] A pull request with out-of-date generated bindings, a clippy warning, a formatting error or a denied licence fails CI.
+  - [ ] `lint` fails if a job in `ci.yml` is missing from the `needs` list of `tests-passed`, the only check that merging requires (demonstrated with a test PR).
   - [ ] An example integration test (app launches, window title visible) runs in both `e2e` jobs.
   - [ ] `build` uploads a macOS `.app` and a Flatpak bundle as workflow artifacts.
   - [ ] `.github/dependabot.yml` covers Cargo, pub and GitHub Actions weekly.
@@ -121,6 +122,7 @@ Requirements:
   - [ ] Packages `@preview/...` are downloaded into and read from Typst's standard cache directory, and `@local/typewriter-chicago` resolves after first launch.
   - [ ] `sys.inputs` values passed by the caller are visible to the document.
   - [ ] Reading TypeWriter Chicago's manifest returns both variants with their EN/NL names, fonts and word-count defaults.
+  - [ ] A test fails if the Typst libraries in `core/Cargo.lock` have another version than the Typst CLI that the pack tests use.
   - [ ] Recompile after a one-character edit on the 30-page benchmark fixture completes in ≤ 100 ms on the M1 reference machine (benchmark test).
 
 ### P2.3 App shell and design system
@@ -133,6 +135,7 @@ Requirements:
   - [ ] With "system colour" selected, changing the macOS accent colour, or the GNOME/KDE accent colour on Linux, changes the app's colour scheme without restart; a user-picked seed overrides it.
   - [ ] Light, dark and system modes work; all text in both themes has ≥ 4.5:1 contrast (automated contrast test on the theme).
   - [ ] Switching the UI language between English and Dutch in settings changes all shell strings immediately.
+  - [ ] When a damaged `settings.toml` was set aside at launch, the app says that the settings were reset and gives the path of the old file, in English and Dutch.
   - [ ] On macOS, File/Edit/View/Window/Help menus appear in the global menu bar with standard shortcuts.
   - [ ] Every shell control is reachable and operable by keyboard and has a screen-reader label (verified with VoiceOver and Orca).
 
@@ -573,3 +576,4 @@ The project is done when every box below is checked. Each item can be verified b
 | 2026-12-22 | Roadmap created from the constitution interview. |
 | 2026-12-22 | Removed the accessibility audit feature (formerly P7.1) and its Definition of Done item at the owner's request; Phase 7 features renumbered. Per-feature WCAG 2.2 AA acceptance remains. |
 | 2026-12-22 | Processed user wishes W-001 to W-007: added requirements R-001 to R-038 and features P3.9 (shortcuts and settings transfer), P5.6 (first-launch choice and tips) and P6.3 (second public beta); P1.1, P2.1, P2.3 and P4.5 adjusted to match. |
+| 2026-12-23 | After the review of Phase 1, added acceptance criteria to P2.1 (`tests-passed` covers every job), P2.2 (one Typst version for app and pack tests) and P2.3 (message about a damaged settings file). |
