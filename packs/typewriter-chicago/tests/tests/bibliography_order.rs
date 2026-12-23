@@ -469,3 +469,19 @@ fn every_preposition_before_t_is_ignored_when_sorting() {
 
     assert_eq!(cite(&file, &body).entries(), expected);
 }
+
+/// Typst prints the prefix first here, so this only looks at the order.
+#[test]
+fn a_prefix_from_the_list_can_have_a_curly_apostrophe() {
+    let file = "@book{moss, author = {Moss, Kim}, title = {Een}, date = {2001}}
+      @book{oro, author = {Dell’ Oro, Jan}, title = {Twee}, date = {2001}}
+      @book{pot, author = {Pot, Li}, title = {Drie}, date = {2001}}";
+
+    let pdf = cite(file, "@pot @oro @moss");
+
+    let entries = pdf.entries();
+    assert_eq!(entries.len(), 3, "{entries:#?}");
+    for (entry, title) in entries.iter().zip(["Een.", "Twee.", "Drie."]) {
+        assert!(entry.ends_with(title), "{entries:#?}");
+    }
+}
