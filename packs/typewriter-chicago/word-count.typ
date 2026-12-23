@@ -26,9 +26,10 @@
   if type(it) != content or it.func() in left-out { return "" }
   if it.func() == smartquote { return "'" }
   if it.has("text") { return it.text }
-  let parts = it.fields().values().map(plain).join(default: "")
   // A box with a width is a column
-  if it.func() in inline and it.at("width", default: auto) == auto { parts } else { " " + parts + " " }
+  let is-inline = it.func() in inline and it.at("width", default: auto) == auto
+  let parts = it.fields().values().map(plain)
+  if is-inline { parts.join(default: "") } else { " " + parts.join(" ", default: "") + " " }
 }
 
 /// The number of words in `body`: pieces between spaces with a letter or digit.
