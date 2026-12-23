@@ -81,3 +81,21 @@ fn the_words_in_a_box_count_but_not_its_title_and_source_line() {
 
     assert_eq!(count(&render("", body)), 2 + 4 + 2 + 3);
 }
+
+#[test]
+fn markup_inside_a_word_does_not_split_it() {
+    let markup = [
+        "strong",
+        "emph",
+        "underline",
+        "highlight",
+        "smallcaps",
+        "text(red)",
+        "link(\"https://example.org\")",
+    ];
+    for function in markup {
+        let pdf = render("", &format!("Twee #{function}[woor]den."));
+
+        assert_eq!(count(&pdf), 2, "{function}");
+    }
+}
