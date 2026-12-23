@@ -614,3 +614,26 @@ e:\n  type: thesis\n  author: 'Ee, B.'\n  title: Rails\n  genre: PhD diss.\n  {r
     ];
     assert_eq!(pdf.entries(), expected);
 }
+
+/// The template marks "'t" after a comma as a prefix, also outside names.
+/// `assert_contains` ignores spaces, so this compares whole entries.
+#[test]
+fn a_comma_before_t_keeps_its_space_in_every_field() {
+    let file = "@book{book, author = {Moss, Kim}, title = {Een dag, in 't bos, met kinderen},
+        date = {2001}, location = {Leiden}, publisher = {Smit, 't Hert, Zoon},
+        note = {Lezing, in 't Engels, in Utrecht}}
+      @article{article, author = {Moss, Kim}, title = {Water}, date = {2002},
+        journaltitle = {Land, 't Zand, Lucht}}
+      @book{title, title = {Een nacht, in 't bos, alleen}, date = {2003}}";
+
+    let pdf = cite(file, "@title, @book, @article");
+
+    let expected = [
+        "Moss, Kim. 2001. Een dag, in ’t bos, met kinderen. Leiden: Smit, ’t Hert, Zoon. \
+         Lezing, in ’t Engels, in Utrecht.",
+        "———. 2002. “Water.” Land, ’t Zand, Lucht.",
+        "Een nacht, in ’t bos, alleen. 2003.",
+    ];
+    assert_eq!(pdf.entries(), expected);
+    assert!(pdf.text().contains("(Een nacht, in ’t bos, alleen 2003)"));
+}
