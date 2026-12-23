@@ -343,3 +343,15 @@ fn a_citation_next_to_only_a_name_keeps_its_parentheses() {
         pdf.assert_contains(&line);
     }
 }
+
+#[test]
+fn an_author_in_the_sentence_without_a_year_has_no_empty_parentheses() {
+    let file = "@book{loos, author = {Loos, Eva}, title = {Salt}}";
+
+    let pdf = cite(
+        file,
+        "A #cite(<loos>, form: \"prose\") b. C #cite(<loos>, form: \"author\") d.",
+    );
+
+    pdf.assert_contains("A Loos b. C Loos d.");
+}
