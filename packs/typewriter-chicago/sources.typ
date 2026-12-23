@@ -260,7 +260,8 @@
   if type(value) == array { return value.map(with-prefix-fields) }
   if type(value) != dictionary { return value }
   for (name, part) in value {
-    value.at(name) = if name not in ("author", "editor", "names") {
+    // A dictionary is a work with this key, or a person with fields
+    value.at(name) = if name not in ("author", "editor", "names") or type(part) == dictionary {
       with-prefix-fields(part)
     } else if type(part) == array {
       part.map(with-prefix-field)
