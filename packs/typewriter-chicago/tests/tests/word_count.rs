@@ -129,3 +129,10 @@ fn boxes_with_a_width_are_not_part_of_one_word() {
 fn a_term_is_not_part_of_the_first_word_of_its_description() {
     assert_eq!(count(&render("", "/ Etnografie: beschrijving")), 2);
 }
+
+#[test]
+fn the_source_of_a_quotation_is_not_part_of_its_first_word() {
+    let quotation = "#quote(block: true, attribution: [Jan Smit])[Een lang citaat]";
+
+    assert_eq!(count(&render("", quotation)), 5);
+}
