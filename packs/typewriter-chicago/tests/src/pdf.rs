@@ -78,9 +78,10 @@ impl Pdf {
         );
     }
 
-    /// Whether `unwanted` is nowhere in the text.
+    /// Whether `unwanted` is nowhere in the text, also with other white space.
     pub fn lacks(&self, unwanted: &str) -> bool {
-        !self.contains(unwanted)
+        let squeeze = |text: &str| text.split_whitespace().collect::<String>();
+        !squeeze(&self.text()).contains(&squeeze(unwanted))
     }
 
     /// The entries of an English bibliography, without the space of its line
