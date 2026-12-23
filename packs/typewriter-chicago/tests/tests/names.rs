@@ -426,3 +426,13 @@ fn a_name_with_a_straight_or_curly_apostrophe_is_the_same_name() {
     pdf.assert_contains("(K. O’Brien 2001a), (K. O’Brien 2001b), (L. O’Brien 2001)");
     pdf.assert_contains("O’Brien, Kim. 2001a. Aa. ———. 2001b. Bb. O’Brien, Li. 2001. Cc.");
 }
+
+#[test]
+fn an_editor_with_t_in_the_name_has_a_curly_apostrophe() {
+    let file = "@book{a, author = {Moss, Kim}, editor = {Van 't Hof, Jan}, title = {Aa}, date = {2001}}";
+    let yaml = "a: { type: book, title: Aa, date: 2001, author: 'Moss, Kim', editor: \"Van 't Hof, Jan\" }";
+
+    for pdf in [cite(file, "@a"), cite_yaml(yaml, "@a")] {
+        pdf.assert_contains("Moss, Kim. 2001. Aa. Edited by Jan Van ’t Hof.");
+    }
+}
