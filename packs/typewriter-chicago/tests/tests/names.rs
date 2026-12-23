@@ -454,6 +454,14 @@ const INITIALS: &str = "@book{a, author = {King, Martin Luther}, title = {Aa}, d
   @book{d, author = {de King, Anna Maria Bo}, title = {Dd}, date = {1964}}";
 
 #[test]
+fn initials_have_a_space_between_them() {
+    let pdf = cite(INITIALS, "@a, @b. #cite(<d>, form: \"prose\"), @c.");
+
+    pdf.assert_contains("(M. L. King 1961),");
+    pdf.assert_contains("A. M. B. de King (1964), (J.-P. F. de King 1963).");
+}
+
+#[test]
 fn initials_of_a_hyphenated_name_keep_the_hyphen_without_a_space() {
     let pdf = cite(INITIALS, "@a, @b");
 
