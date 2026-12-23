@@ -116,3 +116,11 @@ fn a_raised_or_lowered_part_does_not_split_a_word() {
 fn a_box_in_the_line_does_not_split_a_word() {
     assert_eq!(count(&render("", "Zie #box[oud]e huis.")), 3);
 }
+
+/// Such boxes stand next to each other as columns.
+#[test]
+fn boxes_with_a_width_are_not_part_of_one_word() {
+    let columns = "#box(width: 40%)[Links]#box(width: 40%)[Rechts]";
+
+    assert_eq!(count(&render("", columns)), 2);
+}
