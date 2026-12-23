@@ -189,6 +189,10 @@ The bibliography is sorted by surname without its prefix. An article such as
 count either. A mistake in the file, or an entry without any name or title, gives
 an error that names the entry.
 
+Type a name with a prefix as `Van 't Hof, Kim`, with the surname first. In
+`Kim Van 't Hof`, Typst takes a prefix with a capital as part of the first name.
+If you split a name into fields in a `.yml` file, `Van 't` goes in `prefix`.
+
 ## Quotations and illustrations
 
 ```typ
