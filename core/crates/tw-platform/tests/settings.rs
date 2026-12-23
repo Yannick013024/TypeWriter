@@ -183,6 +183,24 @@ fn a_shortcut_can_be_saved_when_shortcuts_is_not_a_table() {
 }
 
 #[test]
+fn a_new_shortcut_keeps_the_others_in_an_inline_table() {
+    let dir = TempDir::new();
+    let path = dir.path().join("settings.toml");
+    fs::write(&path, "shortcuts = { \"file.save\" = \"Ctrl+S\" }\n").unwrap();
+
+    settings::update(dir.path(), |settings| {
+        settings
+            .shortcuts
+            .insert("file.export".into(), "Ctrl+E".into());
+    })
+    .unwrap();
+
+    let saved = settings::load(dir.path()).settings.shortcuts;
+    let expected = [("file.export", "Ctrl+E"), ("file.save", "Ctrl+S")];
+    assert_eq!(saved, expected.map(|(k, v)| (k.into(), v.into())).into());
+}
+
+#[test]
 fn a_file_that_is_not_toml_is_set_aside() {
     // Broken syntax, and bytes that are not even text
     for damaged in [&b"theme = "[..], &b"\xff\xfe\x00"[..]] {
