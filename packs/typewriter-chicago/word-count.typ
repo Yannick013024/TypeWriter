@@ -9,7 +9,7 @@
 #let left-out = (table, grid, figure, cite, ref, bibliography, outline, math.equation, metadata)
 
 /// Elements that can be part of a word, as in "#strong[woor]den".
-#let inline = (sequence, styled, strong, emph, underline, highlight, smallcaps, link)
+#let inline = (sequence, styled, strong, emph, underline, highlight, smallcaps, link, super, sub)
 
 /// The frame with the text of a box, without the title and the source line.
 #let frame-of(box) = {
