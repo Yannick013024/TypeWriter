@@ -303,3 +303,23 @@ fn a_prefix_with_a_curly_apostrophe_is_ignored_when_sorting() {
         assert!(entry.ends_with(title), "{entries:#?}");
     }
 }
+
+#[test]
+fn a_preposition_with_a_capital_before_t_is_part_of_the_prefix() {
+    let file = "@book{a, author = {Adams, A.}, title = {T}, date = {2001}}
+      @book{hof, author = {Van 't Hof, Kim}, title = {T}, date = {2001}}
+      @book{moss, author = {Moss, Kim}, title = {T}, date = {2001}}
+      @book{veld, author = {In 't Veld, Roel}, title = {T}, date = {2001}}
+      @book{zeeman, author = {Zeeman, D.}, title = {T}, date = {2001}}";
+
+    let pdf = cite(file, "@zeeman @veld @moss @hof @a");
+
+    let expected = [
+        "Adams, A. 2001. T.",
+        "Hof, Kim Van ’t. 2001. T.",
+        "Moss, Kim. 2001. T.",
+        "Veld, Roel In ’t. 2001. T.",
+        "Zeeman, D. 2001. T.",
+    ];
+    assert_eq!(pdf.entries(), expected);
+}
