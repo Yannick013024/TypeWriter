@@ -3,7 +3,11 @@
 A free, open-source Typst editor for macOS and Linux that helps students and
 academics follow their style guide.
 
-TypeWriter is in early development. There is nothing to download yet.
+TypeWriter is in early development. There is no app to download yet.
+
+You can already use its template for essays and theses in the Chicago
+author-date style:
+[write your first essay](packs/typewriter-chicago/README.md#write-your-first-essay).
 
 ## Development
 

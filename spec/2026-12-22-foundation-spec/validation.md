@@ -50,7 +50,7 @@ The citation tests matter most: that code is new, and a mistake is hard to spot 
 3. Close the app. In Finder choose Go → Go to Folder and enter `~/Library/Application Support/io.github.Yannick013024.TypeWriter`. You should see `settings.toml`.
 4. Open the pull request on GitHub, go to the test run and view the two Linux screenshots. You should see the same window.
 5. Open `branding/` and view the 16 px icon. You should still be able to read the T.
-6. Follow the pack's README to make a short essay and a thesis with the Typst CLI. Open both PDFs next to the reference guide and go through `docs/chicago-conformance-checklist.md`.
+6. Follow [Write your first essay](../../packs/typewriter-chicago/README.md#write-your-first-essay) to make a short essay and a thesis with the Typst CLI. Open both PDFs next to the reference guide and go through `docs/chicago-conformance-checklist.md`.
 7. Check in those PDFs that the font is Times New Roman (Preview: Tools → Show Inspector, or compare it with a Word document).
 8. Check five references in the PDF against the examples in the guide.
 
@@ -159,7 +159,7 @@ This cleanup had no independent review.
 
 ### Not tested
 
-- The real Times New Roman (the tests use the bundled fonts), online editors, and other versions of Typst.
+- Online editors and other versions of Typst. The automated tests use the bundled fonts; with the real Times New Roman, only one short essay was compiled by hand.
 - Original exports of Zotero, Mendeley and JabRef; the reviewer wrote files in their style.
 - The manual checks above. They belong to the programmer.
 

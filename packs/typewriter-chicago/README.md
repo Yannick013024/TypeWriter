@@ -10,6 +10,82 @@ other tool that uses Typst. It was tested with Typst 0.15.1.
 
 The default language is Dutch. Use `lang: "en"` for English.
 
+## Write your first essay
+
+You need [Typst](https://github.com/typst/typst#installation) and a text editor,
+such as VS Code. The commands are for the Terminal on macOS. On Linux, use the
+folder from the table under [Use it in other Typst tools](#use-it-in-other-typst-tools).
+
+**1. Install the template, once.** Run this in the folder of the TypeWriter
+project. Run it again to update the template.
+
+```sh
+mkdir -p "$HOME/Library/Application Support/typst/packages/local/typewriter-chicago/1.0.0"
+rsync -a --delete --exclude tests packs/typewriter-chicago/ "$HOME/Library/Application Support/typst/packages/local/typewriter-chicago/1.0.0/"
+```
+
+**2. Make the essay.** This creates a folder `my-essay` in your documents.
+
+```sh
+cd ~/Documents
+typst init @local/typewriter-chicago:1.0.0 my-essay
+```
+
+In that folder, `short-essay.typ` is your essay and `references.bib` holds your
+sources. `thesis.typ` is the start of a thesis; you can delete it.
+
+**3. See the PDF while you write.** This opens the PDF and updates it every time
+you save. Press Control-C to stop.
+
+```sh
+typst watch my-essay/short-essay.typ --open
+```
+
+Typst warns about `unknown font family` for TeX Gyre Termes and Liberation Serif.
+That is fine: they are only used on computers without Times New Roman.
+
+**4. Fill in the title page.** Open `short-essay.typ` in your editor and change
+the text between the square brackets. Remove a line that you don't need, such as
+`subtitle`. Add `lang: "en",` for an essay in English.
+
+**5. Write.** Replace the example text with your own:
+
+```typ
+= Introduction
+
+A blank line starts a new paragraph.
+
+This is the second paragraph, with *bold* and _italic_ words. A footnote goes
+right after the word.#footnote[Like this one.]
+
+= Eating together
+
+Pollan calls this #quote[a short quotation] @pollan[99-100].
+```
+
+`=` makes a heading and `==` a smaller one.
+
+**6. Add your sources.** Every source is an entry in `references.bib`. In Google
+Scholar, choose Cite and then BibTeX, and copy the text into the file. You can
+also type an entry yourself:
+
+```bib
+@book{okely,
+  author    = {Okely, Judith},
+  date      = {1983},
+  title     = {The Traveller-Gypsies},
+  publisher = {Cambridge University Press},
+  location  = {Cambridge},
+}
+```
+
+The word after the first brace is the name of the source. Type `@okely` in your
+essay to cite it, or `@okely[80-86]` with pages. The bibliography follows by
+itself and only lists the sources that you cite. Keep the last line of
+`short-essay.typ`, which makes it. [Citations](#citations) shows all other forms.
+
+**7. Hand it in.** The finished PDF is `my-essay/short-essay.pdf`.
+
 ## Use it in other Typst tools
 
 1. Copy this folder to the folder for local Typst packages, as
