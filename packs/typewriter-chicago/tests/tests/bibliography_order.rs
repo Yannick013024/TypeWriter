@@ -1,7 +1,7 @@
 //! The order and layout of the bibliography, and the 3-em dash (P1.3).
 
 use typewriter_chicago_tests::samples::{KELLY, KONING, OKELY};
-use typewriter_chicago_tests::{assert_close, cite, cite_with};
+use typewriter_chicago_tests::{assert_close, cite, cite_with, cite_yaml};
 
 #[test]
 fn the_bibliography_ignores_a_surname_prefix_when_sorting() {
@@ -356,4 +356,26 @@ fn a_prefix_inside_the_braces_of_a_surname_is_ignored_when_sorting() {
         "Bb Smit, Kim van ’t. 2001. T.",
     ];
     assert_eq!(pdf.entries(), expected);
+}
+
+#[test]
+fn a_prefix_with_t_in_a_yaml_file_is_ignored_when_sorting() {
+    let file = "a: { type: book, title: T, date: 2001, author: \"Van 't Aa, Kim\" }
+b: { type: book, title: T, date: 2001, author: ['’t Bb, Jr., Kim', \"In 't Veld, Roel\"] }
+c: { type: book, title: T, date: 2001, affiliated: { role: translator, names: \"Op 't Cc, Kim\" } }
+d: { type: chapter, title: T, date: 2001, parent: { title: B, editor: \"Van 't Dd, Kim\" } }";
+
+    let pdf = cite_yaml(file, "@a @b @c @d");
+
+    let entries = pdf.entries();
+    let expected = [
+        "Aa, Kim Van ’t. 2001.",
+        "Bb, Kim ’t, Jr., and Roel In ’t Veld. 2001.",
+        "Cc, Kim Op ’t, trans. 2001.",
+        "Dd, Kim Van ’t, ed. 2001.",
+    ];
+    assert_eq!(entries.len(), expected.len(), "{entries:#?}");
+    for (entry, names) in entries.iter().zip(expected) {
+        assert!(entry.starts_with(names), "{names} in {entries:#?}");
+    }
 }
