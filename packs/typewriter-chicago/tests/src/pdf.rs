@@ -340,6 +340,21 @@ mod tests {
     }
 
     #[test]
+    fn a_missing_or_extra_space_is_seen() {
+        let accepted: Vec<_> = [
+            ("(M.L. King 1967)", "(M. L. King 1967)"),
+            ("(M. L. King 1967)", "(M.L. King 1967)"),
+            ("(Moss 2011 )", "(Moss 2011)"),
+            ("(Moss 2011)(Hof 2012)", "(Moss 2011) (Hof 2012)"),
+        ]
+        .into_iter()
+        .filter(|(text, expected)| pdf_with(&[text]).contains(expected))
+        .collect();
+
+        assert_eq!(accepted, []);
+    }
+
+    #[test]
     fn an_entry_continues_on_indented_lines_and_the_next_page() {
         let line = |page, left, top, text: &str| Line {
             page,
