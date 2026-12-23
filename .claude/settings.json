@@ -1,5 +1,8 @@
 {
   "permissions": {
+    "deny": [
+      "Bash(gh repo delete *)"
+    ],
     "ask": [
       "Bash(git pull *main*)",
       "Bash(git merge *main*)",
@@ -8,11 +11,7 @@
       "Bash(git switch main*)",
       "Bash(git checkout main*)",
       "Bash(gh pr merge *)",
-      "Bash(gh api *)",
       "Bash(gh repo edit *)"
-    ],
-    "deny": [
-      "Bash(gh repo delete *)"
     ]
   }
 }
