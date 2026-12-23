@@ -19,12 +19,8 @@ jobs:
       - uses: ./.github/actions/setup
       - run: just lint
 
-  test:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, macos-15]
-    runs-on: ${{ matrix.os }}
+  test-linux:
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,13 +48,15 @@ jobs:
           name: screenshot-${{ matrix.display }}
           path: ${{ runner.temp }}/${{ matrix.display }}.png
 
-  start-macos:
+  # One job for everything on macOS, because GitHub often has no machine for it
+  macos:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+      - run: just test
       - run: just e2e
 
   # Only the Typst CLI, the pack and its fonts: the pack must work without
@@ -79,14 +77,16 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends poppler-utils
       - run: just pack-test
 
-  # The required check for merging: green only if every other job is
+  # The required check for merging: green only if every other job is, or if GitHub
+  # had no machine for macOS
   tests-passed:
     if: always()
-    needs: [lint, test, start-linux, start-macos, pack]
+    needs: [lint, test-linux, start-linux, macos, pack]
     runs-on: ubuntu-24.04
     steps:
-      - run: |
-          echo "$RESULTS"
-          jq --exit-status 'all(.[]; .result == "success")' <<<"$RESULTS"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/check-results.sh "$RESULTS"
         env:
           RESULTS: ${{ toJSON(needs) }}

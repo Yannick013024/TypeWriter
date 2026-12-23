@@ -35,7 +35,7 @@
 Requirements:
 
 - R-001 (technical): The project MUST run the full test suite on every pull request into developer and main.
-  Accepted when: a pull request with a failing test gets a red check, and one with only passing tests gets a green check.
+  Accepted when: a pull request with a failing test gets a red check, and one with only passing tests gets a green check. If GitHub has no macOS machine, the macOS tests may be skipped with a warning; they are then run on a Mac before merging.
 - R-002 (W-003): The TypeWriter Chicago pack MUST compile without TypeWriter.
   Accepted when: Typst CLI 0.15.1 compiles both variants on a machine without TypeWriter.
 - R-003 (technical): The repository MUST NOT contain CAOS or Radboud names outside `spec/`.
@@ -102,11 +102,12 @@ Requirements:
 - **Status:** todo
 - **Delivers:** The minimal test workflow from P1.1 extended into `.github/workflows/ci.yml`, running lint, core tests with coverage gate, app tests with coverage gate and goldens, end-to-end test harness on Linux (xvfb) and macOS, the benchmark job skeleton, build artifacts, `cargo deny`, and Dependabot.
 - **Acceptance criteria:**
-  - [ ] Every pull request runs the Linux jobs (`ubuntu-24.04`) of `lint`, `test-core`, `test-app`, `e2e-linux` and `build`. Pull requests into `developer` and `main` also run the macOS jobs (`macos-15`) of `e2e-macos` and `build`, and `tests-passed` fails there if a macOS job did not succeed. All jobs pass on `developer`.
+  - [ ] Every pull request runs the Linux jobs (`ubuntu-24.04`) of `lint`, `test-core`, `test-app`, `e2e-linux` and `build`. Pull requests into `developer` and `main` also run one macOS job, `macos`, with the core, app and `e2e` tests and the macOS build. `tests-passed` fails there if the macOS job did not succeed, except when GitHub had no machine for it: then it passes with a warning. All jobs pass on `developer`.
+  - [ ] The macOS job runs on `macos-26`, because GitHub starts phasing out `macos-15` on 2 August 2027. The app still supports macOS 14.
   - [ ] A pull request with Rust line coverage below 80% or Flutter coverage below 70% fails CI (demonstrated with a test PR).
   - [ ] A pull request with out-of-date generated bindings, a clippy warning, a formatting error or a denied licence fails CI.
   - [ ] `lint` fails if a job in `ci.yml` is missing from the `needs` list of `tests-passed`, the only check that merging requires (demonstrated with a test PR).
-  - [ ] An example integration test (app launches, window title visible) runs in both `e2e` jobs.
+  - [ ] An example integration test (app launches, window title visible) runs in `e2e-linux` and `macos`.
   - [ ] `build` uploads a macOS `.app` and a Flatpak bundle as workflow artifacts.
   - [ ] `.github/dependabot.yml` covers Cargo, pub and GitHub Actions weekly.
 
@@ -578,3 +579,4 @@ The project is done when every box below is checked. Each item can be verified b
 | 2026-12-22 | Processed user wishes W-001 to W-007: added requirements R-001 to R-038 and features P3.9 (shortcuts and settings transfer), P5.6 (first-launch choice and tips) and P6.3 (second public beta); P1.1, P2.1, P2.3 and P4.5 adjusted to match. |
 | 2026-12-23 | After the review of Phase 1, added acceptance criteria to P2.1 (`tests-passed` covers every job), P2.2 (one Typst version for app and pack tests) and P2.3 (message about a damaged settings file). |
 | 2026-12-23 | Phase 1 done. P1.3: dropped the rule against an indent at the top of a page, which was unstable in Typst. P2.1: macOS jobs run only on pull requests into `developer` and `main`. The benchmark document has sources and citations. |
+| 2026-12-23 | R-001 and P2.1: one macOS job instead of two, on `macos-26` from Phase 2. It may be skipped with a warning when GitHub has no machine, because that blocked merging for hours. |
