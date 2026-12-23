@@ -18,7 +18,7 @@
 #let title-page(title, subtitle, author, student-number, words, invisible) = page(numbering: none, align(center + horizon, {
   invisible
   text(20pt, strong(title))
-  if subtitle != none { parbreak() + text(16pt, subtitle) }
+  if subtitle not in empty { parbreak() + text(16pt, subtitle) }
   parbreak() + author
   if student-number not in empty [#parbreak() #translate(nl: "Studentnummer", en: "Student number"): #student-number]
   [#parbreak() #translate(nl: "Aantal woorden", en: "Word count"): #words]
