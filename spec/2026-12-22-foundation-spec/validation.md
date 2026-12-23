@@ -73,7 +73,7 @@ The citation tests matter most: that code is new, and a mistake is hard to spot 
 - [x] The review has no blocking findings
 - [x] The programmer chose the logo and approved the brand colour
 - [x] Every checklist item is linked to a check or listed as a known deviation
-- [ ] The programmer did the manual checks
+- [x] The programmer did the manual checks
 
 ## Results
 
@@ -143,16 +143,16 @@ The programmer asked whether the helpers of the pack tests were structured well,
 
 This cleanup had no independent review.
 
-### Manual checks 6, 7 and 8, done by Claude
+### Manual checks
 
-On 2026-12-23 the programmer asked Claude to do check 6. Claude made a short essay and a thesis with the installed template and the real Times New Roman, with 14 of the guide's own example references, and compared them with the guide.
+The programmer went through all eight checks and approved them on 2026-12-23.
+
+Before that, the programmer asked Claude to do check 6. Claude made a short essay and a thesis with the installed template and the real Times New Roman, with 14 of the guide's own example references, and compared them with the guide.
 
 - Check 6: the layout of both variants follows the checklist, apart from deviation 1. It is visible in the thesis: a paragraph at the top of page 6 is indented.
 - Check 7: the font in the PDFs is Times New Roman.
 - Check 8: 13 of the 14 references match the guide. The other one has the pages 403–5 where the guide has 403–405; this is choice 7 in the checklist.
 - Page numbers in a citation appear as the writer types them. The guide itself uses both 242–55 and 113–114.
-
-Checks 1 to 5 are still for the programmer.
 
 ### Known limits
 
@@ -172,7 +172,6 @@ Checks 1 to 5 are still for the programmer.
 
 - Online editors and other versions of Typst. The automated tests use the bundled fonts; the real Times New Roman was only checked by hand.
 - Original exports of Zotero, Mendeley and JabRef; the reviewer wrote files in their style.
-- Manual checks 1 to 5. They belong to the programmer.
 
 ### TDD evidence
 
