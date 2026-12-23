@@ -288,3 +288,41 @@ fn a_name_in_the_sentence_stays_outside_the_parentheses_next_to_it() {
     pdf.assert_contains("A (Moss 2011) The Guardian (2016) (Moss 2011) b.");
     pdf.assert_contains("C (Moss 2011) The Guardian (Moss 2011) d.");
 }
+
+/// Works that are named by an author, an editor, a translator and a newspaper.
+const NAMED: &str = "@book{author, author = {Clifford, James}, title = {Routes}, date = {1997}}
+@book{editor, editor = {Marcus, George}, title = {Fieldwork}, date = {1998}}
+@book{translator, translator = {Vos, Ina}, title = {Salt}, date = {1999}}
+@article{paper, title = {Births}, journaltitle = {The Guardian}, date = {2016}}
+@book{moss, author = {Moss, Kim}, title = {Water}, date = {2011}}";
+
+const NAMES: [(&str, &str, &str); 4] = [
+    ("author", "Clifford", "1997"),
+    ("editor", "Marcus", "1998"),
+    ("translator", "Vos", "1999"),
+    ("paper", "The Guardian", "2016"),
+];
+
+#[test]
+fn a_citation_next_to_any_name_in_the_sentence_keeps_its_parentheses() {
+    let mut body = String::new();
+    let mut expected = Vec::new();
+    for (key, name, year) in NAMES {
+        let prose = format!("#cite(<{key}>, form: \"prose\")");
+        let pages = format!("#cite(<{key}>, form: \"prose\", supplement: [3-5])");
+        body += &format!("A {prose} @moss b. C @moss {prose} d.\n\n");
+        body += &format!("E {pages} @moss[7] f. G @moss[7] {pages} h.\n\n");
+        expected.push(format!(
+            "A {name} ({year}) (Moss 2011) b. C (Moss 2011) {name} ({year}) d."
+        ));
+        expected.push(format!(
+            "E {name} ({year}, 3–5) (Moss 2011, 7) f. G (Moss 2011, 7) {name} ({year}, 3–5) h."
+        ));
+    }
+
+    let pdf = cite(NAMED, &body);
+
+    for line in expected {
+        pdf.assert_contains(&line);
+    }
+}
