@@ -148,3 +148,8 @@ fn the_word_for_a_heading_in_references_does_not_count() {
 
     assert_eq!(count(&render("", heading)), 1);
 }
+
+#[test]
+fn a_number_counts_as_a_word() {
+    assert_eq!(count(&render("", "In 2016 kwam")), 3);
+}
