@@ -2,8 +2,10 @@
 //! series of citations (P1.3).
 //!
 //! `Series` types a random text and works out at the same time what must be
-//! printed. Its rules come from the specification and the conformance checklist
-//! (C-06, choice 2, deviation 4), not from the code of the pack.
+//! printed. Its rules are those of the specification and the conformance checklist
+//! (C-06, choice 2, deviations 4 and 7). They were written without looking at the
+//! code of the pack. Those for names and for neighbours of names and invisible
+//! citations were corrected after seeing what the pack prints.
 
 use std::ops::Range;
 use std::thread;
@@ -95,7 +97,10 @@ impl Series {
         let (typed, shown) = self.sentence(0);
         match kind {
             1 => (format!("- {typed}"), format!("• {shown}")),
-            2 => (format!("1. {typed}"), format!("1. {shown}")),
+            2 => {
+                let number = 1 + self.pick(9);
+                (format!("{number}. {typed}"), format!("{number}. {shown}"))
+            }
             3 => (format!("= {typed}"), shown),
             4 => (format!("#quote(block: true)[{typed}]"), shown),
             5 => {
@@ -110,7 +115,9 @@ impl Series {
     }
 
     /// Words with citations and other elements in between. `depth` counts the
-    /// elements around it; at 2 there are only citations.
+    /// elements around it; at 2 there are only citations. It never starts or ends with
+    /// a citation, because next to one outside the element the pack has the
+    /// exceptions of deviation 6.
     fn sentence(&mut self, depth: usize) -> Text {
         let mut source = format!("w{}", self.next_number());
         let mut printed = source.clone();
@@ -250,35 +257,61 @@ impl Series {
     }
 }
 
-/// Compiles the series with these seeds and compares every one.
-fn check(seeds: Range<usize>) {
+/// The printed text of the series with these seeds, or the messages of Typst.
+fn print(seeds: Range<usize>) -> Result<Vec<String>, String> {
     // Every series has a page of its own, large enough for all its lines
     let mut body = "#set page(width: 100cm, height: 100cm)\n".to_string();
     for seed in seeds.clone() {
         let (source, _) = Series::text(seed);
         body += &format!("#counter(footnote).update(0)\n{source}\n\n#pagebreak()\n");
     }
+    // The letters in 1983a and 1983b need both works, also for a single series
+    body += "@markets @gypsies\n\n";
     body += "#bibliography(read(\"references.bib\", encoding: none))";
     let pdf = Project::new()
         .file("references.bib", ENTRIES)
-        .render("", &body);
+        .try_render("", &body)?;
+
+    let text = |page| {
+        let lines: Vec<_> = pdf.body(page).iter().map(|line| &*line.text).collect();
+        lines.join(" ")
+    };
+    // The title is on page 1
+    Ok((2..).take(seeds.len()).map(text).collect())
+}
+
+/// Compiles the series with these seeds and compares every one.
+fn check(seeds: Range<usize>) {
+    let together = print(seeds.clone());
+    let error = together.as_ref().err().cloned();
+    // One by one if Typst stops, to find out at which series
+    let printed = together.unwrap_or_else(|_| {
+        let one_by_one = seeds.clone().map(|seed| print(seed..seed + 1));
+        one_by_one
+            .map(|printed| printed.map_or_else(|messages| messages, |texts| texts.concat()))
+            .collect()
+    });
 
     let mut failures = Vec::new();
-    // The title is on page 1
-    for (page, seed) in (2..).zip(seeds) {
-        let (source, printed) = Series::text(seed);
-        let expected: Vec<_> = printed.split_whitespace().collect();
-        let lines: Vec<_> = pdf.body(page).iter().map(|line| &*line.text).collect();
-        let (expected, actual) = (expected.join(" "), lines.join(" "));
+    for (seed, actual) in seeds.zip(printed) {
+        let (source, expected) = Series::text(seed);
+        let expected = expected.split_whitespace().collect::<Vec<_>>().join(" ");
         if expected != actual {
-            failures.push(format!(
-                "seed {seed}:\n{source}\n\nexpected: {expected}\n\nactual: {actual}"
-            ));
+            failures.push((source, seed, expected, actual));
         }
     }
     // The shortest one is the easiest to turn into a test of its own
-    if let Some(shortest) = failures.iter().min_by_key(|failure| failure.len()) {
-        panic!("{} series differ, such as {shortest}", failures.len());
+    if let Some((source, seed, expected, actual)) =
+        failures.iter().min_by_key(|(source, ..)| source.len())
+    {
+        panic!(
+            "{} series differ, such as seed {seed}:\n{source}\n\nexpected: {expected}\n\n\
+             actual: {actual}",
+            failures.len()
+        );
+    }
+    if let Some(error) = error {
+        panic!("only together these series give: {error}");
     }
 }
 

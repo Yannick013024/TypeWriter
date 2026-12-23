@@ -66,6 +66,14 @@ impl Project {
     /// Compiles a document and gives the error message if that fails. Panics on
     /// a warning, such as a layout that does not converge.
     pub fn try_compile(&self, document: &str) -> Result<PathBuf, String> {
+        let (path, warning) = self.compile(document)?;
+        assert!(warning.is_none(), "{}", warning.unwrap());
+        Ok(path)
+    }
+
+    /// Compiles a document and gives the PDF and the messages of Typst if there is
+    /// an unexpected warning, or else the error message.
+    fn compile(&self, document: &str) -> Result<(PathBuf, Option<String>), String> {
         fs::write(self.dir.join("main.typ"), document).unwrap();
         let output = self.typst(&["compile", "main.typ", "main.pdf"]);
         let messages = String::from_utf8(output.stderr).unwrap();
@@ -73,25 +81,30 @@ impl Project {
             return Err(messages);
         }
         // The bundled fonts replace this one, so its absence is expected
-        let unexpected = messages
+        let is_unexpected = messages
             .split("warning: ")
             .skip(1)
-            .find(|warning| !warning.starts_with("unknown font family: times new roman"));
-        assert!(unexpected.is_none(), "{messages}");
-        Ok(self.dir.join("main.pdf"))
+            .any(|warning| !warning.starts_with("unknown font family: times new roman"));
+        Ok((self.dir.join("main.pdf"), is_unexpected.then_some(messages)))
     }
 
     /// Compiles `body` with the template and gives the contents of the PDF.
     /// `arguments` come after a title and an author.
     pub fn render(&self, arguments: &str, body: &str) -> Pdf {
+        self.try_render(arguments, body)
+            .unwrap_or_else(|messages| panic!("{messages}"))
+    }
+
+    /// Like `render`, but gives the messages of Typst after an error or a warning.
+    pub fn try_render(&self, arguments: &str, body: &str) -> Result<Pdf, String> {
         let document = format!(
             "#import \"@local/typewriter-chicago:1.0.0\": *\n\
              #show: chicago.with(title: [Reizen en regels], author: [Sam Voorbeeld], {arguments})\n\
              {body}"
         );
-        match self.try_compile(&document) {
-            Ok(path) => Pdf::read(&path),
-            Err(error) => panic!("{error}"),
+        match self.compile(&document)? {
+            (path, None) => Ok(Pdf::read(&path)),
+            (_, Some(messages)) => Err(messages),
         }
     }
 }
