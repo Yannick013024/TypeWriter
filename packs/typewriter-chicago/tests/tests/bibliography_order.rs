@@ -408,3 +408,15 @@ fn a_prefix_with_a_tie_before_t_is_ignored_when_sorting() {
     let expected = ["Hof, Kim Van ’t. 2001. T.", "Moss, Kim. 2001. T."];
     assert_eq!(pdf.entries(), expected);
 }
+
+#[test]
+fn a_work_in_a_yaml_file_can_have_the_key_author() {
+    for key in ["author", "editor", "names"] {
+        let file =
+            format!("{key}: {{ type: book, title: T, date: 2001, author: \"Van 't Hof, Kim\" }}");
+
+        let pdf = cite_yaml(&file, &format!("@{key}"));
+
+        assert_eq!(pdf.entries(), ["Hof, Kim Van ’t. 2001. T."], "{key}");
+    }
+}
