@@ -74,7 +74,7 @@ The guide's advice on writing style and argument is not part of this list.
 |---|---|---|
 | C-01 | Does a citation give surname, year and, after a comma, the pages, all in parentheses? | `source_types::book_in_the_text` |
 | C-02 | Are several works in one citation separated by a semicolon and a space? | `source_types::book_in_the_text`, `names::authors_with_the_same_surname_get_initials` |
-| C-03 | Can the author be named in the sentence, with year and pages in parentheses? | `ibid::a_repeated_citation_with_the_name_in_the_sentence_becomes_ibid`, `names::a_name_that_stands_in_for_an_author_can_be_in_the_sentence` |
+| C-03 | Can the author be named in the sentence, with year and pages in parentheses? | `ibid::a_repeated_citation_with_the_name_in_the_sentence_becomes_ibid`, `names::a_name_that_stands_in_for_an_author_can_be_in_the_sentence`, `names::a_citation_next_to_any_name_in_the_sentence_keeps_its_parentheses`, `names::a_citation_next_to_only_a_name_keeps_its_parentheses`, `names::an_author_in_the_sentence_without_a_year_has_no_empty_parentheses`, `names::a_set_rule_can_put_every_name_in_the_sentence`, `names::a_name_in_the_sentence_ignores_the_form_in_a_set_rule`, `names::a_work_that_is_cited_only_inside_context_can_be_in_the_sentence` |
 | C-04 | Are two or three authors all named, with "and" or "en" before the last? | `names::two_authors`, `names::two_authors_in_dutch`, `names::four_authors_are_shortened_in_the_text_only` |
 | C-05 | Are four or more authors shortened to the first author and "et al."? | `names::four_authors_are_shortened_in_the_text_only`, `names::et_al_is_the_same_in_dutch` |
 | C-06 | Is a repeated citation of the same work shortened to "ibid.", with the pages if given? | `ibid::a_repeated_citation_becomes_ibid`, `ibid::next_to_another_citation_the_full_form_is_used`, `ibid::citations_in_a_footnote_follow_the_text`, `ibid::an_invisible_citation_breaks_the_chain`, `ibid::a_repeated_citation_with_the_name_in_the_sentence_becomes_ibid` |
@@ -153,10 +153,11 @@ The guide's advice on writing style and argument is not part of this list.
 3. **B-23, a classic in the text.** "(Malinowski 1989 [1922], 310)" is not
    possible, because Typst does not pass on the original year. The bibliography
    does show it, with `note = {(1922)}`.
-4. **C-06 and C-08, citations that the template can't read.** Inside `context`
+4. **C-03, C-06 and C-08, citations that the template can't read.** Inside `context`
    and `layout`, a citation is always complete, and so is the first one after it.
    A work that is cited only there gets no letter and comes at the end of the
-   bibliography.
+   bibliography. With its name in the sentence (C-03), it is joined with a
+   citation next to it, a missing year leaves "()", and a translator is not named.
 5. **B-06, formulas in a name.** A repeated author with a formula in the name is
    printed again instead of replaced by a dash.
 
