@@ -153,3 +153,10 @@ fn the_word_for_a_heading_in_references_does_not_count() {
 fn a_number_counts_as_a_word() {
     assert_eq!(count(&render("", "In 2016 kwam")), 3);
 }
+
+#[test]
+fn a_table_of_contents_with_a_title_of_the_writer_does_not_count() {
+    let body = "Twee woorden. #outline(title: [Mijn eigen inhoud])";
+
+    assert_eq!(count(&render("", body)), 2);
+}
