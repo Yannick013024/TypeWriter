@@ -445,3 +445,27 @@ fn an_organisation_with_van_t_in_a_yaml_file_keeps_its_name() {
     let expected = ["Moss, Kim. 2001. T.", "Van ’t Hoff Instituut. 2001. T."];
     assert_eq!(pdf.entries(), expected);
 }
+
+#[test]
+fn every_preposition_before_t_is_ignored_when_sorting() {
+    let prepositions = [
+        "Aan", "Bij", "In", "Onder", "Op", "Over", "Uit", "Van", "Voor",
+    ];
+    // The surnames are Mb, Mc and so on, between Ma and Mz
+    let mut file = String::from(
+        "@book{first, author = {Ma, Kim}, title = {T}, date = {2001}}
+         @book{last, author = {Mz, Kim}, title = {T}, date = {2001}}\n",
+    );
+    let mut body = String::from("@last @first ");
+    let mut expected = vec!["Ma, Kim. 2001. T.".to_owned()];
+    for (letter, preposition) in ('b'..).zip(prepositions) {
+        file += &format!(
+            "@book{{{letter}, author = {{{preposition} 't M{letter}, Kim}}, title = {{T}}, date = {{2001}}}}\n"
+        );
+        body += &format!("@{letter} ");
+        expected.push(format!("M{letter}, Kim {preposition} ’t. 2001. T."));
+    }
+    expected.push("Mz, Kim. 2001. T.".to_owned());
+
+    assert_eq!(cite(&file, &body).entries(), expected);
+}
