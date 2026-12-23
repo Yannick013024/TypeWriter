@@ -491,3 +491,13 @@ fn a_separate_prefix_with_t_of_an_editor_has_a_curly_apostrophe() {
         ["Moss, Kim. 2001. Aa. Edited by Jan van ’t Hof."; 4]
     );
 }
+
+#[test]
+fn a_separate_prefix_with_t_in_the_book_of_a_chapter_has_a_curly_apostrophe() {
+    let file = "@incollection{a, author = {Moss, Kim}, editor = {Jan van 't Hof and Li in 't Veld},
+        translator = {{Van 't} Aa, Bo}, booktitle = {Bb}, title = {Aa}, date = {2001}}";
+
+    cite(file, "@a").assert_contains(
+        "In Bb, edited by Jan van ’t Hof and Li in ’t Veld, translated by Bo Van ’t Aa.",
+    );
+}
