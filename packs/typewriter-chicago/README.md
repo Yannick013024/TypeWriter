@@ -224,8 +224,8 @@ first one ends the code.
 ## Word count
 
 The title page shows the number of words in the text, headings, footnotes and
-boxes. Titles and source lines of illustrations, tables, citations and the
-bibliography don't count. An editor can pass its own count with
+boxes. Titles and source lines of illustrations, sources of quotations, tables,
+citations and the bibliography don't count. An editor can pass its own count with
 `--input wordcount=1234`.
 
 ## Limits

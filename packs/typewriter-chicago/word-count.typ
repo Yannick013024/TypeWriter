@@ -27,8 +27,9 @@
   if it.has("text") { return it.text }
   // A box with a width is a column
   let is-inline = it.func() in inline and it.at("width", default: auto) == auto
-  // The supplement of a heading is only printed in references to it
-  let fields = it.fields().pairs().filter(((name, _)) => name != "supplement")
+  // The supplement of a heading is only printed in references to it, and the
+  // attribution is the source of a quotation
+  let fields = it.fields().pairs().filter(((name, _)) => name not in ("supplement", "attribution"))
   let parts = fields.map(((_, part)) => part).flatten().map(plain)
   if is-inline { parts.join(default: "") } else { " " + parts.join(" ", default: "") + " " }
 }
