@@ -164,8 +164,9 @@ The guide's advice on writing style and argument is not part of this list.
 6. **C-06, "ibid." next to another citation.** Two citations next to each other
    have the full form, with these exceptions. "Ibid." still points to the right
    work.
-   - If the second one is in italics or bold, or if a footnote, a non-breaking
-     space or a line break stands between them, both count as standing alone. So
+   - If the second one is inside another element, such as italics, bold or
+     coloured text, or if a footnote, a non-breaking space or a line break stands
+     between them, both count as standing alone. So
      there can be "(ibid., 2) (ibid., 3)" or "(Okely 1983) (ibid., 5)", and also
      "(ibid.)" after "(Okely 1983; Moss 2011, 5)", which then means Moss.
    - A citation at the end of a footnote and one directly after that footnote
@@ -188,7 +189,8 @@ The guide's advice on writing style and argument is not part of this list.
    citation is complete; only the name of the same work changes nothing. A
    citation next to an invisible one or to only a name is complete, and "ibid."
    can't point to it. Citations in tables, figures, source lines, term lists
-   (`/ Term: …`) and lists typed as `#list[…]` or `#enum[…]` stay complete.
+   (`/ Term: …`), lists typed as `#list[…]` or `#enum[…]`, and most other
+   elements, such as `#underline`, `#align` and `#link`, stay complete.
 3. Two people with the same surname and the same initials are not told apart.
 4. A surname prefix has a capital in a citation without initials: "(De Koning
    2013)", but "(A. de Koning 2013)".

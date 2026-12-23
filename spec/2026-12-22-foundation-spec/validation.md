@@ -159,6 +159,7 @@ Reviews by independent agents that did not write the code:
 | Name in the sentence | 1 | One: `#set cite(form: …)` stopped the document from compiling | Fixed test-first |
 | Name in the sentence | 2 and 3 | None | Smaller findings fixed or documented; merged |
 | Random test and its two fixes | 1 | One: no seed or source was shown when a series did not compile | Fixed |
+| Random test and its two fixes | 2 | None | Two texts in the checklist completed. Not changed: if series fail only together, the test doesn't say which 60 |
 
 Test output after these changes, on macOS: style pack 199 of 199, Rust core 24 of 24, Flutter app 15 of 15, real app 1 of 1, and `just lint` without problems.
 
