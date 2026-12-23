@@ -71,11 +71,12 @@
 ))
 
 /// A citation with only the name, or with the name in the sentence: "The
-/// Guardian (2016, 1)", for `works` of which Typst doesn't print the name.
+/// Guardian (2016, 1)". Typst itself prints only authors and editors this way, and
+/// would join them with a citation next to them.
 #let name-in-sentence(works, it) = {
   let work = works.at(str(it.key), default: none)
-  if work == none or work.typst-names-it { return it }
-  // The empty spaces keep Typst from joining it with a citation next to it
+  if work == none { return it }
+  // The empty spaces keep the name out of the parentheses of a citation next to it
   h(0pt) + cite(it.key, style: name-style) + h(0pt)
   if it.form == "author" { return }
   let year = if work.year != none { cite(it.key, form: "year") }
