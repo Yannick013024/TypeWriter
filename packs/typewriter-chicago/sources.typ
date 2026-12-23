@@ -223,8 +223,8 @@
   regex("(?:\\\\.|[^\\\\,{}\"]|" + in-braces + ")+,")
 }
 
-/// A preposition and "'t" at the start of a surname.
-#let prefix-with-t = regex("^\s*(?i:aan|bij|in|onder|op|over|uit|van|voor)\s+'t\s")
+/// "'t" at the start of a surname, also after a preposition.
+#let prefix-with-t = regex("^\s*(?:(?i:aan|bij|in|onder|op|over|uit|van|voor)\s+)?['’‘]t\s")
 
 /// `text` from a .bib file with braces around prefixes such as "Van 't". Without
 /// them Typst takes only "Van" as the prefix. In a title they change nothing.
