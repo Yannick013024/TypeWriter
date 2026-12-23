@@ -125,7 +125,7 @@ fn the_starter_document_of_an_essay_compiles() {
 
     pdf.assert_contains("Titel van je essay");
     pdf.assert_contains("Bibliografie");
-    assert!(!pdf.contains("Inhoudsopgave"));
+    assert!(pdf.lacks("Inhoudsopgave"));
 }
 
 #[test]

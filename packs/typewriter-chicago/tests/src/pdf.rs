@@ -78,6 +78,11 @@ impl Pdf {
         );
     }
 
+    /// Whether `unwanted` is nowhere in the text.
+    pub fn lacks(&self, unwanted: &str) -> bool {
+        !self.contains(unwanted)
+    }
+
     /// The entries of an English bibliography, without the space of its line
     /// breaks.
     pub fn entries(&self) -> Vec<String> {
@@ -390,6 +395,18 @@ mod tests {
         ] {
             assert!(!pdf_with(&lines).contains(expected), "{expected}");
         }
+    }
+
+    #[test]
+    fn spaces_do_not_hide_unwanted_text() {
+        for (lines, unwanted) in [
+            (["Then?!", "."], "Then?!."),
+            (["Then?! .", "End"], "Then?!."),
+            (["See example.", "org"], "example.org"),
+        ] {
+            assert!(!pdf_with(&lines).lacks(unwanted), "{lines:?}");
+        }
+        assert!(pdf_with(&["Then?!"]).lacks("Then?!."));
     }
 
     #[test]

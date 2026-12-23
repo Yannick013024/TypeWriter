@@ -57,7 +57,7 @@ fn dots_and_apostrophes_stay_in_titles_and_urls() {
 
     pdf.assert_contains("“Wait...” https://example.org/a..b/it's?q=");
     pdf.assert_contains("2002. And ... Then?!");
-    assert!(!pdf.contains("Then?!."), "{}", pdf.text());
+    assert!(pdf.lacks("Then?!."), "{}", pdf.text());
 }
 
 #[test]
@@ -71,7 +71,7 @@ fn no_marks_of_the_style_stay_behind() {
     let mark = |character: char| ('\u{E000}'..='\u{F8FF}').contains(&character);
     assert!(!pdf.text().contains(mark), "{:?}", pdf.text());
     pdf.assert_contains("On Who Walks?");
-    assert!(!pdf.contains("Walks?."), "{}", pdf.text());
+    assert!(pdf.lacks("Walks?."), "{}", pdf.text());
 }
 
 #[test]
@@ -87,7 +87,7 @@ fn a_formula_in_a_name_or_title_shows_no_key_and_keeps_the_style() {
 
     let pdf = cite(file, "@keya, @keyb, @keyc, @keyd, @keye, @keyf.");
 
-    assert!(!pdf.contains("key"), "{}", pdf.text());
+    assert!(pdf.lacks("key"), "{}", pdf.text());
     // Poppler puts a raised number on a line of its own
     let raised = "“The 𝑎\n2\nRule.” 2001.";
     assert!(pdf.text().contains(raised), "{}", pdf.text());
@@ -134,7 +134,7 @@ fn quotation_marks_of_tex_and_short_years_are_curly() {
     pdf.assert_contains("He Said “It’s ‘Real’”.");
     pdf.assert_contains("‘“Real” Life’.");
     // In TeX this is a space where a line can't end
-    assert!(!pdf.contains("~"), "{}", pdf.text());
+    assert!(pdf.lacks("~"), "{}", pdf.text());
 }
 
 #[test]

@@ -115,7 +115,7 @@ fn an_online_article_has_an_access_date_and_a_doi() {
 
     pdf.assert_contains("(Kossinets and Watts 2009, 411)");
     pdf.assert_contains("405–50. Accessed February 28, 2010. doi:10.1086/599247.");
-    assert!(!pdf.contains("example.org"), "{}", pdf.text());
+    assert!(pdf.lacks("example.org"), "{}", pdf.text());
 }
 
 const STOLBERG: &str = "@article{stolberg, author = {Stolberg, Sheryl Gay and Pear, Robert},
