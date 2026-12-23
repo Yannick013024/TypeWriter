@@ -397,3 +397,14 @@ fn a_name_with_van_t_has_one_place_with_a_dash_letters_and_initials() {
     ];
     assert_eq!(pdf.entries(), expected);
 }
+
+#[test]
+fn a_prefix_with_a_tie_before_t_is_ignored_when_sorting() {
+    let file = "@book{hof, author = {Van~'t Hof, Kim}, title = {T}, date = {2001}}
+      @book{moss, author = {Moss, Kim}, title = {T}, date = {2001}}";
+
+    let pdf = cite(file, "@moss @hof");
+
+    let expected = ["Hof, Kim Van ’t. 2001. T.", "Moss, Kim. 2001. T."];
+    assert_eq!(pdf.entries(), expected);
+}
