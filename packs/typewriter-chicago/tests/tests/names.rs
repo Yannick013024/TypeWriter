@@ -355,3 +355,62 @@ fn an_author_in_the_sentence_without_a_year_has_no_empty_parentheses() {
 
     pdf.assert_contains("A Loos b. C Loos d.");
 }
+
+#[test]
+fn a_set_rule_can_put_every_name_in_the_sentence() {
+    for (form, author, paper) in [
+        ("prose", "Clifford (1997)", "The Guardian (2016)"),
+        ("author", "Clifford", "The Guardian"),
+    ] {
+        let rule = format!("#set cite(form: \"{form}\")");
+
+        let pdf = cite(NAMED, &format!("{rule}\nA @author b @paper c."));
+        pdf.assert_contains(&format!("A {author} b {paper} c."));
+
+        let pdf = cite(NAMED, &format!("A #[{rule}; @author] b @paper c."));
+        pdf.assert_contains(&format!("A {author} b (The Guardian 2016) c."));
+    }
+}
+
+#[test]
+fn a_name_in_the_sentence_ignores_the_form_in_a_set_rule() {
+    for form in ["year", "full"] {
+        let body = format!(
+            "#set cite(form: \"{form}\")\n\
+             A #cite(<author>, form: \"prose\") b #cite(<paper>, form: \"author\") c."
+        );
+
+        let pdf = cite(NAMED, &body);
+
+        pdf.assert_contains("A Clifford (1997) b The Guardian c.");
+    }
+}
+
+/// The template can't read such a citation, so Typst prints it.
+#[test]
+fn a_work_that_is_cited_only_inside_context_can_be_in_the_sentence() {
+    let pdf = cite(
+        NAMED,
+        "@moss. #context [A #cite(<author>, form: \"prose\") b #cite(<author>, form: \"author\") c.]",
+    );
+
+    pdf.assert_contains("A Clifford (1997) b Clifford c.");
+}
+
+#[test]
+fn a_name_in_the_sentence_takes_its_pages_from_a_set_rule() {
+    for (key, name, year) in NAMES {
+        let rule = "#set cite(supplement: [3-5])";
+        let body = format!("A #[{rule}; #cite(<{key}>, form: \"prose\")] b.");
+
+        cite(NAMED, &body).assert_contains(&format!("A {name} ({year}, 3–5) b."));
+    }
+}
+
+#[test]
+fn a_year_takes_its_pages_from_a_set_rule() {
+    let body = "#set cite(supplement: [3-5])\n\
+        A #cite(<author>, form: \"year\") b #cite(<paper>, form: \"year\") c.";
+
+    cite(NAMED, body).assert_contains("A 1997, 3–5 b 2016, 3–5 c.");
+}

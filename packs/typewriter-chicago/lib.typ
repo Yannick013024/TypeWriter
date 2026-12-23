@@ -76,10 +76,11 @@
 #let name-in-sentence(works, it) = {
   let work = works.at(str(it.key), default: none)
   if work == none { return it }
-  // The empty spaces keep the name out of the parentheses of a citation next to it
-  h(0pt) + cite(it.key, style: name-style) + h(0pt)
+  // The empty spaces keep the name out of the parentheses of a citation next to it.
+  // Without its own form it would take the one in a set rule
+  h(0pt) + cite(it.key, form: "normal", style: name-style) + h(0pt)
   if it.form == "author" { return }
-  let year = if work.year != none { cite(it.key, form: "year") }
+  let year = if work.year != none { cite(it.key, form: "year", supplement: none) }
   let pages = pages-of(it)
   if year != none [ (#with-pages(year, pages))] else if pages != none [ (#with-pages(none, pages))]
 }
@@ -151,9 +152,11 @@
   set bibliography(style: bytes(chicago-style))
   show: print-marked-parts.with(works)
   // Typst leaves out the pages after a year. This rule goes before
-  // those above, which would put the letter of the year after the pages too
+  // those above, which would put the letter of the year after the pages too.
+  // Without `supplement: none` the inner citation would take the pages in a set
+  // rule, and match this rule again
   show cite.where(form: "year"): it => {
-    if pages-of(it) == none { it } else { with-pages(cite(it.key, form: "year"), it.supplement) }
+    if pages-of(it) == none { it } else { with-pages(cite(it.key, form: "year", supplement: none), it.supplement) }
   }
   if variant == "thesis" { thesis(body) } else { body }
 }
