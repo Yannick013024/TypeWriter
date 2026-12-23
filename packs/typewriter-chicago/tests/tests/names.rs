@@ -501,3 +501,14 @@ fn a_separate_prefix_with_t_in_the_book_of_a_chapter_has_a_curly_apostrophe() {
         "In Bb, edited by Jan van ’t Hof and Li in ’t Veld, translated by Bo Van ’t Aa.",
     );
 }
+
+#[test]
+fn only_the_title_of_the_book_of_a_chapter_is_in_italics() {
+    let file = "@incollection{a, author = {Moss, Kim}, editor = {Jan van 't Hof},
+        booktitle = {Bb}, title = {Aa}, date = {2001}}";
+    let pdf = cite(file, "@a");
+
+    let italic: Vec<_> = pdf.markup.split("<i>").skip(1).collect();
+    assert_eq!(italic.len(), 1, "{}", pdf.markup);
+    assert!(italic[0].starts_with("Bb"), "{}", pdf.markup);
+}
