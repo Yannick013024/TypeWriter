@@ -47,7 +47,7 @@ pack-test:
     cd {{ pack_tests }} && cargo nextest run --locked
 
 # Check formatting, code, bindings and forbidden names
-lint: check-names
+lint: check-names check-results
     cd core && cargo fmt --check
     cd core && cargo clippy --locked --all-targets -- -D warnings
     cd {{ pack_tests }} && cargo fmt --check
@@ -59,6 +59,9 @@ lint: check-names
 check-names:
     scripts/tests/check-names.test.sh
     scripts/check-names.sh
+
+check-results:
+    scripts/tests/check-results.test.sh
 
 # Run every check that this computer can run
 ci: lint test pack-test e2e
