@@ -428,6 +428,16 @@ fn a_name_with_a_straight_or_curly_apostrophe_is_the_same_name() {
 }
 
 #[test]
+fn an_apostrophe_in_a_first_name_can_be_straight_or_curly() {
+    let file = "@book{a, author = {Smit, D'Arcy}, title = {Aa}, date = {2001}}
+      @book{b, author = {Smit, D’Arcy}, title = {Bb}, date = {2002}}";
+
+    let pdf = cite(file, "@a, @b");
+
+    assert_eq!(pdf.entries(), ["Smit, D’Arcy. 2001. Aa.", "———. 2002. Bb."]);
+}
+
+#[test]
 fn an_editor_with_t_in_the_name_has_a_curly_apostrophe() {
     let file =
         "@book{a, author = {Moss, Kim}, editor = {Van 't Hof, Jan}, title = {Aa}, date = {2001}}";
