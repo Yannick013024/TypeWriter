@@ -88,7 +88,9 @@ fn a_formula_in_a_name_or_title_shows_no_key_and_keeps_the_style() {
     let pdf = cite(file, "@keya, @keyb, @keyc, @keyd, @keye, @keyf.");
 
     assert!(!pdf.contains("key"), "{}", pdf.text());
-    pdf.assert_contains("“The 𝑎2 Rule.” 2001.");
+    // Poppler puts a raised number on a line of its own
+    let raised = "“The 𝑎\n2\nRule.” 2001.";
+    assert!(pdf.text().contains(raised), "{}", pdf.text());
     pdf.assert_contains("“𝑥 or Not?” 2002.");
     pdf.assert_contains("The 𝑏 Book? P.");
     pdf.assert_contains("“Why 𝑐 ‘Works’?” https:");

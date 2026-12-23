@@ -107,12 +107,22 @@ impl Pdf {
 }
 
 /// Whether `text` starts with `expected`. A line break in `text` stands for a
-/// space or for nothing.
+/// space, or for nothing after a hyphen or a dash and inside a URL.
 fn starts_with(text: &str, expected: &str) -> bool {
     let mut text = text.chars().peekable();
+    let mut word = String::new();
     for letter in expected.chars() {
-        if text.next_if_eq(&'\n').is_some() && letter == ' ' {
-            continue;
+        let can_break = word.ends_with(['-', '–', '—']) || word.starts_with("http");
+        if letter == ' ' {
+            word.clear();
+            if text.next_if_eq(&'\n').is_some() {
+                continue;
+            }
+        } else {
+            word.push(letter);
+            if can_break {
+                text.next_if_eq(&'\n');
+            }
         }
         if text.next() != Some(letter) {
             return false;
