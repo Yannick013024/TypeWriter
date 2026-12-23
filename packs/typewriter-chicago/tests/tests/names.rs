@@ -406,3 +406,11 @@ fn a_name_in_the_sentence_takes_its_pages_from_a_set_rule() {
         cite(NAMED, &body).assert_contains(&format!("A {name} ({year}, 3–5) b."));
     }
 }
+
+#[test]
+fn a_year_takes_its_pages_from_a_set_rule() {
+    let body = "#set cite(supplement: [3-5])\n\
+        A #cite(<author>, form: \"year\") b #cite(<paper>, form: \"year\") c.";
+
+    cite(NAMED, body).assert_contains("A 1997, 3–5 b 2016, 3–5 c.");
+}
