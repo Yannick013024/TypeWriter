@@ -237,14 +237,38 @@
   })
 })
 
+/// The same for a YAML file, where a prefix has a field of its own.
+#let with-prefix-fields(value) = {
+  let split-name(person) = {
+    if type(person) != str { return person }
+    let parts = person.split(",").map(part => part.trim())
+    let found = parts.first().match(prefix-with-t)
+    if parts.len() == 1 or found == none { return person }
+    let suffix = if parts.len() > 2 { (suffix: parts.at(1)) }
+    (name: parts.first().slice(found.end).trim(), prefix: found.captures.last(), given-name: parts.last()) + suffix
+  }
+  if type(value) == array { return value.map(with-prefix-fields) }
+  if type(value) != dictionary { return value }
+  for (name, part) in value {
+    value.at(name) = if name not in ("author", "editor", "names") {
+      with-prefix-fields(part)
+    } else if type(part) == array {
+      part.map(split-name)
+    } else {
+      split-name(part)
+    }
+  }
+  value
+}
+
 /// A bibliography file without what Typst misunderstands: empty names and dates,
 /// and accented letters in braces, such as "{\\'A}" at the start of a surname.
 #let clean(source) = {
   if type(source) != bytes { return source }
   if not is-bib(source) {
     let entries = yaml(source)
-    let full = without-empty(entries)
-    return if full == entries { source } else { bytes(yaml.encode(full)) }
+    let cleaned = with-prefix-fields(without-empty(entries))
+    return if cleaned == entries { source } else { bytes(yaml.encode(cleaned)) }
   }
   let empty = regex("(?i)([,\s])(?:[\w-]+\s*=\s*(?:\{\s*\}|\"\s*\")\s*,?\s*(?:%[^\n]*\s*)?)+")
   let letter = regex("\\{\\\\(?:[`'^~=.\"]\\s*\\{?\\p{L}\\}?|[urHvdck]\\s*\\{\\p{L}\\}|(?:o|O|l|L|ae|AE|oe|OE|aa|AA))\\}")
