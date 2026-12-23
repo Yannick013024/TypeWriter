@@ -414,3 +414,15 @@ fn a_year_takes_its_pages_from_a_set_rule() {
 
     cite(NAMED, body).assert_contains("A 1997, 3–5 b 2016, 3–5 c.");
 }
+
+#[test]
+fn a_name_with_a_straight_or_curly_apostrophe_is_the_same_name() {
+    let file = "@book{a, author = {O'Brien, Kim}, title = {Aa}, date = {2001}}
+      @book{b, author = {O’Brien, Kim}, title = {Bb}, date = {2001}}
+      @book{c, author = {O’Brien, Li}, title = {Cc}, date = {2001}}";
+
+    let pdf = cite(file, "@a, @b, @c");
+
+    pdf.assert_contains("(K. O’Brien 2001a), (K. O’Brien 2001b), (L. O’Brien 2001)");
+    pdf.assert_contains("O’Brien, Kim. 2001a. Aa. ———. 2001b. Bb. O’Brien, Li. 2001. Cc.");
+}
