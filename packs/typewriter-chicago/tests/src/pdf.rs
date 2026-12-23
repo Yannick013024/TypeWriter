@@ -373,6 +373,16 @@ mod tests {
     }
 
     #[test]
+    fn a_line_break_elsewhere_stands_for_a_space() {
+        for (lines, expected) in [
+            (["(Moss 2011)", "(Hof 2012)"], "(Moss 2011)(Hof 2012)"),
+            (["https://example.org. Moss", "2011"], "Moss2011"),
+        ] {
+            assert!(!pdf_with(&lines).contains(expected), "{expected}");
+        }
+    }
+
+    #[test]
     fn an_entry_continues_on_indented_lines_and_the_next_page() {
         let line = |page, left, top, text: &str| Line {
             page,
