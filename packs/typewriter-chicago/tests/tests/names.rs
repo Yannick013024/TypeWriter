@@ -385,3 +385,14 @@ fn a_name_in_the_sentence_ignores_the_form_in_a_set_rule() {
         pdf.assert_contains("A Clifford (1997) b The Guardian c.");
     }
 }
+
+/// The template can't read such a citation, so Typst prints it.
+#[test]
+fn a_work_that_is_cited_only_inside_context_can_be_in_the_sentence() {
+    let pdf = cite(
+        NAMED,
+        "@moss. #context [A #cite(<author>, form: \"prose\") b #cite(<author>, form: \"author\") c.]",
+    );
+
+    pdf.assert_contains("A Clifford (1997) b Clifford c.");
+}
