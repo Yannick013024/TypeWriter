@@ -244,3 +244,48 @@ fn an_organisation_is_sorted_by_all_of_its_name() {
     ];
     assert_eq!(pdf.entries(), expected);
 }
+
+/// With capitals, the whole prefix is part of the surname until the template
+/// recognises it.
+#[test]
+fn a_prefix_of_several_words_is_ignored_when_sorting() {
+    let prefixes = [
+        "Auf Der",
+        "De La",
+        "De Las",
+        "De Los",
+        "Op De",
+        "Und Der",
+        "Van De",
+        "Van Den",
+        "Van Der",
+        "Van Het",
+        "Von Den",
+        "Von Der",
+        "Von Und Zu",
+    ];
+    // The surnames are Mb, Mc and so on, between Ma and Mz
+    let mut file = String::from(
+        "@book{first, author = {Ma, Kim}, title = {T}, date = {2001}}
+         @book{last, author = {Mz, Kim}, title = {T}, date = {2001}}\n",
+    );
+    let mut body = String::from("@last @first ");
+    let mut expected = vec!["Ma".to_owned()];
+    for (letter, prefix) in ('b'..).zip(prefixes) {
+        file += &format!(
+            "@book{{{letter}, author = {{{prefix} M{letter}, Kim}}, title = {{T}}, date = {{2001}}}}\n"
+        );
+        body += &format!("@{letter} ");
+        expected.push(format!("M{letter}"));
+    }
+    expected.push("Mz".to_owned());
+
+    let pdf = cite(&file, &body);
+
+    let surnames: Vec<_> = pdf
+        .entries()
+        .iter()
+        .map(|entry| entry.split(',').next().unwrap().to_owned())
+        .collect();
+    assert_eq!(surnames, expected);
+}
