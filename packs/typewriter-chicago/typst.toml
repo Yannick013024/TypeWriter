@@ -1,0 +1,24 @@
+[package]
+name = "typewriter-chicago"
+version = "1.0.0"
+entrypoint = "lib.typ"
+authors = ["Yannick013024 <https://github.com/Yannick013024>"]
+license = "Apache-2.0"
+description = "Essays and theses in the Chicago author-date style, 17th edition."
+compiler = "0.15.1"
+exclude = ["tests"]
+
+[template]
+path = "template"
+entrypoint = "short-essay.typ"
+
+[tool.typewriter]
+schema = 1
+variants = [
+  { id = "short-essay", name = { en = "Short essay", nl = "Kort essay" }, template = "template/short-essay.typ", word-limit = 3000 },
+  { id = "thesis", name = { en = "Thesis", nl = "Lang werkstuk" }, template = "template/thesis.typ", word-limit = 12000 },
+]
+fonts = [
+  { family = "Times New Roman", fallbacks = ["TeX Gyre Termes", "Liberation Serif"] },
+]
+wordcount = { headings = true, bibliography = false, front-page = false, citations = false }

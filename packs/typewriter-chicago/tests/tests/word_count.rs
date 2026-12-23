@@ -1,0 +1,83 @@
+//! The number of words on the title page (P1.3).
+
+use typewriter_chicago_tests::{Pdf, Project, render};
+
+/// The number of words on the title page of a Dutch document.
+#[track_caller]
+fn count(pdf: &Pdf) -> usize {
+    let line = pdf
+        .lines
+        .iter()
+        .find_map(|line| line.text.strip_prefix("Aantal woorden: "));
+    line.expect("no word count").parse().unwrap()
+}
+
+#[test]
+fn the_title_page_shows_the_number_of_words() {
+    let pdf = render("", "Vijf woorden in deze zin.");
+
+    assert_eq!(count(&pdf), 5);
+    assert_eq!(pdf.line("Aantal woorden: 5").page, 1);
+    render("lang: \"en\"", "Two words.").assert_contains("Word count: 2");
+}
+
+#[test]
+fn a_count_from_the_editor_replaces_that_of_the_template() {
+    let project = Project::new().file(
+        "main.typ",
+        "#import \"@local/typewriter-chicago:1.0.0\": *
+         #show: chicago.with(title: [Titel], author: [Sam Voorbeeld])
+         Drie korte woorden.",
+    );
+
+    project.typst(&["compile", "--input", "wordcount=1234", "main.typ"]);
+
+    assert_eq!(count(&Pdf::read(&project.path().join("main.pdf"))), 1234);
+}
+
+/// Each part has a length of its own, so the total shows which parts count.
+#[test]
+fn headings_and_footnotes_count_but_illustrations_and_citations_do_not() {
+    let body = "= Kop een
+        Tekst van vier #strong[woor]den.#footnote[Noot @moss[p. 5 en verder] #lorem(14)]
+        Ook @moss[p. 5 en verder] en #quote[\"los\" – woord] en Jan's boek.
+
+        #illustration(table[Cel met #lorem(100)], title: [Titel #lorem(200)], source: [Telling @moss])
+        #illustration(rect[Kaart #lorem(400)], title: [Titel])
+
+        - Punt een
+        - Punt twee
+
+        $ a + b $
+        #bibliography(read(\"references.bib\", encoding: none))";
+    let pdf = Project::new()
+        .file(
+            "references.bib",
+            "@book{moss, author = {Moss, Kim}, date = {2011}, title = {Water en vuur}}",
+        )
+        .render("variant: \"thesis\"", body);
+
+    // Heading 2, text 4, footnote 15, sentence 7, list 4
+    assert_eq!(count(&pdf), 2 + 4 + 15 + 7 + 4);
+}
+
+#[test]
+fn words_in_a_grid_do_not_count() {
+    let pdf = render(
+        "",
+        "Twee woorden. #grid(columns: 2)[Links in een raster][Rechts]",
+    );
+
+    assert_eq!(count(&pdf), 2);
+}
+
+#[test]
+fn the_words_in_a_box_count_but_not_its_title_and_source_line() {
+    let body = "Twee woorden.
+        #illustration(kind: \"box\", title: [Titel van drie], source: [Eigen werk van mij])[
+          Vier #strong[woor]den in kader.#footnote[Noot erbij.] #table[Cel met tekst]
+        ]
+        #illustration(kind: \"box\")[Nog drie woorden]";
+
+    assert_eq!(count(&render("", body)), 2 + 4 + 2 + 3);
+}

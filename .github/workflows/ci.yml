@@ -1,0 +1,92 @@
+name: ci
+
+on: pull_request
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just lint
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just test
+
+  start-linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        display: [x11, wayland]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: >
+          sudo apt-get update && sudo apt-get install --yes --no-install-recommends
+          clang cmake ninja-build pkg-config libgtk-3-dev xvfb xauth x11-utils weston imagemagick
+      - uses: ./.github/actions/setup
+      - run: scripts/check-linux-start.sh ${{ matrix.display }} "$RUNNER_TEMP/${{ matrix.display }}.png"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshot-${{ matrix.display }}
+          path: ${{ runner.temp }}/${{ matrix.display }}.png
+
+  start-macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: just e2e
+
+  # Only the Typst CLI, the pack and its fonts: the pack must work without
+  # TypeWriter (R-002)
+  pack:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+      - uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39 # v2.91.6
+        with:
+          tool: cargo-nextest@0.9.154
+      - uses: typst-community/setup-typst@fbac17edf51dfb2f55acc53e0519c58fc4c9f597 # v5.3.3
+        with:
+          typst-version: "0.15.1"
+      - run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends poppler-utils
+      - run: just pack-test
+
+  # The required check for merging: green only if every other job is
+  tests-passed:
+    if: always()
+    needs: [lint, test, start-linux, start-macos, pack]
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          echo "$RESULTS"
+          jq --exit-status 'all(.[]; .result == "success")' <<<"$RESULTS"
+        env:
+          RESULTS: ${{ toJSON(needs) }}

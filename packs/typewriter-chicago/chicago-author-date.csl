@@ -1,0 +1,319 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chicago author-date style (17th edition) for the TypeWriter Chicago pack.
+     Written for this project. The template adds what CSL can't express, such as
+     "ibid.", and decides the order of the bibliography. -->
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" default-locale="en-US" page-range-format="chicago">
+  <info>
+    <title>TypeWriter Chicago (author-date)</title>
+    <id>https://github.com/Yannick013024/TypeWriter/chicago-author-date</id>
+    <updated>2026-12-22T00:00:00+00:00</updated>
+  </info>
+
+  <!-- Invisible characters mark parts for the template, which puts in the right
+       punctuation: E00C and E00D around titles in italics, E010 and E011 around
+       titles in quotation marks, E012 and E013 around other words -->
+  <!-- The numeric form of a date is used for a day without the year -->
+  <locale xml:lang="en">
+    <date form="numeric">
+      <date-part name="month" suffix=" "/>
+      <date-part name="day"/>
+    </date>
+    <terms>
+      <term name="presented at">Paper presented at</term>
+    </terms>
+  </locale>
+  <locale xml:lang="nl">
+    <date form="numeric">
+      <date-part name="day" suffix=" "/>
+      <date-part name="month"/>
+    </date>
+    <terms>
+      <term name="et-al">et al.</term>
+      <term name="issue" form="short">nr.</term>
+      <term name="accessed">geraadpleegd op</term>
+      <term name="page-range-delimiter">–</term>
+      <term name="presented at">Paper gepresenteerd op</term>
+    </terms>
+  </locale>
+
+  <!-- What takes the place of the author of a newspaper article, a website or a
+       report. Any other work goes by its title -->
+  <macro name="name-of-periodical-or-website">
+    <choose>
+      <if type="article article-journal article-magazine article-newspaper webpage post post-weblog" match="any">
+        <text variable="container-title" prefix="&#xE00C;" suffix="&#xE00D;"/>
+      </if>
+    </choose>
+  </macro>
+  <macro name="name-of-organisation">
+    <choose>
+      <if type="report webpage post post-weblog" match="any">
+        <text variable="authority" prefix="&#xE00C;" suffix="&#xE00D;"/>
+      </if>
+    </choose>
+  </macro>
+  <macro name="title-as-name">
+    <choose>
+      <if type="book collection report" match="any">
+        <text variable="title" prefix="&#xE00C;" suffix="&#xE00D;"/>
+      </if>
+      <else>
+        <text variable="title" prefix="“&#xE010;" suffix="&#xE011;”"/>
+      </else>
+    </choose>
+  </macro>
+  <!-- The template replaces the names after the key by a 3-em dash if the entry
+       before has the same. E00A ends the names, before and after a label -->
+  <macro name="author">
+    <text variable="citation-key" prefix="&#xE008;" suffix="&#xE009;"/>
+    <names variable="author">
+      <name and="text" name-as-sort-order="first" delimiter-precedes-last="always"/>
+      <label form="short" prefix="&#xE00A;, "/>
+      <substitute>
+        <names variable="editor"/>
+        <names variable="translator"/>
+        <text macro="name-of-periodical-or-website"/>
+        <text macro="name-of-organisation"/>
+        <text macro="title-as-name"/>
+      </substitute>
+    </names>
+    <text value="&#xE00A;"/>
+  </macro>
+  <macro name="author-short">
+    <names variable="author">
+      <!-- The short form would lose a prefix such as "de". So the style marks
+           the parts of a name and the template prints what is needed -->
+      <name and="text" et-al-min="4" et-al-use-first="1" initialize-with=".">
+        <name-part name="given" prefix="&#xE000;" suffix="&#xE001;"/>
+        <name-part name="family" prefix="&#xE002;" suffix="&#xE003;"/>
+      </name>
+      <substitute>
+        <names variable="editor"/>
+        <names variable="translator"/>
+        <text macro="name-of-periodical-or-website"/>
+        <text macro="name-of-organisation"/>
+        <text macro="title-as-name"/>
+      </substitute>
+    </names>
+  </macro>
+  <macro name="year">
+    <choose>
+      <if variable="issued">
+        <date variable="issued">
+          <date-part name="year"/>
+        </date>
+        <!-- The template replaces the key by a letter if the work needs one -->
+        <text variable="citation-key" prefix="&#xE006;" suffix="&#xE007;"/>
+      </if>
+    </choose>
+  </macro>
+  <!-- A work that stands on its own, such as a book -->
+  <macro name="own-title">
+    <choose>
+      <if type="book collection report" match="any">
+        <text variable="title" prefix="&#xE00C;" suffix="&#xE00D;."/>
+      </if>
+    </choose>
+  </macro>
+  <!-- A work that is part of something else. The full stop comes before the
+       quotation mark -->
+  <macro name="title-in-container">
+    <choose>
+      <if type="book collection report" match="none">
+        <text variable="title" prefix="“&#xE010;" suffix="&#xE011;.”"/>
+      </if>
+    </choose>
+  </macro>
+  <macro name="in-book">
+    <group delimiter=", ">
+      <group delimiter=" ">
+        <text term="in" text-case="capitalize-first"/>
+        <text variable="container-title" prefix="&#xE00C;" suffix="&#xE00D;"/>
+      </group>
+      <names variable="editor translator" delimiter=", ">
+        <label form="verb" suffix=" "/>
+        <name and="text">
+          <name-part name="family" prefix="&#xE012;" suffix="&#xE013;"/>
+        </name>
+      </names>
+      <text variable="page"/>
+    </group>
+  </macro>
+  <!-- What the work is part of, and who else worked on it -->
+  <macro name="container">
+    <choose>
+      <if type="chapter">
+        <text macro="in-book"/>
+      </if>
+      <else-if type="article-journal" variable="volume" match="all">
+        <group delimiter=" ">
+          <text variable="container-title" prefix="&#xE00C;" suffix="&#xE00D;"/>
+          <choose>
+            <if variable="issue">
+              <group delimiter=": ">
+                <group>
+                  <text variable="volume"/>
+                  <text variable="issue" prefix="(" suffix=")"/>
+                </group>
+                <text variable="page"/>
+              </group>
+            </if>
+            <else>
+              <group delimiter=":">
+                <text variable="volume"/>
+                <text variable="page"/>
+              </group>
+            </else>
+          </choose>
+        </group>
+      </else-if>
+      <else-if type="article-journal article-newspaper article-magazine" match="any">
+        <!-- E014 and E015 mark the day, which is empty if only the year is known -->
+        <choose>
+          <if variable="issue">
+            <group delimiter=": ">
+              <group>
+                <group delimiter=", ">
+                  <text variable="container-title" prefix="&#xE00C;" suffix="&#xE00D;"/>
+                  <group delimiter=" ">
+                    <text term="issue" form="short"/>
+                    <text variable="issue"/>
+                  </group>
+                </group>
+                <text value=" (&#xE014;"/>
+                <date variable="issued" form="numeric"/>
+                <text value="&#xE015;)"/>
+              </group>
+              <text variable="page"/>
+            </group>
+          </if>
+          <else>
+            <group delimiter=", ">
+              <text variable="container-title" prefix="&#xE00C;" suffix="&#xE00D;"/>
+              <group>
+                <text value="&#xE014;"/>
+                <date variable="issued" form="numeric"/>
+                <text value="&#xE015;"/>
+              </group>
+              <text variable="page"/>
+            </group>
+          </else>
+        </choose>
+      </else-if>
+      <else-if type="paper-conference">
+        <group delimiter=". ">
+          <group delimiter=", ">
+            <group delimiter=" ">
+              <text term="presented at"/>
+              <text variable="event-title" prefix="&#xE012;" suffix="&#xE013;"/>
+            </group>
+            <text variable="event-place" prefix="&#xE012;" suffix="&#xE013;"/>
+            <date variable="event-date" form="numeric"/>
+          </group>
+          <text macro="in-book"/>
+        </group>
+      </else-if>
+      <else-if type="thesis">
+        <group delimiter=", ">
+          <text variable="genre" prefix="&#xE012;" suffix="&#xE013;"/>
+          <choose>
+            <if variable="authority">
+              <text variable="authority" prefix="&#xE012;" suffix="&#xE013;"/>
+            </if>
+            <else>
+              <text variable="publisher" prefix="&#xE012;" suffix="&#xE013;"/>
+            </else>
+          </choose>
+        </group>
+      </else-if>
+      <else>
+        <names variable="editor translator" delimiter=". ">
+          <label form="verb" text-case="capitalize-first" suffix=" "/>
+          <name and="text">
+            <name-part name="family" prefix="&#xE012;" suffix="&#xE013;"/>
+          </name>
+        </names>
+      </else>
+    </choose>
+  </macro>
+  <macro name="online">
+    <group delimiter=". ">
+      <group delimiter=" ">
+        <text term="accessed" text-case="capitalize-first"/>
+        <date variable="accessed" form="text"/>
+      </group>
+      <choose>
+        <if variable="DOI">
+          <text variable="DOI" prefix="doi:"/>
+        </if>
+        <else>
+          <text variable="URL"/>
+        </else>
+      </choose>
+    </group>
+  </macro>
+  <macro name="edition">
+    <group delimiter=" ">
+      <number variable="edition" form="ordinal"/>
+      <text term="edition" form="short" strip-periods="true"/>
+    </group>
+  </macro>
+  <!-- Not for articles, nor for theses, which have their university. Exports from
+       search engines often have these fields -->
+  <macro name="publisher">
+    <choose>
+      <if type="article article-journal article-magazine article-newspaper thesis" match="none">
+        <group delimiter=": ">
+          <text variable="publisher-place" prefix="&#xE012;" suffix="&#xE013;"/>
+          <choose>
+            <if type="report">
+              <text variable="authority" prefix="&#xE012;" suffix="&#xE013;"/>
+            </if>
+          </choose>
+          <text variable="publisher" prefix="&#xE012;" suffix="&#xE013;"/>
+        </group>
+      </if>
+    </choose>
+  </macro>
+
+  <citation>
+    <layout prefix="(" suffix=")" delimiter="; ">
+      <group delimiter=", ">
+        <group delimiter=" ">
+          <text macro="author-short"/>
+          <text macro="year"/>
+        </group>
+        <text variable="locator" prefix="&#xE004;" suffix="&#xE005;"/>
+      </group>
+    </layout>
+  </citation>
+
+  <bibliography hanging-indent="true">
+    <layout>
+      <group delimiter=" ">
+        <group delimiter=". " suffix=".">
+          <text macro="author"/>
+          <text macro="year"/>
+        </group>
+        <text macro="own-title"/>
+        <text macro="title-in-container"/>
+        <group delimiter=". " suffix=".">
+          <choose>
+            <if type="book collection report" match="none">
+              <text variable="note" prefix="&#xE012;" suffix="&#xE013;"/>
+            </if>
+          </choose>
+          <text macro="container"/>
+          <text macro="edition"/>
+          <text macro="publisher"/>
+          <choose>
+            <if type="book collection report" match="any">
+              <text variable="note" prefix="&#xE012;" suffix="&#xE013;"/>
+            </if>
+          </choose>
+          <text macro="online"/>
+        </group>
+      </group>
+    </layout>
+  </bibliography>
+</style>

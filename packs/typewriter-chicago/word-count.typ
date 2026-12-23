@@ -1,0 +1,34 @@
+// Counts the words of a text.
+
+#let sequence = [a #none b].func()
+#let styled = text(red)[a].func()
+
+/// Elements whose words don't count: tables, illustrations with their titles and
+/// source lines, citations, the bibliography and formulas. Only the text in the
+/// frame of a box counts.
+#let left-out = (table, grid, figure, cite, ref, bibliography, outline, math.equation, metadata)
+
+/// Elements that can be part of a word, as in "#strong[woor]den".
+#let inline = (sequence, styled, strong, emph, underline, highlight, smallcaps, link)
+
+/// The frame with the text of a box, without the title and the source line.
+#let frame-of(box) = {
+  let body = box.body
+  if body.func() == sequence { body.children.find(part => part.func() == rect) } else { body }
+}
+
+/// The text of `it`, with spaces around everything that ends a word.
+#let plain(it) = {
+  if type(it) == array { return it.map(plain).join(default: "") }
+  if type(it) == content and it.func() == figure and it.at("kind", default: none) == "box" {
+    return " " + plain(frame-of(it)) + " "
+  }
+  if type(it) != content or it.func() in left-out { return "" }
+  if it.func() == smartquote { return "'" }
+  if it.has("text") { return it.text }
+  let parts = it.fields().values().map(plain).join(default: "")
+  if it.func() in inline { parts } else { " " + parts + " " }
+}
+
+/// The number of words in `body`: pieces between spaces with a letter or digit.
+#let count-words(body) = plain(body).split().filter(word => word.contains(regex("[\p{L}\p{N}]"))).len()
