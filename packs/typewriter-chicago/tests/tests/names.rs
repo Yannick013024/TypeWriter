@@ -371,3 +371,17 @@ fn a_set_rule_can_put_every_name_in_the_sentence() {
         pdf.assert_contains(&format!("A {author} b (The Guardian 2016) c."));
     }
 }
+
+#[test]
+fn a_name_in_the_sentence_ignores_the_form_in_a_set_rule() {
+    for form in ["year", "full"] {
+        let body = format!(
+            "#set cite(form: \"{form}\")\n\
+             A #cite(<author>, form: \"prose\") b #cite(<paper>, form: \"author\") c."
+        );
+
+        let pdf = cite(NAMED, &body);
+
+        pdf.assert_contains("A Clifford (1997) b The Guardian c.");
+    }
+}
