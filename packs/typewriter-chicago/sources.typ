@@ -236,7 +236,8 @@
     let before = found.text.slice(0, found.text.len() - surname.len())
     before + surname.replace(prefix-with-t, found => {
       let (brace, prefix) = found.captures
-      "{" + prefix + "} " + brace
+      // Typst doesn't make the apostrophe curly itself in a separate prefix
+      "{" + prefix.replace("'", "’") + "} " + brace
     })
   })
 }
@@ -249,7 +250,8 @@
   let found = parts.first().match(prefix-with-t)
   if parts.len() == 1 or found == none { return person }
   let suffix = if parts.len() > 2 { (suffix: parts.at(1)) }
-  (name: parts.first().slice(found.end).trim(), prefix: found.captures.last(), given-name: parts.last()) + suffix
+  let prefix = found.captures.last().replace("'", "’")
+  (name: parts.first().slice(found.end).trim(), prefix: prefix, given-name: parts.last()) + suffix
 }
 
 /// `value` from a YAML file with such fields for all people in it.
