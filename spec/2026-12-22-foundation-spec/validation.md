@@ -143,6 +143,17 @@ The programmer asked whether the helpers of the pack tests were structured well,
 
 This cleanup had no independent review.
 
+### Manual checks 6, 7 and 8, done by Claude
+
+On 2026-12-23 the programmer asked Claude to do check 6. Claude made a short essay and a thesis with the installed template and the real Times New Roman, with 14 of the guide's own example references, and compared them with the guide.
+
+- Check 6: the layout of both variants follows the checklist, apart from deviation 1. It is visible in the thesis: a paragraph at the top of page 6 is indented.
+- Check 7: the font in the PDFs is Times New Roman.
+- Check 8: 13 of the 14 references match the guide. The other one has the pages 403–5 where the guide has 403–405; this is choice 7 in the checklist.
+- Page numbers in a citation appear as the writer types them. The guide itself uses both 242–55 and 113–114.
+
+Checks 1 to 5 are still for the programmer.
+
 ### Known limits
 
 - `settings.toml`: comments inside a multi-line `recent-projects` or above an invalid `shortcuts` value are lost; a symbolic link is replaced by a file; the app doesn't tell the user that a damaged file was set aside; the file after a damaged one gets default permissions; two running copies of the app share the name of the temporary file.
@@ -159,9 +170,9 @@ This cleanup had no independent review.
 
 ### Not tested
 
-- Online editors and other versions of Typst. The automated tests use the bundled fonts; with the real Times New Roman, only one short essay was compiled by hand.
+- Online editors and other versions of Typst. The automated tests use the bundled fonts; the real Times New Roman was only checked by hand.
 - Original exports of Zotero, Mendeley and JabRef; the reviewer wrote files in their style.
-- The manual checks above. They belong to the programmer.
+- Manual checks 1 to 5. They belong to the programmer.
 
 ### TDD evidence
 
