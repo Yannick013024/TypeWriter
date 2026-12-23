@@ -467,3 +467,27 @@ fn initials_of_a_hyphenated_name_keep_the_hyphen_without_a_space() {
 
     pdf.assert_contains("(J.-P. King 1962)");
 }
+
+/// Typst passes these prefixes on apart from the surname.
+#[test]
+fn a_separate_prefix_with_t_of_an_editor_has_a_curly_apostrophe() {
+    let mut entries = Vec::new();
+    for name in [
+        "Jan van 't Hof",
+        "{van 't} Hof, Jan",
+        "family=Hof, given=Jan, prefix=van 't",
+    ] {
+        let file = format!(
+            "@book{{a, author = {{Moss, Kim}}, editor = {{{name}}}, title = {{Aa}}, date = {{2001}}}}"
+        );
+        entries.extend(cite(&file, "@a").entries());
+    }
+    let yaml = "a: { type: book, title: Aa, date: 2001, author: 'Moss, Kim',
+      editor: { name: Hof, given-name: Jan, prefix: \"van 't\" } }";
+    entries.extend(cite_yaml(yaml, "@a").entries());
+
+    assert_eq!(
+        entries,
+        ["Moss, Kim. 2001. Aa. Edited by Jan van ’t Hof."; 4]
+    );
+}
